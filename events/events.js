@@ -37,6 +37,9 @@
     var h = d.getHours(), m = d.getMinutes();
     return (h % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? "am" : "pm");
   }
+  // England bank holidays. Add the next years here before this runs out (the date picker treats any other date as a normal day).
+  var BANK_HOLIDAYS = ["2026-12-25", "2026-12-28", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-27", "2027-12-28",
+    "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28", "2028-12-25", "2028-12-26"];
   function rulesOf(el) { try { return JSON.parse(el.getAttribute("data-rules")); } catch (e) { return []; } }
 
   // Cards
@@ -188,8 +191,10 @@
     if (chosen.when === "all") return true;
     if (chosen.when.indexOf("date:") === 0) {
       // A chosen date: any event that runs weekly on that weekday shows up.
-      var p = chosen.when.slice(5).split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
-      return rulesOf(card).some(function (r) { return r.weekday === wd0; });
+      // Weekly events skip public holidays unless the rule says "holidays": true. A one-off rule has a "date" and matches only that day.
+      var day = chosen.when.slice(5), p = day.split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+      var holiday = BANK_HOLIDAYS.indexOf(day) > -1;
+      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && (!holiday || r.holidays === true); });
     }
     return (card._occ || []).some(function (d) {
       var n = dayDiff(d), wd = d.getDay();
