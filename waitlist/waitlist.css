@@ -482,10 +482,10 @@ html:not(.js) .js-only { display: none !important; }
 .letter-verify .wlp-cancel { padding: 0; font-size: .85em; margin-left: .4em; }
 
 /* One screen on a desktop: smaller type and tighter gaps, so the button shows without scrolling. */
-.page-waitlist .wlp-title { font-size: clamp(2rem, min(4.3vw, 7.8vh), 3.6rem); margin-bottom: clamp(12px, 2.4vh, 20px); }
-.page-waitlist .letter p, .page-waitlist .said p { font-size: clamp(1.05rem, min(1.75vw, 3.2vh), 1.4rem); line-height: 1.4; margin-bottom: .9em; }
-.page-wl.page-waitlist .wl { padding-top: 20px; padding-bottom: 32px; }
-.page-waitlist .wlp-actions { margin-top: clamp(16px, 3vh, 28px); }
+.page-waitlist .wlp-title { font-size: clamp(2.2rem, min(4.8vw, 8.8vh), 4rem); margin-bottom: clamp(12px, 2.4vh, 20px); }
+.page-waitlist .letter p, .page-waitlist .said p { font-size: clamp(1.1rem, min(2vw, 3.7vh), 1.6rem); line-height: 1.4; margin-bottom: .9em; }
+.page-wl.page-waitlist .wl { padding-top: 24px; padding-bottom: 120px; }
+.page-waitlist .wlp-actions { margin-top: clamp(24px, 4.5vh, 44px); }
 .page-waitlist .wlp-btn { font-size: 1.1rem; padding: 14px 32px; }
 .page-waitlist .wlp-small { font-size: .85rem; }
 .page-waitlist .letter-verify { margin-top: .6em; }
