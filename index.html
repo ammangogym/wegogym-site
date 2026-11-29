@@ -9,12 +9,12 @@
   <meta name="theme-color" content="#ffd401">
 
   <!-- EDIT: page title and Google search description -->
-  <title>WeGoGym</title>
-  <meta name="description" content="Book gyms, pools and studios one session at a time, with no subscription.">
+  <title>Fitness and social events in London | WeGoGym</title>
+  <meta name="description" content="Find free runs, walks and classes near you in London, or host your own. Pay per session when bookings open, with no subscription.">
 
   <!-- EDIT: link preview (WhatsApp, LinkedIn etc.) -->
   <meta property="og:title" content="WeGoGym">
-  <meta property="og:description" content="Book gyms, pools and studios one session at a time, with no subscription.">
+  <meta property="og:description" content="Find free runs, walks and classes near you in London, or host your own. Pay per session when bookings open, with no subscription.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WeGoGym">
   <meta property="og:image" content="https://wegogym.club/social-preview.png">
@@ -28,12 +28,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/theme.css?v=1">
 </head>
 <body class="page-home">
 
   <header class="site-header">
     <a class="logo" href="/">WeGoGym</a>
-    <a class="header-cta" href="/partnerships/">Partnerships</a>
+    <nav class="header-nav" aria-label="Main">
+      <a class="header-link" href="/events/">Events</a>
+      <a class="header-cta" href="/partnerships/">Host an event</a>
+    </nav>
   </header>
 
   <main>
@@ -46,8 +50,8 @@
           <img src="images/panel-1-tall.webp" alt="A group of cyclists riding together along a park road, with deer grazing behind them" width="894" height="1490">
         </picture>
         <div class="panel-content">
-          <h2>Find Events<br>Find People<br>Find Community</h2><p>Host and attend events within your local community</p>
-          <a class="panel-link" href="/waitlist/">Join the waitlist</a>
+          <h1 data-enter>Fitness and social events near you in London</h1><p data-enter>Free runs, walks and classes every week. Join one, or host your own.</p>
+          <div class="panel-actions" data-enter><a class="panel-link" href="/events/">See this week's events</a><a class="panel-link panel-link-ghost" href="/waitlist/">Join the waitlist</a></div>
         </div>
       </article>
 
@@ -55,8 +59,8 @@
       <article class="panel">
         <img src="images/panel-1.webp" alt="People dancing together in a park" width="2400" height="1350" loading="lazy">
         <div class="panel-content">
-          <h2>Train Off-Peak<br>Train For Less</h2><p>Discounted fitness &amp; wellness sessions available soon</p>
-        <div class="panel-actions"><a class="panel-link" href="/business-register/">Register your business</a><span class="panel-tag">Bookings coming soon</span></div>
+          <h2>Off-peak gym and class passes</h2><p>Gyms and studios set lower prices for their quieter hours. Bookings open soon.</p>
+          <div class="panel-actions"><a class="panel-link" href="/business-register/">Register your business</a></div>
         </div>
       </article>
 
@@ -64,9 +68,9 @@
       <article class="panel">
         <img src="images/panel-3.webp" alt="Older men exercising on outdoor bars in a park" width="2400" height="1350" loading="lazy">
         <div class="panel-content">
-          <h2>No Subscriptions</h2>
-          <p>Something for anyone and everyone</p>
-          <a class="panel-link" href="/waitlist/">Pre-register</a>
+          <h2>Pay per session, no subscription</h2>
+          <p>Pay for the class or event you go to, and nothing else.</p>
+          <a class="panel-link" href="/waitlist/">Join the waitlist</a>
         </div>
       </article>
 

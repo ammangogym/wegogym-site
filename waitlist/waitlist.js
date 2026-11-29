@@ -1,4 +1,4 @@
-/* WeGoGym waitlist: three-step signup, then two games. No dependencies, nothing stored in the browser. */
+/* WeGoGym waitlist: a one-screen letter with gaps to fill in, an editable confirmation, then two games. No dependencies, nothing stored in the browser. */
 document.documentElement.classList.add("js");
 
 /* ===== EDIT HERE ===== */
@@ -95,72 +95,139 @@ document.addEventListener("DOMContentLoaded", function () {
     })(start);
   }
 
-  /* ===================== SIGNUP ===================== */
+  /* ===================== SIGNUP: one letter with gaps, then a confirmation you can edit ===================== */
   var form = $("#wl-form");
-  form.noValidate = true; // the script shows its own messages; without the script the browser enforces the required fields
+  form.noValidate = true;
   var done = $("#joined");
-  var steps = $$(".wl-step", form);
   var alertBox = $("#wl-alert");
-  var progressText = $("#wl-progress-text");
-  var progressBar = $(".wl-progress-bar");
-  var current = 0;
+  var submitBtn = $("#wl-submit");
+  var cancelBtn = $("#wl-cancel");
+  var editing = false;   // true once joined and the letter is being changed from the confirmation screen
+  var saved = null;      // what was last sent
 
   function say(msg) { alertBox.textContent = ""; if (msg) { setTimeout(function () { alertBox.textContent = msg; }, 30); } }
 
-  function goTo(index, direction) {
-    steps[current].classList.remove("is-active", "enter-forward", "enter-back");
-    current = index;
-    var step = steps[current];
-    step.classList.add("is-active");
-    if (!reduceMotion && direction) step.classList.add(direction > 0 ? "enter-forward" : "enter-back");
-    progressText.textContent = "Step " + (current + 1) + " of " + steps.length;
-    progressBar.style.width = ((current + 1) / steps.length) * 100 + "%";
-    $(".wl-step-title", step).focus();
+  // Each gap grows with what is typed, never narrower than its grey prompt.
+  var ruler = document.createElement("canvas").getContext("2d");
+  function fit(input) {
+    var cs = getComputedStyle(input);
+    ruler.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    var text = input.value || input.getAttribute("placeholder") || "";
+    var spacing = (parseFloat(cs.letterSpacing) || 0) * text.length;   // the canvas ignores letter-spacing
+    var w = Math.max(ruler.measureText(text).width + spacing, input.closest(".has-items") && !text ? 2 : 14);
+    input.style.width = Math.ceil(w + 1) + "px";
   }
-  steps[0].classList.add("is-active");
-  progressText.textContent = "Step 1 of " + steps.length;
-  progressBar.style.width = (1 / steps.length) * 100 + "%";
-
-  function checked(name) {
-    return $$('input[name="' + name + '"]:checked', form).map(function (i) { return i.value; });
+  // The title dropdown is as wide as the word it shows, plus room for its small arrow.
+  var titleSel = $("#title");
+  function fitSelect() {
+    var cs = getComputedStyle(titleSel);
+    ruler.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    var text = titleSel.options[titleSel.selectedIndex].text;
+    var spacing = (parseFloat(cs.letterSpacing) || 0) * text.length;
+    titleSel.style.width = Math.ceil(ruler.measureText(text).width + spacing + parseFloat(cs.paddingRight) + 4) + "px";
   }
+  fitSelect();
+  titleSel.addEventListener("change", fitSelect);
+  // The letter's font arrives after the first paint; measure again once it has.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { $$(".gap", form).forEach(function (i) { if (i.tagName === "INPUT") fit(i); }); fitSelect(); });
+  $$(".gap", form).forEach(function (i) { if (i.tagName === "INPUT") { fit(i); i.addEventListener("input", function () { fit(i); }); } });
 
-  function validateStep(index) {
-    if (index === 1 && checked("regularActivities").length === 0) {
-      say("Pick at least one thing you are interested in to continue.");
-      $('input[name="regularActivities"]', form).focus();
-      return false;
+  /* Activity lists: type one, press Enter (or a comma) and it joins the sentence. */
+  var lists = {};
+  // On narrow screens the long example would be cut off, so the prompt gets shorter there.
+  if (window.matchMedia("(max-width: 599px)").matches) $$(".tokens input", form).forEach(function (i) {
+    var sh = i.getAttribute("data-prompt-short");
+    if (sh) { i.setAttribute("data-prompt", sh); i.setAttribute("placeholder", sh); }
+  });
+  $$(".tokens", form).forEach(function (box) {
+    var name = box.getAttribute("data-list");
+    var input = $("input", box), holder = $(".token-list", box);
+    var items = [];
+    function render() {
+      holder.innerHTML = "";
+      items.forEach(function (text, i) {
+        var t = document.createElement("span");
+        t.className = "token";
+        t.appendChild(document.createTextNode(text));
+        var x = document.createElement("button");
+        x.type = "button"; x.className = "token-x"; x.setAttribute("aria-label", "Remove " + text); x.textContent = "×";
+        x.addEventListener("click", function () { items.splice(i, 1); render(); input.focus(); });
+        t.appendChild(x);
+        holder.appendChild(t);
+        if (i < items.length - 1) holder.appendChild(document.createTextNode(", "));
+      });
+      input.setAttribute("placeholder", items.length ? "" : input.getAttribute("data-prompt"));
+      box.classList.toggle("has-items", items.length > 0);
+      fit(input);
     }
-    if (index === 2) {
-      var email = $("#email");
-      email.value = email.value.trim();
-      if (!email.value || !email.checkValidity()) {
-        email.setAttribute("aria-invalid", "true");
-        say("Enter a valid email address, like name@example.com.");
-        email.focus();
-        return false;
-      }
-      email.removeAttribute("aria-invalid");
+    function add() {
+      input.value.split(",").forEach(function (part) {
+        var v = part.trim().replace(/\s+/g, " ").slice(0, 40);
+        if (v && items.length < 12 && !items.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) items.push(v);
+      });
+      input.value = "";
+      render();
+      if (items.length) box.removeAttribute("data-invalid");
     }
-    return true;
-  }
-
-  $$("[data-next]", form).forEach(function (b) {
-    b.addEventListener("click", function () {
-      if (current === 0) { continueFromUsername(b); return; }
-      if (!validateStep(current)) return;
-      say("");
-      goTo(current + 1, 1);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); }
+      else if (e.key === "Backspace" && !input.value && items.length) { items.pop(); render(); }
     });
-  });
-  $$("[data-back]", form).forEach(function (b) {
-    b.addEventListener("click", function () { say(""); goTo(current - 1, -1); });
+    input.addEventListener("blur", add);   // typed but forgot Enter: keep it anyway
+    box.addEventListener("click", function (e) { if (!e.target.closest(".token-x")) input.focus(); });
+    input.addEventListener("focus", function () { if (items.length) { input.setAttribute("placeholder", "add another"); fit(input); } });
+    input.addEventListener("blur", function () { if (items.length) { input.setAttribute("placeholder", ""); fit(input); } });
+    lists[name] = { get: function () { add(); return items.slice(); }, set: function (v) { items = v.slice(); render(); }, input: input, box: box };
+    render();
   });
 
-  // Enter key moves forward instead of submitting early.
+  /* "I'm looking forward to": a menu where several can be ticked. It stays open while you pick. */
+  var pickBtn = $("#goals-btn"), pickMenu = $("#goals-menu"), pickValue = $(".pick-value", pickBtn);
+  var pickOpts = $$('[role="option"]', pickMenu);   // spans, not a list: a list may not sit inside a sentence
+  function picked() {
+    return pickOpts.filter(function (o) { return o.getAttribute("aria-selected") === "true"; }).map(function (o) { return o.textContent; });
+  }
+  function showPicked() {
+    var p = picked();
+    pickValue.textContent = p.length ? and(p) : pickBtn.getAttribute("data-prompt");
+    pickValue.classList.toggle("is-empty", !p.length);
+  }
+  function setPicked(list) {
+    pickOpts.forEach(function (o) { o.setAttribute("aria-selected", list.indexOf(o.textContent) > -1 ? "true" : "false"); });
+    showPicked();
+  }
+  function openPick(open) {
+    pickMenu.hidden = !open;
+    pickBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) return;
+    pickMenu.style.left = "0px";
+    var r = pickMenu.getBoundingClientRect(), room = document.documentElement.clientWidth - 12;
+    if (r.right > room) pickMenu.style.left = Math.round(room - r.right) + "px";   // keep it on screen
+    var first = pickOpts.filter(function (o) { return o.getAttribute("aria-selected") === "true"; })[0] || pickOpts[0];
+    first.focus();
+  }
+  function toggleOpt(o) { o.setAttribute("aria-selected", o.getAttribute("aria-selected") === "true" ? "false" : "true"); showPicked(); }
+  pickBtn.addEventListener("click", function () { openPick(pickMenu.hidden); });
+  pickBtn.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); openPick(true); }
+  });
+  pickOpts.forEach(function (o) { o.addEventListener("click", function () { toggleOpt(o); o.focus(); }); });
+  pickMenu.addEventListener("keydown", function (e) {
+    var i = pickOpts.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); pickOpts[Math.min(i + 1, pickOpts.length - 1)].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); pickOpts[Math.max(i - 1, 0)].focus(); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (i > -1) toggleOpt(pickOpts[i]); }
+    else if (e.key === "Escape" || e.key === "Tab") { if (e.key === "Escape") e.preventDefault(); openPick(false); pickBtn.focus(); }
+  });
+  document.addEventListener("click", function (e) { if (!pickMenu.hidden && !e.target.closest(".pick")) openPick(false); });
+
+  // Enter in a plain gap moves to the next gap instead of sending the letter.
   form.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "checkbox") return;
-    if (current < steps.length - 1) { e.preventDefault(); $("[data-next]", steps[current]).click(); }
+    if (e.key !== "Enter" || !e.target.classList.contains("gap") || e.target.tagName === "BUTTON" || e.target.closest(".tokens")) return;
+    e.preventDefault();
+    var gaps = $$(".gap", form).filter(function (g) { return g.offsetParent !== null; });
+    var next = gaps[gaps.indexOf(e.target) + 1];
+    if (next) next.focus(); else submitBtn.focus();
   });
 
   /* Username (optional) */
@@ -168,16 +235,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var handleStatus = $("#username-status");
   var handleTimer = null;
   var handleSeq = 0;
-
   function setHandleStatus(kind, msg) {
     handleStatus.textContent = msg || "";
     handleStatus.className = "wl-username-status" + (kind ? " is-" + kind : "");
     if (kind === "taken" || kind === "invalid") handleInput.setAttribute("aria-invalid", "true");
     else handleInput.removeAttribute("aria-invalid");
   }
-
-  // Same rules as the server: 3 to 20 characters, lowercase letters, numbers, underscores and periods,
-  // starting and ending with a letter or number, no two symbols in a row. While typing, only flag bad characters.
   function handleProblem(u, final) {
     if (/[^a-z0-9._]/.test(u)) return "Use only lowercase letters, numbers, underscores and periods.";
     if (!final) return "";
@@ -185,8 +248,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(u)) return "Start and end with a letter or number, with no two underscores or periods in a row.";
     return "";
   }
-
-  // Resolves to "free", "taken", "invalid" (reserved) or "error" (could not check).
   function checkHandle(u) {
     return fetch(ENDPOINT + "?username=" + encodeURIComponent(u))
       .then(function (res) { return res.ok ? res.json() : null; })
@@ -197,20 +258,18 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .catch(function () { return "error"; });
   }
-
   function showHandleResult(u, result) {
     if (result === "free") setHandleStatus("ok", "@" + u + " is available.");
     else if (result === "taken") setHandleStatus("taken", "@" + u + " is already taken. Try another.");
     else if (result === "invalid") setHandleStatus("invalid", "@" + u + " is reserved. Try another.");
-    else setHandleStatus("", "We could not check that name just now. You can carry on, and we will check again when you join.");
+    else setHandleStatus("", "We could not check that name just now. We will check again when you send this.");
   }
-
   handleInput.addEventListener("input", function () {
     var v = handleInput.value.replace(/^@+/, "").toLowerCase();
-    if (v !== handleInput.value) handleInput.value = v;
+    if (v !== handleInput.value) { handleInput.value = v; fit(handleInput); }
     clearTimeout(handleTimer);
     handleSeq++;
-    if (!v) { setHandleStatus("", ""); return; }
+    if (!v || (saved && v === saved.username)) { setHandleStatus("", ""); return; }
     var problem = handleProblem(v, false);
     if (problem) { setHandleStatus("invalid", problem); return; }
     if (handleProblem(v, true)) { setHandleStatus("", ""); return; }
@@ -220,104 +279,149 @@ document.addEventListener("DOMContentLoaded", function () {
       checkHandle(v).then(function (result) { if (seq === handleSeq) showHandleResult(v, result); });
     }, 500);
   });
-  handleInput.addEventListener("blur", function () {
-    var v = handleInput.value;
-    var problem = v ? handleProblem(v, true) : "";
-    if (problem) setHandleStatus("invalid", problem);
-  });
 
-  // First and last name are required. Returns true when both are filled in.
-  function validateNames() {
-    var first = $("#first-name"), last = $("#last-name");
-    first.value = first.value.trim();
-    last.value = last.value.trim();
-    var missing = !first.value ? first : (!last.value ? last : null);
-    [first, last].forEach(function (f) {
-      if (f.value) f.removeAttribute("aria-invalid"); else f.setAttribute("aria-invalid", "true");
-    });
-    if (!missing) return true;
-    say(!first.value && !last.value ? "Enter your first name and last name to continue."
-      : !first.value ? "Enter your first name to continue." : "Enter your last name to continue.");
-    missing.focus();
+  /* Check the letter. Marks every empty required gap and names the first one. */
+  function invalid(el, msg) { el.setAttribute("aria-invalid", "true"); return { el: el, msg: msg }; }
+  function check() {
+    var problems = [];
+    $$("[aria-invalid]", form).forEach(function (el) { if (el !== handleInput) el.removeAttribute("aria-invalid"); });
+    $$(".tokens", form).forEach(function (b) { b.removeAttribute("data-invalid"); });
+    var first = $("#first-name"), last = $("#last-name"), email = $("#email");
+    [first, last, email].forEach(function (i) { i.value = i.value.trim(); });
+    if (!first.value) problems.push(invalid(first, "Write your first name."));
+    if (!last.value) problems.push(invalid(last, "Write your last name."));
+    if (!lists.regular.get().length) {
+      lists.regular.box.setAttribute("data-invalid", "true");
+      problems.push({ el: lists.regular.input, msg: "Type at least one activity you're interested in, then press Enter." });
+    }
+    if (!email.value || !email.checkValidity()) problems.push(invalid(email, "Write your email address, like name@example.com."));
+    var u = handleInput.value.trim();
+    var hp = u ? handleProblem(u, true) : "";
+    if (hp) { setHandleStatus("invalid", hp); problems.push({ el: handleInput, msg: hp }); }
+    if (!problems.length) return true;
+    var more = problems.length - 1;
+    say(problems[0].msg + (more ? " " + more + (more === 1 ? " more gap needs" : " more gaps need") + " filling in." : ""));
+    problems[0].el.focus();
     return false;
   }
-  ["#first-name", "#last-name"].forEach(function (sel) {
-    $(sel).addEventListener("input", function (e) { if (e.target.value.trim()) e.target.removeAttribute("aria-invalid"); });
-  });
 
-  function continueFromUsername(btn) {
-    if (!validateNames()) return;
-    var u = handleInput.value.trim();
-    if (!u) { say(""); goTo(1, 1); return; }
-    var problem = handleProblem(u, true);
-    if (problem) { setHandleStatus("invalid", problem); handleInput.focus(); return; }
-    btn.disabled = true;
-    checkHandle(u).then(function (result) {
-      btn.disabled = false;
-      if (result === "free" || result === "error") { say(""); goTo(1, 1); return; }
-      showHandleResult(u, result);
-      handleInput.focus();
-    });
-  }
-
-  /* Submit */
-  var submitBtn = $("#wl-submit");
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (current !== 2) return;
-    if (!validateNames()) { goTo(0, -1); validateNames(); return; }
-    if (!validateStep(2)) return;
-    var regular = checked("regularActivities");
-    var interested = checked("interestedActivities");
-    var body = {
-      email: $("#email").value,
-      regularActivities: regular,
-      interestedActivities: interested,
-      destinations: [], // the travel question was removed; the receiver still expects the list
+  function collect() {
+    return {
+      title: $("#title").value,
+      firstName: $("#first-name").value.trim(),
+      lastName: $("#last-name").value.trim(),
+      regularActivities: lists.regular.get(),
+      interestedActivities: lists.interested.get(),
+      lookingForward: picked(),
+      email: $("#email").value.trim(),
+      username: handleInput.value.trim(),
       website: $("#website").value
     };
-    var otherR = $("#other-regular").value.trim();
-    var otherI = $("#other-interested").value.trim();
-    if (regular.indexOf("Other") > -1 && otherR) body.otherRegularActivity = otherR;
-    if (interested.indexOf("Other") > -1 && otherI) body.otherInterestedActivity = otherI;
-    var handle = handleInput.value.trim();
-    if (handle) body.username = handle;
-    body.firstName = $("#first-name").value.trim();
-    body.lastName = $("#last-name").value.trim();
-    if ($("#title").value) body.title = $("#title").value;
+  }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Joining…";
+  /* The confirmation repeats the letter in their own words. The title is left out on purpose. */
+  function and(list) {
+    if (list.length < 2) return list.join("");
+    if (list.length === 2) return list[0] + " and " + list[1];
+    return list.slice(0, -1).join(", ") + ", and " + list[list.length - 1];
+  }
+  // The confirmation is the letter as plain text, in their own words. The title is left out on purpose.
+  function showLetter(v) {
+    var box = $("#said");
+    box.innerHTML = "";
+    var lines = ["Hey! I'm " + v.firstName + " " + v.lastName + "... I'm interested in " + and(v.regularActivities) +
+      (v.interestedActivities.length ? " and I'd be interested to try out " + and(v.interestedActivities) : "") +
+      ". You can reach me at " + v.email];
+    if (v.lookingForward.length) lines.push("I'm looking forward to " + and(v.lookingForward) + ".");
+    if (v.username) lines.push("I'm also gonna reserve this username @" + v.username);
+    lines.push("Thanks :)");
+    lines.forEach(function (text) { var el = document.createElement("p"); el.textContent = text; box.appendChild(el); });
+  }
+  $("#said-edit").addEventListener("click", function () { startEdit("first-name"); });
+
+  function startEdit(field) {
+    editing = true;
+    done.classList.remove("is-shown");
+    form.classList.remove("is-hidden");
+    form.classList.add("is-editing");
+    submitBtn.textContent = "Save changes";
+    cancelBtn.hidden = false;
+    $("#wl-form-title").textContent = "Change your details.";
+    setHandleStatus("", "");
     say("");
+    var target = field === "regular" ? lists.regular.input : field === "interested" ? lists.interested.input : $("#" + field);
+    if (target) { target.focus(); if (target.select) target.select(); }
+  }
+  function stopEdit() {
+    editing = false;
+    form.classList.remove("is-editing");
+    form.classList.add("is-hidden");
+    done.classList.add("is-shown");
+    submitBtn.textContent = "Let's go";
+    cancelBtn.hidden = true;
+    $("#wl-form-title").textContent = "Join the waitlist.";
+  }
+  cancelBtn.addEventListener("click", function () {
+    // Put the letter back as it was sent.
+    $("#title").value = saved.title; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName;
+    $("#email").value = saved.email; handleInput.value = saved.username;
+    lists.regular.set(saved.regularActivities); lists.interested.set(saved.interestedActivities);
+    setPicked(saved.lookingForward);
+    $$(".gap", form).forEach(function (i) { if (i.tagName === "INPUT") fit(i); });
+    fitSelect();
+    setHandleStatus("", "");
+    stopEdit();
+    $("#done-title").focus();
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!check()) return;
+    var v = collect();
+    var body = {
+      email: v.email, regularActivities: v.regularActivities, interestedActivities: v.interestedActivities,
+      destinations: [], website: v.website, firstName: v.firstName, lastName: v.lastName, lookingForward: v.lookingForward
+    };
+    if (v.title) body.title = v.title;
+    if (v.username) body.username = v.username;
+    var label = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = editing ? "Saving…" : "Joining…";
+    say("");
+    // ponytail: an edit re-sends the whole letter. The receiver must accept typed activities and update the existing
+    // entry (today it ignores a repeat email), keyed by a token returned on the first send so nobody can overwrite
+    // someone else's entry by knowing their email.
     fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (res) {
-        if (res.ok) { showDone(true); return; }
+        if (res.ok) {
+          var wasEditing = editing;
+          saved = v;
+          showLetter(v);
+          if (wasEditing) { stopEdit(); $("#done-status").textContent = "Changes saved."; $("#done-title").focus(); }
+          else showDone(true);
+          return;
+        }
         if (res.status === 409) {
-          goTo(0, -1);
-          setHandleStatus("taken", "@" + body.username + " was just taken. Pick another, or clear the username box to carry on without one.");
+          setHandleStatus("taken", "@" + body.username + " was just taken. Pick another, or clear it to carry on without one.");
           handleInput.focus();
           return;
         }
         if (res.status === 429) say("Too many sign-ups from this connection in the last hour. Try again later.");
-        else if (res.status === 400) say("Something in the form is not valid. Check your name, username, email address and activities, then try again.");
-        else say("That did not go through on our side. Your answers are still here, so try again in a minute.");
+        else if (res.status === 400) say("Something in the letter is not valid. Check your name, activities and email address, then try again.");
+        else say("That did not go through on our side. Your words are still here, so try again in a minute.");
       })
-      .catch(function () {
-        say("Could not reach WeGoGym. Check your connection, then try again. Your answers are still here.");
-      })
-      .then(function () { submitBtn.disabled = false; submitBtn.textContent = "Join the waitlist"; });
+      .catch(function () { say("Could not reach WeGoGym. Check your connection, then try again. Your words are still here."); })
+      .then(function () { submitBtn.disabled = false; if (submitBtn.textContent.slice(-1) === "…") submitBtn.textContent = label; });
   });
 
   var gamesStarted = false;
   function showDone(focus) {
     form.classList.add("is-hidden");
     done.classList.add("is-shown");
+    $("#done-status").textContent = "";
     if (focus) $("#done-title").focus();
     if (!gamesStarted) { gamesStarted = true; startPuzzle(); startMatch(); }
   }
-  // Arrived back from a no-JavaScript post (or a shared link)? Show the outcome.
-  if (new URLSearchParams(location.search).get("joined") === "1" || location.hash === "#joined") showDone(false);
-  window.addEventListener("hashchange", function () { if (location.hash === "#joined") showDone(false); });
 
   /* ===================== SLIDE PUZZLE ===================== */
   function startPuzzle() {

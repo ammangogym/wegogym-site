@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#ffd401">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://yxgwywppajvxfmmjudaq.supabase.co; connect-src https://yxgwywppajvxfmmjudaq.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://yxgwywppajvxfmmjudaq.supabase.co; connect-src https://yxgwywppajvxfmmjudaq.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'">
   <title>Register your facility | WeGoGym</title>
   <meta name="description" content="List your gym, pool or studio on WeGoGym. Tell us about your facility, what it offers and add your photos.">
   <meta name="robots" content="noindex">
@@ -27,10 +27,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/waitlist/waitlist.css">
-  <link rel="stylesheet" href="/business-register/business-register.css?v=5">
-  <script src="/time-field.js?v=1" defer></script>
-  <script src="/business-register/business-register.js?v=9" defer></script>
+  <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
+  <link rel="stylesheet" href="/business-register/business-register.css?v=11">
+  <script src="/time-field.js?v=3" defer></script>
+  <script src="/business-register/business-register.js?v=17" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=1">
 </head>
 <body class="page-waitlist page-br">
 
@@ -52,47 +53,141 @@
     <div class="wl-alert" id="br-alert" role="alert"></div>
     <p class="visually-hidden" id="br-live" aria-live="polite"></p>
 
-    <!-- ACCOUNT -->
-    <section class="br-step" data-step="account" aria-labelledby="h-account" hidden>
-      <h2 class="wl-step-title" id="h-account" tabindex="-1">Your account</h2>
-      <div class="br-tabs" role="tablist" aria-label="Account">
-        <button type="button" role="tab" id="tab-create" aria-controls="panel-create" aria-selected="true">Create an account</button>
-        <button type="button" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="false" tabindex="-1">I already have one</button>
+    <!-- CREATE AN ACCOUNT: its own letter, before anything about the facility -->
+    <form class="br-step br-letter wlp" data-step="signup" aria-labelledby="h-signup" novalidate hidden>
+      <h2 class="wlp-title" id="h-signup" tabindex="-1">Register your business.</h2>
+      <div class="letter">
+        <p>Hi WeGoGym! I'm
+          <input class="gap" type="text" id="su-name" placeholder="your full name" aria-label="Your full name" autocomplete="name" maxlength="120">
+          and I was born on
+          <input class="gap gap-date" type="date" id="su-dob" aria-label="Your date of birth. You need to be 18 or over to register a business." autocomplete="bday">.
+        </p>
+
+        <p>You can log me in with
+          <input class="gap" type="email" id="su-email" placeholder="email" aria-label="Email address for your login" autocomplete="email" inputmode="email" maxlength="254">
+          and the password
+          <input class="gap" type="password" id="su-password" placeholder="password" aria-label="Choose a password, at least 8 characters" autocomplete="new-password" minlength="8" maxlength="72">
+          (again:
+          <input class="gap" type="password" id="su-password2" placeholder="password" aria-label="Confirm password" autocomplete="new-password" maxlength="72">).
+          <span class="letter-note" id="su-password-hint"></span>
+        </p>
+
+        <p>Thanks :)</p>
       </div>
 
-      <form id="panel-create" role="tabpanel" aria-labelledby="tab-create" novalidate>
-        <div class="br-field">
-          <label for="su-name">Your full name</label>
-          <input type="text" id="su-name" autocomplete="name" maxlength="120" required>
-        </div>
-        <div class="br-field">
-          <label for="su-email">Email address</label>
-          <input type="email" id="su-email" autocomplete="email" inputmode="email" maxlength="254" required>
-        </div>
-        <div class="br-field">
-          <label for="su-password">Choose a password</label>
-          <input type="password" id="su-password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="su-password-hint">
-          <p class="wl-hint" id="su-password-hint">At least 8 characters</p>
-        </div>
-          <div class="br-field">
-            <label for="su-password2">Confirm password</label>
-            <input type="password" id="su-password2" autocomplete="new-password" maxlength="72" required>
-        </div>
-        <div class="br-field">
-          <label for="su-dob">Your date of birth</label>
-          <input type="date" id="su-dob" autocomplete="bday" required aria-describedby="su-dob-hint">
-          <p class="wl-hint" id="su-dob-hint">You need to be 18 or over to register a business</p>
-        </div>
+      <div class="wlp-actions">
         <label class="br-check">
-          <input type="checkbox" id="su-terms" required>
+          <input type="checkbox" id="su-terms">
           <span>I'm authorised to list this facility, and I have read the <a href="/privacy/">privacy notice</a> and the <a href="/terms/">Terms of Use</a>.</span>
         </label>
-        <div class="wl-actions">
-          <button type="submit" class="btn btn-primary" id="su-submit">Create account</button>
-        </div>
-      </form>
+        <button type="submit" class="wlp-btn">Create account</button>
+        <p class="wlp-small">We email you a 6-digit code to confirm it&rsquo;s you. Then you tell us about your facility. Already registered? <button type="button" class="br-inline-link" data-goto="account">Log in</button></p>
+      </div>
+    </form>
 
-      <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" novalidate hidden>
+    <!-- THE LETTER: place, business, facility, amenities and photos on one screen -->
+    <form class="br-step br-letter wlp" data-step="letter" aria-labelledby="h-letter" novalidate hidden>
+      <h2 class="wlp-title" id="h-letter" tabindex="-1">List your facility.</h2>
+      <div class="letter">
+        <p>I'd like to list
+          <input class="gap" type="text" id="f-name" placeholder="facility name" aria-label="What your facility is called, the name people know you by" maxlength="120" autocomplete="organization">,
+          a
+          <select class="gap gap-select" id="f-category" aria-label="What kind of place it is"></select><span id="f-cat-other-wrap" hidden>
+          (it's a
+          <input class="gap" type="text" id="f-cat-other" placeholder="kind of place" aria-label="Tell us what kind of place it is" maxlength="80" autocomplete="off">)</span>.
+        </p>
+
+        <p>You'll find us at
+          <input class="gap" type="text" id="f-addr1" placeholder="street address" aria-label="Street address" maxlength="200" autocomplete="address-line1">,
+          <input class="gap" type="text" id="f-addr2" placeholder="address line 2 (optional)" aria-label="Address line 2, optional" maxlength="200" autocomplete="address-line2">,
+          <input class="gap" type="text" id="f-city" placeholder="town or city" aria-label="Town or city" maxlength="120" autocomplete="address-level2">,
+          <span id="f-region-wrap"><label class="visually-hidden" for="f-region" id="f-region-label">County or region (optional)</label><input class="gap" type="text" id="f-region" placeholder="county (optional)" maxlength="80" autocomplete="address-level1"><select class="gap gap-select" id="f-region-select" autocomplete="address-level1" hidden></select>,</span>
+          <input class="gap" type="text" id="f-postcode" placeholder="postcode" aria-label="Postcode or ZIP code. No postcode where you are? Write none." maxlength="20" autocomplete="postal-code">
+          in
+          <select class="gap gap-select" id="f-country" autocomplete="country" aria-label="Country"></select>.
+          <span class="visually-hidden" id="f-country-hint" hidden>The country sets how you get paid, so it cannot be changed here. Email us if it is wrong.</span>
+          On a map, that's
+          <input class="gap" type="url" id="f-gmaps" placeholder="Google Maps link" aria-label="Google Maps link, optional. In Maps choose Share, copy the link and paste it here." autocomplete="off" inputmode="url" spellcheck="false">
+          or
+          <input class="gap" type="url" id="f-amaps" placeholder="Apple Maps link" aria-label="Apple Maps link, optional. In Maps choose Share, copy the link and paste it here." autocomplete="off" inputmode="url" spellcheck="false">
+          <span class="letter-soft">(both optional)</span>.
+        </p>
+
+        <p>Training there is like this:
+          <textarea class="gap gap-area" id="f-desc" rows="2" maxlength="4000" placeholder="a description for someone deciding whether to visit: the space, the equipment, the feel" aria-label="What training there is like: a description of the space, the equipment and the feel."></textarea>
+        </p>
+
+        <p>We're open
+          <button type="button" class="gap-pick" id="f-hours-btn" aria-expanded="false" aria-controls="f-hours-group"><span class="pick-value is-empty">set your opening hours</span></button>
+          and have these amenities:
+          <button type="button" class="gap-pick" id="f-amen-btn" aria-expanded="false" aria-controls="f-amen-group"><span class="pick-value is-empty">choose from the list</span></button>.
+        </p>
+        <fieldset class="br-field letter-panel" id="f-hours-group" hidden>
+          <legend>Opening hours</legend>
+          <p class="wl-hint br-hint-top">Local time where your facility is. Leave both times empty on a day you are closed. Open all day? Use 00:00 to 23:59.</p>
+          <div class="br-hours" id="f-hours"></div>
+          <div class="br-amen-actions">
+            <button type="button" class="btn btn-secondary br-small" id="f-hours-copy">Copy Monday to every day</button>
+            <button type="button" class="btn btn-primary br-small" data-close-panel>Done</button>
+          </div>
+        </fieldset>
+        <fieldset class="br-field br-amen letter-panel" id="f-amen-group" hidden>
+          <legend>Tick everything members can use</legend>
+          <div class="br-amen-bar">
+            <label for="f-amen-search" class="visually-hidden">Search amenities</label>
+            <input type="search" id="f-amen-search" placeholder="Search, for example sauna" autocomplete="off" aria-controls="f-amenities">
+            <span class="br-amen-count" id="f-amen-count" aria-live="polite"></span>
+          </div>
+          <ul class="br-amen-list" id="f-amenities" aria-label="Amenities"></ul>
+          <p class="wl-hint" id="f-amen-empty" hidden>Nothing matches. Add it with &ldquo;Other&rdquo; below.</p>
+          <div class="br-amen-actions">
+            <button type="button" class="btn btn-ghost br-small" id="f-amen-toggle" aria-expanded="false" aria-controls="f-amenities"></button>
+            <button type="button" class="btn btn-secondary br-small" id="f-other-open" aria-expanded="false" aria-controls="f-other-row">Other</button>
+            <button type="button" class="btn btn-primary br-small" data-close-panel>Done</button>
+          </div>
+          <div class="br-other" id="f-other-row" hidden>
+            <label for="f-other">Something else you offer</label>
+            <div class="wl-city-row">
+              <input type="text" id="f-other" maxlength="60" autocomplete="off">
+              <button type="button" class="btn btn-secondary" id="f-other-add">Add</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <p>On paper we're
+          <input class="gap" type="text" id="f-legal" placeholder="registered business name" aria-label="Registered business name, as on your paperwork. It can be the same as your facility's name." maxlength="200">,
+          company number
+          <input class="gap" type="text" id="f-company" placeholder="if you have one" aria-label="Company number, if you have one" maxlength="40">.
+          The best person to speak to is
+          <input class="gap" type="text" id="f-contact" placeholder="me" aria-label="Who we should speak to. Leave empty if it is you." maxlength="120" autocomplete="off">
+          at
+          <input class="gap" type="email" id="f-cemail" placeholder="my email" aria-label="Contact email. Leave empty to use your login email." maxlength="254" autocomplete="off" inputmode="email">
+          or
+          <input class="gap" type="tel" id="f-phone" placeholder="phone (optional)" aria-label="Contact phone, optional" maxlength="40" autocomplete="tel">.
+        </p>
+
+        <p>Here's what it looks like:
+          <label class="gap-pick gap-file" for="f-photo-input"><span class="pick-value is-empty">add photos</span></label><input type="file" id="f-photo-input" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden" aria-describedby="f-photo-hint">
+          <span class="visually-hidden" id="f-photo-hint">At least one. Wide, bright shots of the space work best. The first one is the cover. JPEG, PNG or WebP.</span>
+          <span class="wl-hint" id="f-photo-status" aria-live="polite"></span>
+        </p>
+        <ul class="br-photos" id="f-photos" aria-label="Your photos"></ul>
+
+        <p>Thanks :)</p>
+      </div>
+
+      <div class="wlp-actions">
+        <button type="submit" class="wlp-btn">Let's go</button>
+        <button type="button" class="br-inline-link" id="f-preview-btn" aria-expanded="false" aria-controls="f-preview">Preview your listing</button>
+        <p class="wlp-small">Next, you set up payouts with Stripe, then add your classes and prices.</p>
+      </div>
+      <div class="lp-wrap" id="f-preview" hidden></div>
+    </form>
+
+    <!-- LOG IN (an account that already exists) -->
+    <section class="br-step" data-step="account" aria-labelledby="h-account" hidden>
+      <h2 class="wl-step-title" id="h-account" tabindex="-1">Log in</h2>
+      <form id="panel-login" novalidate>
         <div class="br-field">
           <label for="li-email">Email address</label>
           <input type="email" id="li-email" autocomplete="email" inputmode="email" maxlength="254" required>
@@ -102,6 +197,7 @@
           <input type="password" id="li-password" autocomplete="current-password" maxlength="72" required>
         </div>
         <div class="wl-actions">
+          <button type="button" class="btn btn-ghost" data-goto="signup">New here? Register</button>
           <button type="submit" class="btn btn-primary" id="li-submit">Log in</button>
         </div>
       </form>
@@ -110,12 +206,12 @@
     <!-- CONFIRM EMAIL -->
     <section class="br-step" data-step="confirm" aria-labelledby="h-confirm" hidden>
       <h2 class="wl-step-title" id="h-confirm" tabindex="-1">Check your email</h2>
-      <p>We sent a message to <b id="cf-email"></b>. Type the 6-digit code from it below.</p>
+      <p>We sent a message to <b id="cf-email"></b>. Type the 6-digit code from it below. Then you can tell us about your facility.</p>
       <p class="wl-hint">No email after a few minutes? Check your spam folder. If you already have an account with this address, log in instead.</p>
       <form id="cf-form" novalidate>
         <div class="br-field">
           <label for="cf-code">Code</label>
-          <input type="text" id="cf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="br-code" required>
+          <input type="text" id="cf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="br-code" placeholder="000000" required>
         </div>
         <div class="wl-actions">
           <button type="button" class="btn btn-ghost" id="cf-resend">Send a new code</button>
@@ -125,164 +221,9 @@
       </form>
     </section>
 
-    <!-- 1. NAME AND ADDRESS -->
-    <form class="br-step" data-step="place" aria-labelledby="h-place" novalidate hidden>
-      <h2 class="wl-step-title" id="h-place" tabindex="-1">Name and address</h2>
-      <div class="br-field">
-        <label for="f-name">What is your facility called?</label>
-        <input type="text" id="f-name" maxlength="120" autocomplete="organization" required aria-describedby="f-name-hint">
-        <p class="wl-hint" id="f-name-hint">Use the name people know you by</p>
-      </div>
-      <div class="br-field">
-        <label for="f-country">Country</label>
-        <select id="f-country" autocomplete="country" required aria-describedby="f-country-hint"></select>
-        <p class="wl-hint" id="f-country-hint" hidden>The country sets how you get paid, so it cannot be changed here. Email us if it is wrong.</p>
-      </div>
-      <div class="br-field">
-        <label for="f-addr1">Street address</label>
-        <input type="text" id="f-addr1" maxlength="200" autocomplete="address-line1" required>
-      </div>
-      <div class="br-field">
-        <label for="f-addr2">Address line 2 <span class="wl-optional">(optional)</span></label>
-        <input type="text" id="f-addr2" maxlength="200" autocomplete="address-line2">
-      </div>
-      <div class="br-field">
-        <label for="f-city">Town or city</label>
-        <input type="text" id="f-city" maxlength="120" autocomplete="address-level2" required>
-      </div>
-      <div class="br-row">
-        <div class="br-field" id="f-region-wrap">
-          <label for="f-region" id="f-region-label">County or region <span class="wl-optional">(optional)</span></label>
-          <input type="text" id="f-region" maxlength="80" autocomplete="address-level1">
-          <select id="f-region-select" autocomplete="address-level1" hidden></select>
-        </div>
-        <div class="br-field">
-          <label for="f-postcode" id="f-postcode-label">Postcode / ZIP code</label>
-          <input type="text" id="f-postcode" maxlength="20" autocomplete="postal-code" required aria-describedby="f-postcode-hint">
-          <p class="wl-hint" id="f-postcode-hint">No postcode where you are? Write &ldquo;none&rdquo;.</p>
-        </div>
-      </div>
-      <div class="br-field">
-        <label for="f-gmaps">Google Maps link <span class="wl-optional">(optional)</span></label>
-        <input type="url" id="f-gmaps" autocomplete="off" inputmode="url" spellcheck="false" placeholder="https://maps.app.goo.gl/..." aria-describedby="f-maps-hint">
-      </div>
-      <div class="br-field">
-        <label for="f-amaps">Apple Maps link <span class="wl-optional">(optional)</span></label>
-        <input type="url" id="f-amaps" autocomplete="off" inputmode="url" spellcheck="false" placeholder="https://maps.apple.com/..." aria-describedby="f-maps-hint">
-        <p class="wl-hint" id="f-maps-hint">Open your place in the Maps app, choose Share, then copy the link and paste it here. It helps members find you.</p>
-      </div>
-      <div class="wl-actions">
-        <button type="submit" class="btn btn-primary">Save and continue</button>
-      </div>
-    </form>
-
-    <!-- 2. BUSINESS -->
-    <form class="br-step" data-step="business" aria-labelledby="h-business" novalidate hidden>
-      <h2 class="wl-step-title" id="h-business" tabindex="-1">Your business</h2>
-      <div class="br-field">
-        <label for="f-legal">Registered business name</label>
-        <input type="text" id="f-legal" maxlength="200" required aria-describedby="f-legal-hint">
-        <p class="wl-hint" id="f-legal-hint">The name on your paperwork. It can be the same as your facility&rsquo;s name.</p>
-      </div>
-      <div class="br-field">
-        <label for="f-company">Company number <span class="wl-optional">(if you have one)</span></label>
-        <input type="text" id="f-company" maxlength="40">
-      </div>
-      <div class="br-field">
-        <label for="f-contact">Who should we speak to?</label>
-        <input type="text" id="f-contact" maxlength="120" autocomplete="name">
-      </div>
-      <div class="br-field">
-        <label for="f-cemail">Contact email</label>
-        <input type="email" id="f-cemail" maxlength="254" autocomplete="email" inputmode="email" required>
-      </div>
-      <div class="br-field">
-        <label for="f-phone">Contact phone <span class="wl-optional">(optional)</span></label>
-        <input type="tel" id="f-phone" maxlength="40" autocomplete="tel">
-      </div>
-      <div class="wl-actions">
-        <button type="button" class="btn btn-ghost" data-back>Back</button>
-        <button type="submit" class="btn btn-primary">Save and continue</button>
-      </div>
-    </form>
-
-    <!-- 3. FACILITY -->
-    <form class="br-step" data-step="facility" aria-labelledby="h-facility" novalidate hidden>
-      <h2 class="wl-step-title" id="h-facility" tabindex="-1">Your facility</h2>
-      <div class="br-field">
-        <label for="f-category">What kind of place is it?</label>
-        <select id="f-category" required></select>
-      </div>
-      <div class="br-field" id="f-cat-other-wrap" hidden>
-        <label for="f-cat-other">Tell us what kind of place it is</label>
-        <input type="text" id="f-cat-other" maxlength="80" autocomplete="off">
-      </div>
-      <div class="br-field">
-        <label for="f-desc">What is training there like?</label>
-        <textarea id="f-desc" rows="5" maxlength="4000" required aria-describedby="f-desc-hint"></textarea>
-        <p class="wl-hint" id="f-desc-hint">A few sentences for someone deciding whether to visit: the space, the equipment, the feel</p>
-      </div>
-      <fieldset class="br-field" id="f-hours-group">
-        <legend>Opening hours</legend>
-        <p class="wl-hint br-hint-top">Local time where your facility is. Leave both times empty on a day you are closed. Open all day? Use 00:00 to 23:59.</p>
-        <div class="br-hours" id="f-hours"></div>
-        <button type="button" class="btn btn-secondary br-small" id="f-hours-copy">Copy Monday to every day</button>
-      </fieldset>
-      <div class="wl-actions">
-        <button type="button" class="btn btn-ghost" data-back>Back</button>
-        <button type="submit" class="btn btn-primary">Save and continue</button>
-      </div>
-    </form>
-
-    <!-- 3. AMENITIES -->
-    <form class="br-step" data-step="amenities" aria-labelledby="h-amenities" novalidate hidden>
-      <h2 class="wl-step-title" id="h-amenities" tabindex="-1">What you offer</h2>
-      <fieldset class="br-field br-amen" id="f-amen-group">
-        <legend>Tick everything members can use</legend>
-        <div class="br-amen-bar">
-          <label for="f-amen-search" class="visually-hidden">Search amenities</label>
-          <input type="search" id="f-amen-search" placeholder="Search, for example sauna" autocomplete="off" aria-controls="f-amenities">
-          <span class="br-amen-count" id="f-amen-count" aria-live="polite"></span>
-        </div>
-        <ul class="br-amen-list" id="f-amenities" aria-label="Amenities"></ul>
-        <p class="wl-hint" id="f-amen-empty" hidden>Nothing matches. Add it with &ldquo;Other&rdquo; below.</p>
-        <div class="br-amen-actions">
-          <button type="button" class="btn btn-ghost br-small" id="f-amen-toggle" aria-expanded="false" aria-controls="f-amenities"></button>
-          <button type="button" class="btn btn-secondary br-small" id="f-other-open" aria-expanded="false" aria-controls="f-other-row">Other</button>
-        </div>
-        <div class="br-other" id="f-other-row" hidden>
-          <label for="f-other">Something else you offer</label>
-          <div class="wl-city-row">
-            <input type="text" id="f-other" maxlength="60" autocomplete="off">
-            <button type="button" class="btn btn-secondary" id="f-other-add">Add</button>
-          </div>
-        </div>
-      </fieldset>
-      <div class="wl-actions">
-        <button type="button" class="btn btn-ghost" data-back>Back</button>
-        <button type="submit" class="btn btn-primary">Save and continue</button>
-      </div>
-    </form>
-
-    <!-- 4. PHOTOS -->
-    <form class="br-step" data-step="photos" aria-labelledby="h-photos" novalidate hidden>
-      <h2 class="wl-step-title" id="h-photos" tabindex="-1">Photos</h2>
-      <p class="wl-hint br-hint-top">Add at least one. Wide, bright shots of the space work best. The cover photo is the first one people see. JPEG, PNG or WebP.</p>
-      <div class="br-upload">
-        <label class="btn btn-secondary" for="f-photo-input">Add photos</label>
-        <input type="file" id="f-photo-input" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden">
-        <span class="wl-hint" id="f-photo-status" aria-live="polite"></span>
-      </div>
-      <ul class="br-photos" id="f-photos" aria-label="Your photos"></ul>
-      <div class="wl-actions">
-        <button type="button" class="btn btn-ghost" data-back>Back</button>
-        <button type="submit" class="btn btn-primary">Save and continue</button>
-      </div>
-    </form>
-
     <!-- 5. GETTING PAID -->
     <section class="br-step" data-step="payouts" aria-labelledby="h-payouts" hidden>
-      <h2 class="wl-step-title" id="h-payouts" tabindex="-1">Getting paid</h2>
+      <h2 class="wl-step-title" id="h-payouts" tabindex="-1">Payments</h2>
       <p>Members pay through Stripe, and the money goes to your own Stripe account. Stripe asks for your bank details and checks who you are. It takes about five minutes. WeGoGym never sees your bank details.</p>
       <p>You need to finish this step before your listing can go to WeGoGym for review</p>
       <p class="wl-hint" id="po-status" aria-live="polite"></p>
@@ -368,7 +309,7 @@
       </div>
 
       <section class="br-nudge" id="pr-quiet-box" aria-labelledby="h-quiet">
-        <h3 id="h-quiet">Fill your quieter times</h3>
+        <h3 id="h-quiet" class="br-plain-head">Fill your quieter times</h3>
         <p>Most places have times that are rarely busy, such as weekday mornings and early afternoons. Similar facilities on WeGoGym are running discounts on their quieter times to fill spaces that would otherwise go empty.</p>
         <div class="chips">
           <label class="chip" for="pr-quiet"><input type="checkbox" id="pr-quiet"><span>Add a quieter-times discount</span></label>
@@ -388,36 +329,33 @@
     </form>
 
     <!-- 8. FRONT-DESK LOGINS -->
-    <form class="br-step" data-step="team" aria-labelledby="h-team" novalidate hidden>
-      <h2 class="wl-step-title" id="h-team" tabindex="-1">Front-desk logins</h2>
-      <p>Give the people on your front desk their own login. They can see bookings, who is coming and your door codes, so they can let members in. They cannot change your listing or prices, and cannot see your bank or Stripe details.</p>
-      <p class="wl-hint br-hint-top">Optional. You can add or remove these later from your business dashboard.</p>
+    <form class="br-step br-letter wlp" data-step="team" aria-labelledby="h-team" novalidate hidden>
+      <h2 class="wlp-title" id="h-team" tabindex="-1">Your front desk.</h2>
+      <p class="letter-lede">Optional. Give the people on your front desk their own login. They see bookings, who is coming and your door codes, so they can let members in. They cannot change your listing or prices, or see your bank or Stripe details. You can add or remove logins later from your business dashboard.</p>
       <ul class="br-team" id="tm-list" hidden></ul>
       <div id="tm-new">
-      <div class="br-field">
-        <label for="tm-email">Their email</label>
-        <input type="email" id="tm-email" maxlength="254" autocomplete="off" inputmode="email" aria-describedby="tm-email-hint">
-        <p class="wl-hint" id="tm-email-hint">This is what they log in with and where they receive notifications. It cannot already have a WeGoGym account.</p>
-      </div>
-      <div class="br-field">
-        <label for="tm-pw">Password for them</label>
-        <input type="password" id="tm-pw" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="tm-pw-hint">
-        <p class="wl-hint" id="tm-pw-hint">At least 8 characters. Give it to them privately and ask them to change it after they log in.</p>
-      </div>
-      <div class="br-field">
-        <label for="tm-pw2">Type the password again</label>
-        <input type="password" id="tm-pw2" autocomplete="new-password" maxlength="72">
-      </div>
-      <div class="chips">
-        <label class="chip" for="tm-alerts"><input type="checkbox" id="tm-alerts" checked><span>Email this login when someone books</span></label>
-      </div>
-      <button type="button" class="btn btn-secondary br-small" id="tm-add">Add this login</button>
+        <div class="letter">
+          <p>Please set up a front-desk login for
+            <input class="gap" type="email" id="tm-email" placeholder="their email" aria-label="Their email. They log in with it, and it cannot already have a WeGoGym account." maxlength="254" autocomplete="off" inputmode="email">
+            with the password
+            <input class="gap" type="password" id="tm-pw" placeholder="password" aria-label="Password for them, at least 8 characters" autocomplete="new-password" minlength="8" maxlength="72">
+            (again:
+            <input class="gap" type="password" id="tm-pw2" placeholder="password" aria-label="Type the password again" autocomplete="new-password" maxlength="72">),
+            and
+            <select class="gap gap-select" id="tm-alerts" aria-label="Whether to email this login when someone books"><option value="yes" selected>email them</option><option value="no">don't email them</option></select>
+            when someone books.
+            <span class="letter-note">They log in with this email, so it cannot already have a WeGoGym account.</span>
+          </p>
+        </div>
+        <div class="wlp-actions">
+          <button type="button" class="wlp-btn" id="tm-add">Add this login</button>
+        </div>
       </div>
       <div class="br-fd-code" id="tm-code-box" hidden>
         <p><span id="tm-code-lead">We sent a 6-digit code to </span><b id="tm-code-email"></b><span id="tm-code-tail">. Ask them for it and type it below. The login works only once the code is entered</span></p>
         <div class="br-field">
           <label for="tm-code">Code</label>
-          <input type="text" id="tm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="br-code">
+          <input type="text" id="tm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="br-code" placeholder="000000">
         </div>
         <div class="br-fd-code-actions">
           <button type="button" class="btn btn-primary br-small" id="tm-code-ok">Confirm code</button>
@@ -425,7 +363,7 @@
           <button type="button" class="btn btn-ghost br-small" id="tm-code-later">Do this later</button>
         </div>
       </div>
-      <div class="wl-actions">
+      <div class="wl-actions br-team-actions">
         <button type="button" class="btn btn-ghost" data-back>Back</button>
         <button type="submit" class="btn btn-primary" id="tm-continue">Skip for now</button>
       </div>
@@ -440,8 +378,7 @@
       <p>Your <a href="/business/">business dashboard</a> shows where your listing has got to, whether payouts are ready, and your front-desk logins</p>
       <p id="done-closed" hidden>WeGoGym is not open in <span id="done-country"></span> yet. We open one region at a time, and we will be in touch when we open there. Your draft stays saved until then.</p>
       <div class="wl-actions br-actions-start">
-        <button type="button" class="btn btn-secondary" data-goto="place">Edit your details</button>
-        <button type="button" class="btn btn-secondary" data-goto="photos">Change photos</button>
+        <button type="button" class="btn btn-secondary" data-goto="letter">Change your details or photos</button>
       </div>
     </section>
 

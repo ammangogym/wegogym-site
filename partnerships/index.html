@@ -7,8 +7,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#ffd401">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://yxgwywppajvxfmmjudaq.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'">
-  <title>Partnerships | WeGoGym</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://yxgwywppajvxfmmjudaq.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'">
+  <title>Host your events on WeGoGym</title>
   <meta name="description" content="Already run events? Tell WeGoGym about them. Add one-off or recurring events and we will be in touch.">
   <link rel="canonical" href="https://wegogym.club/partnerships/">
   <meta property="og:title" content="Partnerships | WeGoGym">
@@ -26,11 +26,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/waitlist/waitlist.css">
-  <link rel="stylesheet" href="/business-register/business-register.css?v=3">
-  <link rel="stylesheet" href="/partnerships/partnerships.css?v=20261121c">
-  <script src="/time-field.js?v=1" defer></script>
-  <script src="/partnerships/partnerships.js?v=20261122a" defer></script>
+  <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
+  <link rel="stylesheet" href="/business-register/business-register.css?v=11">
+  <link rel="stylesheet" href="/partnerships/partnerships.css?v=20261130c">
+  <script src="/time-field.js?v=3" defer></script>
+  <script src="/partnerships/partnerships.js?v=20261130f" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=1">
 </head>
 <body class="page-waitlist page-pt">
 
@@ -39,8 +40,8 @@
   </header>
 
   <main class="wl pt" id="main">
-    <h1 class="wl-title" id="pt-title" tabindex="-1">Partnerships</h1>
-    <p class="wl-lede">Already run events? Tell us about them. Add as many as you like, one-off or recurring. We read every application ourselves and will email you. Nothing is published until we have spoken.</p>
+    <h1 class="wl-title" id="pt-title" tabindex="-1">Host your events on WeGoGym</h1>
+    <p class="wl-lede">Tell us about the events you already run, one-off or weekly. We read every application and email you before anything is published.</p>
 
     <noscript><p class="wl-alert">This form needs JavaScript switched on in your browser</p></noscript>
 
@@ -51,61 +52,72 @@
       <div class="wl-alert" id="pt-alert" role="alert"></div>
       <p class="visually-hidden" id="pt-live" aria-live="polite"></p>
 
-      <!-- 1. YOU -->
-      <form class="pt-step" data-step="you" aria-labelledby="h-you" novalidate>
-        <h2 class="wl-step-title" id="h-you" tabindex="-1">About you</h2>
-        <div class="br-field">
-          <label for="y-name">Your full name</label>
-          <input type="text" id="y-name" autocomplete="name" maxlength="120" required>
-        </div>
-        <div class="br-field">
-          <label for="y-org">Group or business name <span class="wl-optional">(if you have one)</span></label>
-          <input type="text" id="y-org" autocomplete="organization" maxlength="120">
-        </div>
-        <div class="br-field">
-          <label for="y-email">Email address</label>
-          <input type="email" id="y-email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="y-email-hint">
-          <p class="wl-hint" id="y-email-hint">We reply here</p>
-        </div>
-        <div class="br-field">
-          <label for="y-phone">Phone <span class="wl-optional">(optional)</span></label>
-          <input type="tel" id="y-phone" autocomplete="tel" maxlength="40">
-        </div>
-        <div class="br-field">
-          <label for="y-city">Town or city your events are in</label>
-          <input type="text" id="y-city" autocomplete="address-level2" maxlength="80" required aria-describedby="y-city-hint">
-          <p class="wl-hint" id="y-city-hint">We are launching in London first</p>
-        </div>
-        <div class="br-field">
-          <label for="y-country">Country</label>
-          <select id="y-country" autocomplete="country" required aria-describedby="y-country-hint"></select>
-          <p class="wl-hint" id="y-country-hint">Where you or your business are based. Money from paid tickets goes to a bank account in this country.</p>
-        </div>
-        <div class="br-field">
-          <label for="y-site">Website <span class="wl-optional">(optional)</span></label>
-          <input type="text" id="y-site" autocomplete="off" maxlength="200" spellcheck="false" inputmode="url" aria-describedby="y-site-hint">
-          <p class="wl-hint" id="y-site-hint">Somewhere we can see what you already run, for example yourgroup.com</p>
-        </div>
-        <div class="br-field">
-          <label for="y-ig">Instagram <span class="wl-optional">(optional)</span></label>
-          <input type="text" id="y-ig" autocomplete="off" maxlength="100" spellcheck="false" placeholder="@yourgroup" aria-describedby="y-ig-hint">
-          <p class="wl-hint" id="y-ig-hint">Your account name, with or without the @</p>
+      <!-- 1. CREATE AN ACCOUNT, as a letter -->
+      <form class="pt-step pt-letter wlp" data-step="account" aria-labelledby="h-account" novalidate>
+        <h2 class="wlp-title wl-step-title" id="h-account" tabindex="-1">Register to host.</h2>
+        <div class="letter">
+          <p>Hi WeGoGym! I'm
+            <input class="gap" type="text" id="y-name" placeholder="your full name" aria-label="Your full name" autocomplete="name" maxlength="120">
+            and I was born on
+            <input class="gap gap-date" type="date" id="y-dob" aria-label="Your date of birth. You need to be 18 or over to host events." autocomplete="bday">.
+          </p>
+          <p>You can log me in with
+            <input class="gap" type="email" id="y-email" placeholder="email" aria-label="Email address. You log in with it and we reply to it." autocomplete="email" inputmode="email" maxlength="254">
+            and the password
+            <span class="pw-wrap"><input class="gap" type="password" id="y-pw" placeholder="password" aria-label="Choose a password, at least 8 characters" autocomplete="new-password" minlength="8" maxlength="72"></span>
+            (again:
+            <span class="pw-wrap"><input class="gap" type="password" id="y-pw2" placeholder="password" aria-label="Type the password again" autocomplete="new-password" maxlength="72"></span>).
+          </p>
+          <p>Thanks :)</p>
         </div>
         <!-- Honeypot: people never see or fill this, bots do -->
         <div class="hp" aria-hidden="true">
           <label for="y-hp">Leave this empty</label>
           <input type="text" id="y-hp" tabindex="-1" autocomplete="off">
         </div>
+        <div class="wlp-actions">
+          <label class="br-check">
+            <input type="checkbox" id="y-terms">
+            <span>I have read the <a href="/privacy/">privacy notice</a> and the <a href="/terms/">Terms of Use</a>.</span>
+          </label>
+          <button type="submit" class="wlp-btn">Create account</button>
+          <p class="wlp-small">We email you a 6-digit code to confirm it&rsquo;s you. Then you tell us about the events you run. We read every application and email you before anything is published.</p>
+        </div>
+      </form>
+
+      <!-- CONFIRM EMAIL -->
+      <form class="pt-step" data-step="confirm" aria-labelledby="h-confirm" novalidate hidden>
+        <h2 class="wl-step-title" id="h-confirm" tabindex="-1">Check your email</h2>
+        <p>We sent a message to <b id="pc-email"></b>. Type the 6-digit code from it below. Then you can tell us about your events.</p>
+        <p class="wl-hint">No email after a few minutes? Check your spam folder.</p>
+        <div class="br-field">
+          <label for="pc-code">Code</label>
+          <input type="text" id="pc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="br-code" placeholder="000000">
+        </div>
         <div class="wl-actions">
-          <button type="submit" class="btn btn-primary">Continue</button>
+          <button type="button" class="btn btn-ghost" id="pc-back">Use a different email</button>
+          <button type="submit" class="btn btn-primary">Confirm email</button>
         </div>
       </form>
 
       <!-- 2. EVENTS -->
-      <form class="pt-step" data-step="events" aria-labelledby="h-events" novalidate hidden>
-        <h2 class="wl-step-title" id="h-events" tabindex="-1">Your events</h2>
-        <p class="wl-hint pt-intro">Add each event you run. For something that happens every week, add it once and choose that it repeats.</p>
-        <p class="pt-tip" id="pt-place-note"><b>Where it happens:</b> if an event takes place in a new location, add it as a new event. If the location changes regularly, type TBA as the place.</p>
+      <form class="pt-step pt-combined wlp" data-step="events" aria-labelledby="h-events" novalidate hidden>
+        <h2 class="wlp-title wl-step-title" id="h-events" tabindex="-1">Host your events.</h2>
+        <div class="letter pt-you">
+          <p>I run events
+            <span class="pt-org">for
+            <input class="gap" type="text" id="y-org" placeholder="group or business (if you have one)" aria-label="Group or business name, if you have one" autocomplete="organization" maxlength="120"></span>
+            in
+            <input class="gap" type="text" id="y-city" placeholder="town or city" aria-label="Town or city your events are in. We are launching in London first." autocomplete="address-level2" maxlength="80">,
+            and I'm based in
+            <select class="gap gap-select" id="y-country" autocomplete="country" aria-label="Country you or your business are based in. Money from paid tickets goes to a bank account in this country."></select>.
+            You can see what we already run at
+            <input class="gap" type="text" id="y-site" placeholder="website" aria-label="Website, optional. Somewhere we can see what you already run, for example yourgroup.com" autocomplete="off" maxlength="200" spellcheck="false" inputmode="url">
+            or on Instagram at
+            <span class="gap-handle">@<input class="gap" type="text" id="y-ig" placeholder="yourgroup" aria-label="Instagram account name, optional" autocomplete="off" maxlength="100" spellcheck="false" autocapitalize="none"></span>
+            <span class="letter-soft">(both optional)</span>.
+          </p>
+        </div>
         <div class="pt-planner">
           <div>
             <div id="pt-events"></div>
@@ -126,7 +138,6 @@
           </aside>
         </div>
         <div class="wl-actions">
-          <button type="button" class="btn btn-ghost" data-back>Back</button>
           <button type="submit" class="btn btn-primary">Review</button>
         </div>
       </form>
@@ -134,14 +145,13 @@
       <!-- 3. REVIEW -->
       <form class="pt-step" data-step="review" aria-labelledby="h-review" novalidate hidden>
         <h2 class="wl-step-title" id="h-review" tabindex="-1">Check and send</h2>
+        <h3 class="lp-head">How it will look</h3>
+        <div class="lp-wrap" id="pt-preview"></div>
+        <h3 class="lp-head">Your details</h3>
         <div class="pt-summary" id="pt-summary"></div>
         <label class="br-check">
           <input type="checkbox" id="r-over18" required>
-          <span>I am 18 or over, and I run these events or am allowed to list them.</span>
-        </label>
-        <label class="br-check">
-          <input type="checkbox" id="r-terms" required>
-          <span>I have read the <a href="/privacy/">privacy notice</a> and the <a href="/terms/">Terms of Use</a>.</span>
+          <span>I run these events or am allowed to list them.</span>
         </label>
         <p class="br-field-error" id="r-error" hidden></p>
         <div class="wl-actions">
@@ -152,8 +162,8 @@
 
       <!-- ID CHECK (every organiser) -->
       <section class="pt-step" data-step="identity" aria-labelledby="h-identity" hidden>
-        <h2 class="wl-step-title" id="h-identity" tabindex="-1">Application sent. Now confirm who you are</h2>
-        <p>Everyone who runs events on WeGoGym confirms their identity once, so people know they are meeting a real person</p>
+        <h2 class="wl-step-title" id="h-identity" tabindex="-1">Confirm who you are</h2>
+        <p>Your application is sent. Everyone who runs events on WeGoGym confirms their identity once, so people know they are meeting a real person</p>
         <p>Stripe, our payment partner, does the check. You photograph a passport, driving licence or ID card and take a selfie. It takes about 2 minutes. WeGoGym never sees or keeps your ID or your selfie, only that you passed.</p>
         <p class="pt-pay-status" id="id-status" aria-live="polite"></p>
         <div class="wl-actions pt-actions-start">

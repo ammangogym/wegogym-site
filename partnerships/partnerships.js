@@ -28,7 +28,6 @@
 
   var MAX_EVENTS = 10;
   var MAX_FIRST_DATE_DAYS = 548;   // how far ahead the first date may be
-  var MAX_SERIES_END_DAYS = 730;   // how far ahead a repeating event may end
   var MIN_PENCE = 100;             // £1 minimum ticket
   var MAX_PENCE = 100000;          // £1,000 maximum ticket
 
@@ -42,7 +41,9 @@
   // ISO day numbers (1 Monday to 7 Sunday), as the server stores them.
   var DAYS = [[1, "Mon", "Monday"], [2, "Tue", "Tuesday"], [3, "Wed", "Wednesday"], [4, "Thu", "Thursday"],
     [5, "Fri", "Friday"], [6, "Sat", "Saturday"], [7, "Sun", "Sunday"]];
-  var STEPS = ["you", "events", "review"];
+  var STEPS = ["events", "review"]; // the account and email code come first and are not counted
+  // The site's public key: what a visitor can do is decided by the database's rules.
+  var SUPABASE = "https://yxgwywppajvxfmmjudaq.supabase.co", PUBLIC_KEY = "sb_publishable_HoGxqewsV4DLLKpUCmtS-g_Ad-3D5o-";
   // [ISO 3166-1 alpha-2, name]: the same list as business registration.
   var COUNTRIES = [["AF","Afghanistan"], ["AL","Albania"], ["DZ","Algeria"], ["AS","American Samoa"], ["AD","Andorra"], ["AO","Angola"], ["AI","Anguilla"], ["AG","Antigua and Barbuda"], ["AR","Argentina"], ["AM","Armenia"], ["AW","Aruba"], ["AU","Australia"], ["AT","Austria"], ["AZ","Azerbaijan"], ["BS","Bahamas"], ["BH","Bahrain"], ["BD","Bangladesh"], ["BB","Barbados"], ["BY","Belarus"], ["BE","Belgium"], ["BZ","Belize"], ["BJ","Benin"], ["BM","Bermuda"], ["BT","Bhutan"], ["BO","Bolivia"], ["BA","Bosnia and Herzegovina"], ["BW","Botswana"], ["BR","Brazil"], ["VG","British Virgin Islands"], ["BN","Brunei"], ["BG","Bulgaria"], ["BF","Burkina Faso"], ["BI","Burundi"], ["KH","Cambodia"], ["CM","Cameroon"], ["CA","Canada"], ["CV","Cape Verde"], ["BQ","Caribbean Netherlands"], ["KY","Cayman Islands"], ["CF","Central African Republic"], ["TD","Chad"], ["CL","Chile"], ["CN","China"], ["CX","Christmas Island"], ["CC","Cocos (Keeling) Islands"], ["CO","Colombia"], ["KM","Comoros"], ["CK","Cook Islands"], ["CR","Costa Rica"], ["HR","Croatia"], ["CU","Cuba"], ["CW","Curaçao"], ["CY","Cyprus"], ["CZ","Czechia"], ["CI","Côte d’Ivoire"], ["CD","Democratic Republic of the Congo"], ["DK","Denmark"], ["DJ","Djibouti"], ["DM","Dominica"], ["DO","Dominican Republic"], ["EC","Ecuador"], ["EG","Egypt"], ["SV","El Salvador"], ["GQ","Equatorial Guinea"], ["ER","Eritrea"], ["EE","Estonia"], ["SZ","Eswatini"], ["ET","Ethiopia"], ["FK","Falkland Islands"], ["FO","Faroe Islands"], ["FJ","Fiji"], ["FI","Finland"], ["FR","France"], ["GF","French Guiana"], ["PF","French Polynesia"], ["GA","Gabon"], ["GM","Gambia"], ["GE","Georgia"], ["DE","Germany"], ["GH","Ghana"], ["GI","Gibraltar"], ["GR","Greece"], ["GL","Greenland"], ["GD","Grenada"], ["GP","Guadeloupe"], ["GU","Guam"], ["GT","Guatemala"], ["GG","Guernsey"], ["GN","Guinea"], ["GW","Guinea-Bissau"], ["GY","Guyana"], ["HT","Haiti"], ["HN","Honduras"], ["HK","Hong Kong"], ["HU","Hungary"], ["IS","Iceland"], ["IN","India"], ["ID","Indonesia"], ["IR","Iran"], ["IQ","Iraq"], ["IE","Ireland"], ["IM","Isle of Man"], ["IT","Italy"], ["JM","Jamaica"], ["JP","Japan"], ["JE","Jersey"], ["JO","Jordan"], ["KZ","Kazakhstan"], ["KE","Kenya"], ["KI","Kiribati"], ["XK","Kosovo"], ["KW","Kuwait"], ["KG","Kyrgyzstan"], ["LA","Laos"], ["LV","Latvia"], ["LB","Lebanon"], ["LS","Lesotho"], ["LR","Liberia"], ["LY","Libya"], ["LI","Liechtenstein"], ["LT","Lithuania"], ["LU","Luxembourg"], ["MO","Macao"], ["MG","Madagascar"], ["MW","Malawi"], ["MY","Malaysia"], ["MV","Maldives"], ["ML","Mali"], ["MT","Malta"], ["MH","Marshall Islands"], ["MQ","Martinique"], ["MR","Mauritania"], ["MU","Mauritius"], ["YT","Mayotte"], ["MX","Mexico"], ["FM","Micronesia"], ["MD","Moldova"], ["MC","Monaco"], ["MN","Mongolia"], ["ME","Montenegro"], ["MS","Montserrat"], ["MA","Morocco"], ["MZ","Mozambique"], ["MM","Myanmar"], ["NA","Namibia"], ["NR","Nauru"], ["NP","Nepal"], ["NL","Netherlands"], ["NC","New Caledonia"], ["NZ","New Zealand"], ["NI","Nicaragua"], ["NE","Niger"], ["NG","Nigeria"], ["NU","Niue"], ["NF","Norfolk Island"], ["KP","North Korea"], ["MK","North Macedonia"], ["MP","Northern Mariana Islands"], ["NO","Norway"], ["OM","Oman"], ["PK","Pakistan"], ["PW","Palau"], ["PS","Palestine"], ["PA","Panama"], ["PG","Papua New Guinea"], ["PY","Paraguay"], ["PE","Peru"], ["PH","Philippines"], ["PN","Pitcairn Islands"], ["PL","Poland"], ["PT","Portugal"], ["PR","Puerto Rico"], ["QA","Qatar"], ["CG","Republic of the Congo"], ["RO","Romania"], ["RU","Russia"], ["RW","Rwanda"], ["RE","Réunion"], ["WS","Samoa"], ["SM","San Marino"], ["SA","Saudi Arabia"], ["SN","Senegal"], ["RS","Serbia"], ["SC","Seychelles"], ["SL","Sierra Leone"], ["SG","Singapore"], ["SX","Sint Maarten"], ["SK","Slovakia"], ["SI","Slovenia"], ["SB","Solomon Islands"], ["SO","Somalia"], ["ZA","South Africa"], ["KR","South Korea"], ["SS","South Sudan"], ["ES","Spain"], ["LK","Sri Lanka"], ["BL","St Barthélemy"], ["SH","St Helena"], ["KN","St Kitts and Nevis"], ["LC","St Lucia"], ["MF","St Martin"], ["PM","St Pierre and Miquelon"], ["VC","St Vincent and the Grenadines"], ["SD","Sudan"], ["SR","Suriname"], ["SJ","Svalbard and Jan Mayen"], ["SE","Sweden"], ["CH","Switzerland"], ["SY","Syria"], ["ST","São Tomé and Príncipe"], ["TW","Taiwan"], ["TJ","Tajikistan"], ["TZ","Tanzania"], ["TH","Thailand"], ["TL","Timor-Leste"], ["TG","Togo"], ["TK","Tokelau"], ["TO","Tonga"], ["TT","Trinidad and Tobago"], ["TN","Tunisia"], ["TM","Turkmenistan"], ["TC","Turks and Caicos Islands"], ["TV","Tuvalu"], ["TR","Türkiye"], ["VI","US Virgin Islands"], ["UG","Uganda"], ["UA","Ukraine"], ["AE","United Arab Emirates"], ["GB","United Kingdom"], ["US","United States"], ["UY","Uruguay"], ["UZ","Uzbekistan"], ["VU","Vanuatu"], ["VA","Vatican City"], ["VE","Venezuela"], ["VN","Vietnam"], ["WF","Wallis and Futuna"], ["EH","Western Sahara"], ["YE","Yemen"], ["ZM","Zambia"], ["ZW","Zimbabwe"], ["AX","Åland Islands"]];
 
@@ -102,12 +103,13 @@
   // ===== Errors under fields =====
   function setError(input, message) {
     var field = input.closest(".br-field") || input.closest(".pt-choice") || input.parentNode;
-    var old = field.querySelector(".br-field-error");
+    var old = input.closest(".letter") ? document.getElementById(input.id + "-err") : field.querySelector(".br-field-error");
     if (old) old.remove();
     input.removeAttribute("aria-invalid");
     if (!message) return;
     var p = h("p", { class: "br-field-error", id: input.id + "-err", text: message });
-    field.appendChild(p);
+    // In the letter the message sits right after its gap, inside the sentence.
+    if (input.closest(".letter")) input.insertAdjacentElement("afterend", p); else field.appendChild(p);
     input.setAttribute("aria-invalid", "true");
     input.setAttribute("aria-describedby", p.id);
   }
@@ -142,32 +144,38 @@
     el.addEventListener("change", function () { setError(el, ""); });
     return el;
   }
-  function radios(name, id, legendText, options, onChange) {
-    var chips = h("div", { class: "chips" });
-    options.forEach(function (o, i) {
-      var rid = id + "-" + o[0];
-      var r = h("input", { type: "radio", name: name, id: rid, value: o[0], checked: i === 0 });
-      r.addEventListener("change", onChange);
-      chips.appendChild(h("label", { class: "chip", for: rid }, [r, h("span", { text: o[1] })]));
-    });
-    return h("fieldset", { class: "pt-choice", id: id }, [h("legend", { text: legendText }), chips]);
-  }
-
   // ===== One event card =====
   function addEvent(focus) {
     var list = $("pt-events");
     if (list.children.length >= MAX_EVENTS) return;
     var n = ++state.uid, p = "ev" + n, today = londonToday();
 
-    var title = input(p + "-title", "text", { maxlength: "120", autocomplete: "off", required: true });
-    var cat = select(p + "-cat", CATEGORIES, "Choose one");
-    var area = input(p + "-area", "text", { maxlength: "120", autocomplete: "off", required: true });
-    var desc = h("textarea", { id: p + "-desc", rows: "3", maxlength: "1000" });
+    // Every control is a gap in a sentence, like the sign-up letters.
+    function gap(el, prompt, label) {
+      el.classList.add("gap");
+      if (el.tagName === "SELECT") el.classList.add("gap-select");
+      if (prompt) el.setAttribute("placeholder", prompt);
+      if (label) el.setAttribute("aria-label", label);
+      return el;
+    }
+    function soft(text) { return h("span", { class: "letter-soft", text: text }); }
+    var title = gap(input(p + "-title", "text", { maxlength: "120", autocomplete: "off", required: true }), "event name", "What the event is called");
+    var cat = gap(select(p + "-cat", CATEGORIES, "kind of event"), null, "What kind of event it is");
+    var catOther = gap(input(p + "-cat-other", "text", { maxlength: "60", autocomplete: "off" }), "what kind", "What kind of event it is, in your words");
+    var catOtherWrap = h("span", { hidden: true }, [" (", catOther, ")"]);
+    cat.addEventListener("change", function () {
+      catOtherWrap.hidden = cat.value !== "other";
+      if (cat.value === "other") catOther.focus(); else setError(catOther, "");
+    });
+    var area = gap(input(p + "-area", "text", { maxlength: "120", autocomplete: "off", required: true }), "where, e.g. Victoria Park, Hackney/TBA/the location changes",
+      "Where it is: the area or venue name. If the place changes regularly, type TBA.");
+    var desc = h("textarea", { id: p + "-desc", rows: "2", maxlength: "1000", class: "gap gap-area",
+      placeholder: "a description for someone deciding whether to come", "aria-label": "What happens: a description for someone deciding whether to come" });
     desc.addEventListener("input", function () { setError(desc, ""); });
 
-    var more = h("div", { class: "pt-more", id: p + "-repeat-more", hidden: true });
-    var recurrence = select(p + "-recurrence", RECURRENCE);
-    var endsOn = input(p + "-endson", "date", { min: today, max: addDays(today, MAX_SERIES_END_DAYS) });
+    // How often: once, or repeating. readEvent takes the repeat from this one menu.
+    var recurrence = gap(select(p + "-often", [["one_off", "once"], ["weekly", "every week"], ["fortnightly", "every two weeks"], ["monthly", "every month"]]), null, "How often it happens");
+    var onWord = h("span", { text: " on " });
 
     // Which days it runs, for every week or every two weeks (a monthly event repeats on its date).
     var autoDay = null; // the box the first date ticked, so a changed date can untick it again
@@ -182,24 +190,19 @@
       dayChips.appendChild(h("label", { class: "chip chip-day", for: did }, [box, h("span", { text: d[1] })]));
       return box;
     });
-    var daysBox = h("fieldset", { class: "pt-choice", id: p + "-days" }, [
+    var daysBox = h("fieldset", { class: "pt-choice pt-days", id: p + "-days", hidden: true }, [
       h("legend", { text: "On which days?" }), dayChips,
       h("p", { class: "wl-hint", text: "Tick every day it runs. If the price, time or place changes from day to day, you can set that below." })
     ]);
     recurrence.addEventListener("change", function () {
-      daysBox.hidden = recurrence.value === "monthly";
+      var rec = recurrence.value !== "one_off";
+      daysBox.hidden = !rec || recurrence.value === "monthly";
+      onWord.textContent = rec ? " starting " : " on ";
       if (daysBox.hidden) setError(dayBoxes[0], "");
     });
 
-    var schedule = radios(p + "-sched", p + "-schedule", "How often does it happen?",
-      [["one_off", "Once"], ["recurring", "It repeats"]], function () {
-        var rec = card.querySelector('input[name="' + p + '-sched"]:checked').value === "recurring";
-        more.hidden = !rec;
-        dateLabel.textContent = rec ? "First date" : "Date";
-        if (!rec) { setError(endsOn, ""); }
-        renderPerDay();
-      });
-    var date = input(p + "-date", "date", { min: today, max: addDays(today, MAX_FIRST_DATE_DAYS), required: true });
+    var date = gap(input(p + "-date", "date", { min: today, max: addDays(today, MAX_FIRST_DATE_DAYS), required: true }), null, "Date, or the first date if it repeats");
+    date.classList.add("gap-date");
     // Picking the first date ticks its day, so the usual case needs no extra step. Changing the
     // date unticks the day it ticked before, unless the organiser has touched that day.
     date.addEventListener("change", function () {
@@ -209,27 +212,19 @@
       if (!box.checked) { box.checked = true; autoDay = box; }
       setError(dayBoxes[0], "");
     });
-    var dateField = field(p + "-date", "Date", date);
-    var dateLabel = dateField.querySelector("label");
-    var start = input(p + "-start", "time", { required: true });
-    var end = input(p + "-end", "time");
+    var start = gap(input(p + "-start", "time", { required: true }), null, "Start time");
+    var end = gap(input(p + "-end", "time", { required: true }), null, "End time");
 
-    more.appendChild(field(p + "-recurrence", "How often", recurrence));
-    more.appendChild(daysBox);
-    more.appendChild(field(p + "-endson", "Stop repeating on", endsOn, { optional: true, hint: "Leave this empty if it carries on with no end date" }));
-
-    var priceBox = h("div", { class: "pt-more", id: p + "-price-more", hidden: true });
-    var price = input(p + "-price", "text", { inputmode: "decimal", autocomplete: "off", maxlength: "9" });
-    priceBox.appendChild(field(p + "-price", "Price per ticket", h("div", { class: "pt-money" }, [h("span", { "aria-hidden": "true", text: "£" }), price]),
-      { hint: "Between £1.00 and £1,000.00" }));
-    priceBox.appendChild(h("p", { class: "pt-tip", text: "Tip: charge less for your quieter dates and times. Similar events on WeGoGym are running discounts on their quieter sessions to fill spaces. If it runs on more than one day, you can give a quieter day a discount below." }));
-    var pricing = radios(p + "-pricing", p + "-pricetype", "Is it free?",
-      [["free", "Free, people just RSVP"], ["ticketed", "Paid tickets"]], function () {
-        var paid = card.querySelector('input[name="' + p + '-pricing"]:checked').value === "ticketed";
-        priceBox.hidden = !paid;
-        if (!paid) setError(price, "");
-        renderPerDay();
-      });
+    var pricing = gap(select(p + "-pricing", [["free", "free, people just RSVP"], ["ticketed", "paid"]]), null, "Free or paid");
+    var price = gap(input(p + "-price", "text", { inputmode: "decimal", autocomplete: "off", maxlength: "9" }), "price", "Price per ticket, between £1.00 and £1,000.00");
+    var priceBox = h("span", { hidden: true }, [" at £", price, " a ticket"]);
+    var priceTip = h("span", { class: "letter-note", hidden: true, text: "Tip: charge less for your quieter dates and times. Similar events on WeGoGym are running discounts on their quieter sessions to fill spaces. If it runs on more than one day, you can give a quieter day a discount below." });
+    pricing.addEventListener("change", function () {
+      var paid = pricing.value === "ticketed";
+      priceBox.hidden = !paid; priceTip.hidden = !paid;
+      if (!paid) setError(price, "");
+      renderPerDay();
+    });
 
     // Different price, time or place on some days (weekly or fortnightly events on 2+ days).
     var diffToggle = h("input", { type: "checkbox", id: p + "-diff" });
@@ -271,8 +266,8 @@
     }
     function tickedDays() { return dayBoxes.filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); }); }
     function renderPerDay() {
-      var rec = card && card.querySelector('input[name="' + p + '-sched"]:checked').value === "recurring";
-      var days = tickedDays(), paid = card && card.querySelector('input[name="' + p + '-pricing"]:checked').value === "ticketed";
+      var rec = recurrence.value !== "one_off";
+      var days = tickedDays(), paid = pricing.value === "ticketed";
       var can = !!rec && recurrence.value !== "monthly" && days.length > 1;
       diffWrap.hidden = !can;
       diffBox.hidden = !(can && diffToggle.checked);
@@ -285,36 +280,31 @@
     recurrence.addEventListener("change", renderPerDay);
     date.addEventListener("change", renderPerDay);
 
-    var cap = input(p + "-cap", "number", { min: "1", max: "100000", step: "1", inputmode: "numeric" });
-    var url = input(p + "-url", "text", { maxlength: "300", autocomplete: "off", spellcheck: "false", placeholder: "https://" });
+    var cap = gap(input(p + "-cap", "number", { min: "1", max: "100000", step: "1", inputmode: "numeric" }), "no limit", "How many people can come. Leave it empty if there is no limit.");
+    var url = gap(input(p + "-url", "text", { maxlength: "300", autocomplete: "off", spellcheck: "false" }), "https://", "Where people book now, optional: your current page or ticket link");
 
     var remove = h("button", { type: "button", class: "btn btn-ghost br-small", onclick: function () {
       card.remove(); renumber(); $("pt-add").focus();
     } }, ["Remove this event"]);
     remove.setAttribute("data-remove", "");
 
-    var card = h("fieldset", { class: "pt-event", "data-event": String(n) }, [
+    var card = h("fieldset", { class: "pt-event pt-event-letter", "data-event": String(n) }, [
       h("legend", { text: "Event" }),
       h("div", { class: "pt-event-bar" }, [remove]),
-      field(p + "-title", "What is it called?", title),
-      field(p + "-cat", "What kind of event is it?", cat),
-      field(p + "-area", "Where is it?", area, { hint: "The area or venue name, for example Victoria Park, Hackney. A new location is a new event. If the place changes regularly, type TBA." }),
-      field(p + "-desc", "What happens?", desc, { optional: true, hint: "A sentence or two for someone deciding whether to come" }),
-      schedule,
-      dateField,
-      h("div", { class: "pt-times" }, [
-        field(p + "-start", "Starts at", start),
-        field(p + "-end", "Ends at", end, { optional: true })
+      h("div", { class: "letter" }, [
+        h("p", {}, [title, " is a ", cat, catOtherWrap, " at ", area, "."]),
+        h("p", {}, ["What happens: ", desc]),
+        h("p", {}, ["It happens ", recurrence, onWord, date, " from ", start, " to ", end, "."])
       ]),
-      more,
-      pricing,
-      priceBox,
+      daysBox,
+      h("div", { class: "letter" }, [
+        h("p", {}, ["It's ", pricing, priceBox, ". Spaces: ", cap, ".", priceTip]),
+        h("p", {}, ["People book it now at ", url, soft(" (optional)"), "."])
+      ]),
       diffWrap,
-      diffBox,
-      field(p + "-cap", "Most people you can take", cap, { optional: true, hint: "Leave this empty if there is no limit" }),
-      field(p + "-url", "Where do people book now?", url, { optional: true, hint: "A link to your current page or ticket link, if you have one. Start it with https://" })
+      diffBox
     ]);
-    card._f = { perDay: perDay, diffOn: function () { return !diffBox.hidden; }, title: title, cat: cat, area: area, desc: desc, recurrence: recurrence, days: dayBoxes, endsOn: endsOn, date: date, start: start, end: end, price: price, cap: cap, url: url, p: p };
+    card._f = { pricing: pricing, perDay: perDay, diffOn: function () { return !diffBox.hidden; }, title: title, cat: cat, area: area, desc: desc, recurrence: recurrence, days: dayBoxes, date: date, catOther: catOther, start: start, end: end, price: price, cap: cap, url: url, p: p };
     list.appendChild(card);
     renumber();
     if (focus) title.focus();
@@ -325,7 +315,6 @@
   function occursOn(e, iso) {
     if (!isRealDate(e.firstDate) || iso < e.firstDate) return false;
     if (e.schedule !== "recurring") return iso === e.firstDate;
-    if (e.endsOn && iso > e.endsOn) return false;
     if (e.recurrence === "monthly") return iso.slice(8) === e.firstDate.slice(8);
     var days = e.weekdays && e.weekdays.length ? e.weekdays : [isoWeekday(e.firstDate)];
     if (days.indexOf(isoWeekday(iso)) < 0) return false;
@@ -383,7 +372,7 @@
   function readYou() {
     return {
       organiserName: value($("y-name")), organisationName: value($("y-org")), email: value($("y-email")),
-      phone: value($("y-phone")), city: value($("y-city")), country: value($("y-country")), website: value($("y-site")), instagram: value($("y-ig"))
+      city: value($("y-city")), country: value($("y-country")), website: value($("y-site")), instagram: value($("y-ig"))
     };
   }
 
@@ -396,11 +385,8 @@
   function checkYou() {
     var bad = null;
     function fail(el, msg) { setError(el, msg); if (!bad) bad = el; }
-    clearErrorsOn($("pt-app").querySelector('[data-step="you"]'));
+    clearErrorsOn($("pt-app").querySelector(".pt-you"));
     var y = readYou();
-    if (!y.organiserName) fail($("y-name"), "Enter your name");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(y.email)) fail($("y-email"), "Enter an email address like name@example.com");
-    if (y.phone && !/^[0-9+()\-. ]{6,40}$/.test(y.phone)) fail($("y-phone"), "Use digits, spaces and + only, for example +44 7700 900123");
     if (!y.city) fail($("y-city"), "Enter the town or city your events are in");
     if (!/^[A-Z]{2}$/.test(y.country)) fail($("y-country"), "Choose your country");
     if (y.website && !/^(https?:\/\/)?[^\s\/@]+\.[^\s\/@]{2,}(\/\S*)?$/i.test(y.website)) fail($("y-site"), "Enter a website address like yourgroup.com. Put your Instagram in the Instagram box.");
@@ -415,10 +401,11 @@
 
   function readEvent(card) {
     var f = card._f, p = f.p;
-    var schedule = card.querySelector('input[name="' + p + '-sched"]:checked').value;
-    var priceType = card.querySelector('input[name="' + p + '-pricing"]:checked').value;
+    var schedule = f.recurrence.value === "one_off" ? "one_off" : "recurring";
+    var priceType = f.pricing.value;
     var e = {
       title: value(f.title), category: f.cat.value, area: value(f.area), description: value(f.desc),
+      categoryOther: f.cat.value === "other" ? value(f.catOther) : undefined,
       schedule: schedule, firstDate: f.date.value, startTime: f.start.value, endTime: f.end.value,
       priceType: priceType
     };
@@ -427,7 +414,6 @@
       if (e.recurrence !== "monthly") {
         e.weekdays = f.days.filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); });
       }
-      if (f.endsOn.value) e.endsOn = f.endsOn.value;
     }
     if (priceType === "ticketed") e.pricePence = penceFrom(f.price.value);
     if (f.diffOn() && e.weekdays) {
@@ -460,21 +446,20 @@
       clearErrorsOn(card);
       if (!e.title) fail(f.title, "Give the event a name");
       if (!e.category) fail(f.cat, "Choose the kind of event");
+      else if (e.category === "other" && !e.categoryOther) fail(f.catOther, "Say what kind of event it is, for example “Chess club”");
       if (!e.area) fail(f.area, "Say where it happens");
       if (!isRealDate(e.firstDate)) fail(f.date, "Choose a date");
       else if (e.firstDate < today) fail(f.date, "Choose today or a later date");
       else if (e.firstDate > addDays(today, MAX_FIRST_DATE_DAYS)) fail(f.date, "Choose a date within the next 18 months");
+      if (!e.description) fail(f.desc, "Describe what happens");
       if (!e.startTime) fail(f.start, "Choose a start time");
+      if (!e.endTime) fail(f.end, "Choose an end time");
       if (e.weekdays) {
         if (!e.weekdays.length) fail(f.days[0], "Tick at least one day");
         else if (isRealDate(e.firstDate) && e.weekdays.indexOf(isoWeekday(e.firstDate)) < 0) {
           var dn = DAYS[isoWeekday(e.firstDate) - 1][2];
           fail(f.date, "This date is a " + dn + ". Tick " + dn + " too, or choose a first date on one of the days you ticked.");
         }
-      }
-      if (e.schedule === "recurring" && e.endsOn) {
-        if (isRealDate(e.firstDate) && e.endsOn < e.firstDate) fail(f.endsOn, "Choose a date after the first one, or leave it empty");
-        else if (e.endsOn > addDays(today, MAX_SERIES_END_DAYS)) fail(f.endsOn, "Choose a date within the next two years, or leave it empty");
       }
       if (e.priceType === "ticketed" && e.pricePence === null) fail(f.price, "Enter a price between £1.00 and £1,000.00, for example 8.50");
       (e.dayDetails || []).forEach(function (d) {
@@ -520,12 +505,11 @@
     row(dl, "Name", y.organiserName);
     if (y.organisationName) row(dl, "Group or business", y.organisationName);
     row(dl, "Email", y.email);
-    if (y.phone) row(dl, "Phone", y.phone);
     row(dl, "Based in", y.city + ", " + countryName(y.country));
     if (y.website) row(dl, "Website", y.website);
     if (y.instagram) row(dl, "Instagram", instagramHandle(y.instagram) || y.instagram);
     box.appendChild(dl);
-    box.appendChild(h("button", { type: "button", class: "btn btn-ghost br-small pt-edit", onclick: function () { show("you"); } }, ["Change your details"]));
+    box.appendChild(h("button", { type: "button", class: "btn btn-ghost br-small pt-edit", onclick: function () { show("events"); } }, ["Change your details"]));
 
     var cats = {}; CATEGORIES.forEach(function (c) { cats[c[0]] = c[1]; });
     var recs = {}; RECURRENCE.forEach(function (c) { recs[c[0]] = c[1]; });
@@ -533,11 +517,11 @@
     events.forEach(function (e, i) {
       box.appendChild(h("h3", { text: (events.length > 1 ? "Event " + (i + 1) + ": " : "") + e.title }));
       var d = h("dl");
-      row(d, "Kind", cats[e.category]);
+      row(d, "Kind", e.category === "other" ? e.categoryOther : cats[e.category]);
       row(d, "Where", e.area);
       if (e.description) row(d, "What happens", e.description);
       var when = e.schedule === "recurring"
-        ? recs[e.recurrence] + (e.weekdays ? " on " + dayList(e.weekdays) : "") + " from " + niceDate(e.firstDate) + (e.endsOn ? " until " + niceDate(e.endsOn) : ", no end date")
+        ? recs[e.recurrence] + (e.weekdays ? " on " + dayList(e.weekdays) : "") + " from " + niceDate(e.firstDate)
         : niceDate(e.firstDate);
       row(d, "When", when);
       row(d, "Time", e.startTime + (e.endTime ? " to " + e.endTime : ""));
@@ -556,6 +540,103 @@
       box.appendChild(d);
     });
     box.appendChild(h("button", { type: "button", class: "btn btn-ghost br-small pt-edit", onclick: function () { show("events"); } }, ["Change your events"]));
+
+    // A preview of each event as people will see it once it is approved.
+    var preview = $("pt-preview");
+    preview.textContent = "";
+    events.forEach(function (e) {
+      var when = e.schedule === "recurring"
+        ? recs[e.recurrence] + (e.weekdays ? " on " + dayList(e.weekdays) : "") + ", from " + niceDate(e.firstDate)
+        : niceDate(e.firstDate);
+      preview.appendChild(h("article", { class: "lp-card" }, [
+        h("div", { class: "lp-band" }, [
+          h("span", { class: "lp-eyebrow", text: e.category === "other" ? e.categoryOther : cats[e.category] }),
+          h("span", { class: "lp-tag", text: e.priceType === "ticketed" ? pounds(e.pricePence) : "Free" })
+        ]),
+        h("div", { class: "lp-body" }, [
+          h("h4", { class: "lp-title", text: e.title }),
+          h("p", { class: "lp-meta", text: when + ", " + e.startTime + (e.endTime ? " to " + e.endTime : "") }),
+          h("p", { class: "lp-meta", text: e.area }),
+          e.description ? h("p", { class: "lp-text", text: e.description }) : null,
+          h("p", { class: "lp-host", text: "Hosted by " + (y.organisationName || y.organiserName) })
+        ])
+      ]));
+    });
+  }
+
+  // ===== Account: created first, confirmed with a 6-digit code =====
+  // Same sign-up as business registration: name and date of birth travel as sign-up metadata,
+  // because the profile is made by a database trigger that refuses a sign-up without a date of birth.
+  function ageOn(iso) {
+    var dob = new Date(iso + "T00:00:00"), now = new Date(), age = now.getFullYear() - dob.getFullYear(), m = now.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+    return age;
+  }
+  async function auth(path, body) {
+    var res = await fetch(SUPABASE + "/auth/v1/" + path, { method: "POST",
+      headers: { apikey: PUBLIC_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    var d = null; try { d = await res.json(); } catch (x) { d = null; }
+    if (!res.ok) throw new Error((d && (d.msg || d.error_description || d.message)) || "That did not go through. Check your connection and try again.");
+    return d || {};
+  }
+  async function createAccount(e) {
+    e.preventDefault();
+    if (state.sending) return;
+    var form = $("pt-app").querySelector('[data-step="account"]'), bad = null;
+    function fail(el, msg) { setError(el, msg); if (!bad) bad = el; }
+    clearErrorsOn(form);
+    var name = value($("y-name")), email = value($("y-email")), pw = $("y-pw").value, dob = $("y-dob").value;
+    if (!name) fail($("y-name"), "Enter your name");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) fail($("y-dob"), "Enter your date of birth");
+    else if (ageOn(dob) < 18) fail($("y-dob"), "You need to be 18 or over to host events");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail($("y-email"), "Enter an email address like name@example.com");
+    if (pw.length < 8) fail($("y-pw"), "Use at least 8 characters");
+    else if (pw !== $("y-pw2").value) fail($("y-pw2"), "Type the same password again");
+    if (!$("y-terms").checked) fail($("y-terms"), "Tick this to continue");
+    if (bad) { bad.focus(); return; }
+    if (value($("y-hp"))) return; // a bot filled the hidden box
+    state.sending = true; alertMsg("");
+    try {
+      var d = await auth("signup?redirect_to=" + encodeURIComponent("https://wegogym.club/partnerships/"), { email: email, password: pw, data: {
+        full_name: name, date_of_birth: dob, host_signup_confirmed_at: new Date().toISOString(), host_signup_source: "wegogym.club/partnerships" } });
+      $("y-pw").value = ""; $("y-pw2").value = "";
+      if (d.access_token) { state.session = d; show("events"); return; }
+      $("pc-email").textContent = email;
+      show("confirm");
+    } catch (x) { alertMsg(x.message); }
+    finally { state.sending = false; }
+  }
+  async function confirmCode(e) {
+    e.preventDefault();
+    if (state.sending) return;
+    var code = value($("pc-code")).replace(/\s/g, "");
+    clearErrorsOn($("pt-app").querySelector('[data-step="confirm"]'));
+    if (!/^\d{6}$/.test(code)) { setError($("pc-code"), "Enter the 6 numbers from the email"); $("pc-code").focus(); return; }
+    state.sending = true;
+    try {
+      state.session = await auth("verify", { type: "email", email: value($("y-email")), token: code });
+      show("events");
+    } catch (x) { alertMsg(x.message); }
+    finally { state.sending = false; }
+  }
+
+  // ===== Show password =====
+  var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = EYE.replace("</svg>", '<path d="M4 4l16 16"/></svg>');
+  function addEyes() {
+    Array.prototype.forEach.call(document.querySelectorAll(".pw-wrap"), function (wrap) {
+      var input = wrap.querySelector("input");
+      var b = h("button", { type: "button", class: "pw-eye", "aria-label": "Show password", "aria-pressed": "false" });
+      b.innerHTML = EYE;
+      b.addEventListener("click", function () {
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        b.setAttribute("aria-pressed", String(show));
+        b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        b.innerHTML = show ? EYE_OFF : EYE;
+      });
+      wrap.appendChild(b);
+    });
   }
 
   // ===== Sending =====
@@ -568,12 +649,12 @@
   async function send(e) {
     e.preventDefault();
     if (state.sending) return;
-    var over = $("r-over18"), terms = $("r-terms"), err = $("r-error");
+    var over = $("r-over18"), err = $("r-error");
     err.hidden = true;
-    if (!over.checked || !terms.checked) {
-      err.textContent = "Tick both boxes to send your application";
+    if (!over.checked) {
+      err.textContent = "Tick the box to send your application";
       err.hidden = false;
-      (over.checked ? terms : over).focus();
+      over.focus();
       return;
     }
     state.sending = true;
@@ -586,7 +667,6 @@
       confirmOver18: true, agreeTerms: true, events: state.events, hp: value($("y-hp"))
     };
     if (y.organisationName) body.organisationName = y.organisationName;
-    if (y.phone) body.phone = y.phone;
     if (y.website) body.website = y.website;
     if (y.instagram) body.instagram = instagramHandle(y.instagram) || y.instagram;
     var res = null;
@@ -802,7 +882,7 @@
   function start() {
     $("pt-app").hidden = false;
     var sel = $("y-country");
-    sel.appendChild(h("option", { value: "", text: "Choose a country…" }));
+    sel.appendChild(h("option", { value: "", text: "country" }));
     COUNTRIES.slice().sort(function (a, b) { return a[1].localeCompare(b[1], "en-GB"); })
       .forEach(function (c) { sel.appendChild(h("option", { value: c[0], text: c[1] })); });
     sel.value = "GB";
@@ -816,15 +896,17 @@
     // Back from Stripe with the browser's Back button: load fresh so the button is not stuck.
     window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
     if (readStripeBack()) return;
-    show("you", true);
+    show("account", true);
+    addEyes();
 
-    $("pt-app").querySelector('[data-step="you"]').addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (checkYou()) show("events");
-    });
+    $("pt-app").querySelector('[data-step="account"]').addEventListener("submit", createAccount);
+    $("pt-app").querySelector('[data-step="confirm"]').addEventListener("submit", confirmCode);
+    $("pc-back").addEventListener("click", function () { show("account"); $("y-email").focus(); });
     $("pt-app").querySelector('[data-step="events"]').addEventListener("submit", function (e) {
       e.preventDefault();
+      var you = checkYou();
       var events = checkEvents();
+      if (!you) { alertMsg("Some answers need fixing. They are marked below."); return; }
       if (!events) { alertMsg("Some answers need fixing. They are marked below."); return; }
       state.events = events;
       renderSummary();

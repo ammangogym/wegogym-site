@@ -176,7 +176,7 @@
 .br-cal-empty { color: var(--muted); font-size: .9rem; margin: 4px 0 8px; }
 
 /* Time boxes (see /time-field.js): the part being typed into is highlighted in the brand yellow */
-.wgg-time { font-variant-numeric: tabular-nums; caret-color: transparent; }
+.wgg-time { font-variant-numeric: tabular-nums; }
 .wgg-time::selection { background: #ffd401; color: #111; }
 
 /* One quieter-times discount (day passes) */
@@ -191,3 +191,91 @@
 .br-fd-code p { margin-top: 0; }
 .br-fd-code-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .br-team .br-fd-wait { font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+
+/* Password checks that pass turn green */
+.br-hint-ok { color: var(--success); font-weight: 600; }
+
+/* ===== The letter: the waitlist's one-screen style, for business and event-host sign-up =====
+   The gaps, pick buttons and type come from /waitlist/waitlist.css; this adds what those pages need. */
+.wl:has(.br-letter:not([hidden]), .pt-letter:not([hidden]), .pt-combined:not([hidden])) { max-width: 1040px; }
+.br-letter, .pt-letter { padding-top: 0; }
+/* Gaps size to their prompt or contents. ponytail: Firefox has no field-sizing yet and shows them at a fixed width; the waitlist's JS ruler is the upgrade. */
+.page-waitlist .wl .letter .gap[class] { field-sizing: content; min-width: 1.2em; }
+.page-waitlist .wl .letter .gap-date[class] { width: auto; font-size: inherit; }
+.page-waitlist .wl .letter textarea.gap-area[class] {
+  display: block; width: 100%; height: auto; min-height: 0; margin-top: .2em; resize: none; padding: 0;
+  line-height: 1.45; border-radius: 0; border-bottom: 1.5px solid var(--wl-soft);
+}
+.page-waitlist .wl .letter textarea.gap-area[class]:not(:placeholder-shown) { border-bottom-color: transparent; }
+.letter-soft { color: var(--wl-faint); }
+.letter .letter-note { display: block; font-size: .5em; letter-spacing: 0; color: var(--wl-soft); margin-top: .5em; }
+.letter .letter-note:empty { display: none; }
+.letter .br-hint-ok { color: #1f5f34; }
+.gap-file { cursor: pointer; }
+.gap-file:has(+ input:focus-visible) { border-bottom-color: var(--wl-ink); }
+/* A wrong answer: its message sits small and red right after the gap */
+.letter .br-field-error {
+  display: inline-block; vertical-align: .35em; margin: 0 0 0 .4em; padding: 2px 10px; border-radius: 999px;
+  font-size: .45em; line-height: 1.4; letter-spacing: 0; background: #b3261e; color: #fff;
+}
+.letter-panel .br-field-error, .letter fieldset .br-field-error { display: block; vertical-align: 0; margin: 10px 0 0; font-size: .9rem; background: none; color: var(--error); padding: 0; }
+/* Opening hours and amenities open under their sentence */
+.letter-panel { margin: -.6em 0 2.2em; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.letter-panel > legend { float: left; width: 100%; font-weight: 700; margin-bottom: 10px; }
+.letter-panel > legend + * { clear: both; }
+.letter .br-photos { margin: -.8em 0 2.2em; }
+.letter .letter-account[hidden], .wlp-actions .letter-account[hidden] { display: none; }
+.wlp-actions .br-check { flex: 1 1 100%; margin: 0 0 6px; max-width: 640px; }
+.br-inline-link { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; color: var(--wl-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.br-letter .wl-alert:not(:empty) { margin-bottom: 24px; }
+.br-letter .letter p { margin-bottom: 1.45em; }
+.br-letter .letter p:last-child { margin-bottom: 0; }
+.br-letter .wlp-small { margin: 0; }
+.letter .br-photos:empty { display: none; }
+
+/* Show password: an eye after every password box */
+.pw-wrap { position: relative; white-space: nowrap; }
+.br-field .pw-wrap { display: block; }
+.br-field .pw-wrap input { padding-right: 48px; }
+.pw-eye {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; padding: 0; margin-left: .15em;
+  vertical-align: middle; border: 0; border-radius: 6px; background: none; color: var(--wl-soft, var(--muted)); cursor: pointer; font-size: .7em;
+}
+.pw-eye svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pw-eye[aria-pressed="true"], .pw-eye:hover { color: var(--wl-ink, var(--ink)); }
+.pw-eye:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.br-field .pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 1rem; margin: 0; }
+.letter .pw-wrap .gap[class] { margin-right: 0 !important; }
+
+/* Front desk as a letter */
+.letter-lede { color: var(--wl-soft); font-size: 1.05rem; line-height: 1.55; max-width: 62ch; margin: 0 0 32px; }
+.br-letter .br-team { margin-bottom: 32px; max-width: 720px; }
+.br-letter .br-fd-code { max-width: 720px; }
+.br-letter #tm-new .wlp-actions { margin-top: 24px; }
+.br-team-actions { margin-top: 40px; }
+/* Panels inside the letter keep normal-size text */
+.br-letter .letter .letter-panel p { font-size: .95rem; line-height: 1.5; letter-spacing: 0; color: var(--muted); margin: 0 0 12px; }
+.br-letter .letter-lede { margin: 0 0 clamp(28px, 4vw, 44px); }
+
+/* Discount nudges sit on the page as plain text: no tinted block, a bold line in the body font */
+.br-nudge, .br-nudge-small { background: none; border: 0; border-radius: 0; padding: 0; }
+.page-waitlist .br-nudge h3.br-plain-head { font: 700 1rem/1.5 "Inter", system-ui, sans-serif; letter-spacing: 0; margin: 0 0 4px; }
+
+/* Listing preview: the event or facility as people will see it (events Check and send; business letter) */
+.lp-head { font-size: 1.4rem; margin: 0 0 14px; }
+.lp-wrap { display: grid; gap: 16px; margin: 0 0 32px; max-width: 560px; }
+.lp-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, .06); }
+.lp-band { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; background: var(--accent); }
+.lp-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--soft); }
+.lp-photo-empty { display: grid; place-items: center; color: var(--muted); font-size: .9rem; }
+.lp-body { padding: 16px 18px 18px; display: grid; gap: 6px; }
+.lp-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.lp-band .lp-eyebrow { color: #111; }
+.lp-body .lp-eyebrow { color: var(--muted); }
+.lp-tag { font-weight: 800; color: #111; }
+.page-waitlist .lp-title { font-size: 1.6rem; line-height: 1.05; margin: 2px 0 4px; }
+.lp-card p { margin: 0; }
+.lp-meta { font-weight: 600; font-size: .95rem; }
+.lp-text { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.lp-host { font-size: .85rem; color: var(--muted); margin-top: 4px !important; }
+.br-letter .lp-wrap { margin-top: 28px; }

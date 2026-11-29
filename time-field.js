@@ -25,14 +25,15 @@
     el.classList.add("wgg-time");
 
     var hh = "", mm = "", seg = 0, fresh = true; // fresh: the next digit starts the part over
-    function text() { return !hh && !mm ? "" : (hh || "--") + ":" + (mm || "--"); }
+    function text() { return !hh && !mm ? "" : (hh + "--").slice(0, 2) + ":" + (mm + "--").slice(0, 2); } // the colon never moves
     function paint() {
       proto.set.call(el, text());
       if (document.activeElement === el) select();
     }
-    function select() { // highlight the part being typed into
+    function select() { // a blinking cursor where the next digit goes, after what is typed in this part
       if (!proto.get.call(el)) return;
-      if (seg === 0) el.setSelectionRange(0, 2); else el.setSelectionRange(3, 5);
+      var at = seg === 0 ? hh.length : 3 + mm.length;
+      el.setSelectionRange(at, at);
     }
     function loadFrom(t) {
       var m = /^(\d{1,2}):(\d{2})/.exec(String(t || "").trim());
@@ -146,4 +147,16 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  // Also for the sign-up letters, which load this file anyway: a dropdown or date gap reads grey
+  // until someone picks, then dark like typed words (the CSS keys on is-filled). A click anywhere
+  // on a date gap opens the browser's date picker, since its own calendar icon is hidden.
+  function mark(el) {
+    if (el && el.matches && el.matches(".letter select, .letter input[type='date']")) el.classList.toggle("is-filled", !!el.value);
+  }
+  ["change", "input"].forEach(function (t) { document.addEventListener(t, function (e) { mark(e.target); }); });
+  document.addEventListener("click", function (e) {
+    var el = e.target;
+    if (el.matches && el.matches(".letter input[type='date']") && el.showPicker) { try { el.showPicker(); } catch (x) { /* not allowed here */ } }
+  });
 })();

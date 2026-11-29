@@ -1,0 +1,41 @@
+/* Site colours: buttercream ground, slate ink, yellow buttons (chosen 2026-11-30).
+   Loaded last on every public page, so it wins over each page's own colours. */
+:root { --accent: #ffd401; --ink: #2B2F36; --paper: #FFFCF0; --muted: #626873; }
+
+/* Homepage: header shade, photo shading, gaps and footer take the scheme's dark */
+.page-home, .panels { background: #2B2F36; }
+.page-home .site-header { background: linear-gradient(rgba(43, 47, 54, .7), transparent); }
+.panel::after { background: linear-gradient(transparent 35%, rgba(43, 47, 54, .82)); }
+.page-home .site-footer { background: #FFF5D1; color: #2B2F36; }
+
+/* Sign-up pages */
+.page-waitlist { background: #FFF5D1; color: #2B2F36; }
+.page-waitlist .site-header { background: #2B2F36; }
+.page-waitlist .wl input[type="text"], .page-waitlist .wl input[type="email"], .page-waitlist .wl select, .page-waitlist .wl-handle { background: #FFFCF0; }
+.page-waitlist .site-footer { color: #626873; border-top-color: rgba(43,47,54,.14); }
+.game { background: #FFFCF0; border-color: rgba(43,47,54,.14); }
+
+/* Waitlist page: the letter sits straight on the page */
+.page-wl { background: #FFF5D1; }
+.wlp { --wl-bg: transparent; --wl-ink: #2B2F36; --wl-text: #50555E; --wl-faint: rgba(43,47,54,.38); --wl-soft: rgba(43,47,54,.65); }
+.wlp-btn { background: #2B2F36; color: #ffffff; }
+.wlp-btn:hover { background: #40454E; }
+.wlp .wl-username-status.is-ok, .said-status { color: #1f5f34; }
+
+/* Events: light ground, yellow kept for badges and buttons, darker gold for yellow text */
+:root { --bg: #FFF5D1; --panel: #FFFBEA; --panel-2: #FFEFB3; --line: rgba(43,47,54,.14); --text: #2B2F36; --brand: #ffd401; }
+html, body.ev-body { background: #FFF5D1; color: #2B2F36; }
+.ev-rail-all, .ev-card-meta, .ev-eyebrow { color: #8A6400; }
+.ev-eyebrow { background: #FFFCF0; }
+.ev-chip.is-on, .ev-dd-btn.is-set { color: #FFFCF0; }
+.ev-dd-btn.is-set .ev-dd-name { color: #C3C7CE; }
+.ev-nav .ev-nav-cta { background: #2B2F36; color: #FFFCF0; }
+.ev-nav .ev-nav-cta:hover { background: #626873; }
+.ev-detail .ev-header, .ev-allpage .ev-header { color: #2B2F36; }
+.ev-hero h1, .ev-hero .ev-header, .ev-hero .ev-logo, .ev-credit { color: #fff; }
+.ev-hero::after { background: linear-gradient(180deg, rgba(43, 47, 54, .5) 0%, rgba(43, 47, 54, .2) 45%, rgba(43, 47, 54, .35) 80%, #FFF5D1 100%); }
+.ev-summary, .ev-about, .ev-host-about, .ev-source a, .ev-loc strong, .ev-hostfilter strong, .ev-back:hover { color: #2B2F36; }
+.ev-backdrop { opacity: .35; }
+.ev-cta-inner { background: rgba(255,252,240,.9); color: #2B2F36; }
+.ev-dd-panel { box-shadow: 0 16px 40px rgba(43, 47, 54, .18); }
+.ev-footer { color: #626873; }

@@ -214,5 +214,58 @@
         apply();
       });
     });
+    // A link like /events/all/?when=weekend or ?cat=running opens with that filter on.
+    var want = new URLSearchParams(location.search).get(group);
+    var pick = want && row.querySelector('.ev-chip[data-filter="' + want.replace(/[^a-z]/g, "") + '"]');
+    if (pick) pick.click();
   });
+
+  // Filters sit behind one row of buttons (When, Type, Area, Host). Each opens a short list; the button then shows the choice.
+  var dds = Array.prototype.slice.call(document.querySelectorAll(".ev-dd"));
+  var clear = document.querySelector(".ev-dd-clear");
+  function closeAll(except) {
+    dds.forEach(function (d) {
+      if (d === except) return;
+      d.querySelector(".ev-dd-panel").hidden = true;
+      d.querySelector(".ev-dd-btn").setAttribute("aria-expanded", "false");
+    });
+  }
+  function syncButtons() {
+    var any = false;
+    dds.forEach(function (d) {
+      var on = d.querySelector(".ev-chip.is-on");
+      var set = on && on.getAttribute("data-filter") !== "all";
+      d.querySelector(".ev-dd-value").textContent = on ? on.textContent : "";
+      d.querySelector(".ev-dd-btn").classList.toggle("is-set", !!set);
+      if (set) any = true;
+    });
+    if (clear) clear.hidden = !any;
+  }
+  dds.forEach(function (d) {
+    var btn = d.querySelector(".ev-dd-btn"), panel = d.querySelector(".ev-dd-panel");
+    btn.addEventListener("click", function () {
+      var open = panel.hidden;
+      closeAll(d);
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { var on = panel.querySelector(".ev-chip.is-on"); if (on) on.focus(); }
+    });
+    panel.addEventListener("click", function (e) {
+      if (!e.target.closest(".ev-chip")) return;
+      syncButtons();
+      panel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus();
+    });
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".ev-dd")) closeAll(null); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var open = dds.filter(function (d) { return !d.querySelector(".ev-dd-panel").hidden; })[0];
+    closeAll(null);
+    if (open) open.querySelector(".ev-dd-btn").focus();
+  });
+  if (clear) clear.addEventListener("click", function () {
+    dds.forEach(function (d) { var all = d.querySelector('.ev-chip[data-filter="all"]'); if (all) all.click(); });
+    syncButtons();
+  });
+  syncButtons();
 })();

@@ -45,7 +45,8 @@ body .wl input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):foc
 }
 .chip:hover span { border-color: var(--ink); }
 .chip input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.chip input:checked + span::before { content: "\2713\00a0"; }
+.chip span::before { content: "+\00a0"; color: var(--muted); }
+.chip input:checked + span::before { content: "\2713\00a0"; color: inherit; }
 .chip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .wl-other { display: none; margin-top: 12px; }
@@ -101,11 +102,14 @@ body .wl input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):foc
 .btn {
   font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer;
   padding: 11px 22px; border-radius: 999px; border: 1px solid transparent;
-  transition: background .1s, border-color .1s;
+  transition: background .1s, border-color .1s, transform .15s ease;
 }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .btn-primary { background: var(--accent); color: var(--ink); border-color: var(--ink); }
-.btn-primary:hover { background: #e6bf00; }
+.btn-primary:hover { background: #e6bf00; transform: translateY(-1px); }
+.btn:not([disabled]):active { transform: scale(.97); }
+.wl-lede a { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn-primary:hover, .btn:not([disabled]):active { transform: none; } }
 .btn-primary[disabled] { opacity: .6; cursor: progress; }
 .btn-secondary { background: var(--paper); color: var(--ink); border-color: var(--ink); }
 .btn-secondary:hover { background: var(--soft); }
@@ -258,3 +262,218 @@ html:not(.js) .js-only { display: none !important; }
   .page-wl .wl-actions { margin-top: 14px; }
   .page-wl .wl-username-status:empty { min-height: 0; margin: 0 0 12px; }   /* no blank gap on phones until there is a message */
 }
+
+/* ===== The waitlist letter =====
+   One solid yellow block: a big headline, a narrow left column of small print, and the letter in large type
+   with thin underlined gaps. The confirmation uses the same block. Games sit below on the page ground. */
+.page-wl .wl { max-width: 1200px; padding: 24px 16px 64px; }
+.page-wl .wl-form.is-hidden { display: none; }
+.wlp {
+  --wl-ink: #111111; --wl-faint: rgba(17, 17, 17, .4); --wl-soft: rgba(17, 17, 17, .62);
+  background: var(--accent); color: var(--wl-ink); border-radius: 28px;
+  padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 48px);
+}
+.wlp-title {
+  font-family: "Avant Garde Bold", "Century Gothic", sans-serif; font-weight: 400; letter-spacing: -.02em;
+  font-size: clamp(2.6rem, 7.5vw, 6.2rem); line-height: .95; margin: 0 0 clamp(28px, 5vw, 56px); color: var(--wl-ink);
+}
+.wlp-title:focus { outline: none; }
+.wlp-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+@media (min-width: 900px) { .wlp-grid { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 48px; } }
+.wlp-side { display: grid; gap: 14px; align-content: start; }
+.wlp-side p { margin: 0; }
+.wlp-lede { font-weight: 600; font-size: 1rem; line-height: 1.4; }
+.wlp-small { font-size: .85rem; line-height: 1.45; color: var(--wl-soft); }
+.wlp a { color: var(--wl-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.wlp-main { min-width: 0; }
+
+/* The letter */
+.letter p {
+  font-family: "Inter", system-ui, sans-serif; font-weight: 500; letter-spacing: -.02em;
+  font-size: clamp(1.3rem, 2.5vw, 2.05rem); line-height: 1.6; margin: 0 0 .55em; color: var(--wl-ink);
+}
+.letter p:last-child { margin-bottom: 0; }
+.page-waitlist .wl .letter .gap[class] {
+  font: inherit; font-size: inherit; letter-spacing: inherit; font-weight: 600; color: var(--wl-ink);
+  background: transparent !important; border: 0; border-bottom: 2px solid var(--wl-ink); border-radius: 0;
+  padding: 0; margin: 0; width: auto; height: auto; min-width: 1.2em; max-width: 100%;
+  vertical-align: baseline; box-shadow: none; outline: none;
+}
+.page-waitlist .wl .letter .gap[class]::placeholder { color: var(--wl-faint); font-weight: 500; opacity: 1; }
+.page-waitlist .wl .letter .gap[class]:focus { border-bottom-width: 3px; background: rgba(255, 255, 255, .5) !important; border-radius: 4px 4px 0 0; }
+.page-waitlist .wl .letter .gap[class][aria-invalid="true"], .page-waitlist .wl .tokens[data-invalid] .gap[class] { border-bottom-color: #b3261e; background: rgba(179, 38, 30, .08) !important; }
+.page-waitlist .wl .letter .gap-select[class] {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 1.1em;
+  background: linear-gradient(45deg, transparent 50%, currentColor 50%) right .3em center / .3em .3em no-repeat !important;
+}
+.page-waitlist .wl .letter .gap-select[class]:has(option[value=""]:checked) { color: var(--wl-faint); font-weight: 500; }
+.letter-optional .letter-tag {
+  display: inline-block; vertical-align: .3em; margin-right: .35em; padding: 3px 9px; border-radius: 999px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.4;
+  border: 1.5px solid var(--wl-soft); color: var(--wl-soft);
+}
+.gap-handle { white-space: nowrap; font-weight: 600; }
+.gap-handle .gap[class] { margin-left: 0 !important; }
+
+/* Typed activities read as words in the sentence; a small cross appears to remove one */
+.tokens .token { position: relative; font-weight: 600; border-bottom: 2px solid var(--wl-ink); white-space: nowrap; }
+.token-x {
+  display: none; position: absolute; top: -.75em; right: -.85em; width: 1.55rem; height: 1.55rem; padding: 0;
+  align-items: center; justify-content: center; border-radius: 999px; border: 2px solid var(--accent); cursor: pointer;
+  background: var(--wl-ink); color: #fff; font: 700 .85rem/1 "Inter", system-ui, sans-serif;
+}
+.token:hover .token-x, .token:focus-within .token-x, .token-x:focus-visible { display: inline-flex; }
+@media (hover: none) { .token-x { display: inline-flex; } }
+.tokens.has-items .gap[class] { margin-left: .3em !important; }
+
+/* Messages and actions */
+.wlp .wl-alert:not(:empty) {
+  display: inline-block; margin: 0 0 18px; padding: 10px 16px; border-radius: 12px;
+  background: var(--wl-ink); color: #fff; font-weight: 600; font-size: .95rem;
+}
+.wlp .wl-username-status { margin: 14px 0 0; min-height: 0; font-size: .95rem; color: var(--wl-soft); }
+.wlp .wl-username-status.is-ok { color: #1f5f34; }
+.wlp .wl-username-status.is-taken, .wlp .wl-username-status.is-invalid { color: #8c1d16; }
+.wlp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: clamp(28px, 4vw, 44px); }
+.wlp-actions .wlp-small { flex: 1 1 220px; max-width: 360px; }
+.wlp-btn {
+  font: 600 1rem "Inter", system-ui, sans-serif; cursor: pointer; border: 0; border-radius: 999px;
+  padding: 15px 28px; background: var(--wl-ink); color: #fff;
+  transition: transform .15s ease, background .15s ease;
+}
+.wlp-btn:hover { transform: translateY(-1px); background: #2a2a2a; }
+.wlp-btn:active { transform: scale(.97); }
+.wlp-btn:focus-visible, .wlp-cancel:focus-visible, .said-bit:focus-visible, .token-x:focus-visible { outline: 3px solid var(--wl-ink); outline-offset: 3px; }
+.wlp-btn[disabled] { opacity: .6; cursor: progress; }
+.wlp-cancel { font: 600 1rem "Inter", system-ui, sans-serif; background: none; border: 0; color: var(--wl-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 15px 4px; }
+
+/* The confirmation: their own words, every part tappable to change it */
+.wl-done .wlp { margin-bottom: 32px; }
+.said-bit {
+  font: inherit; letter-spacing: inherit; color: inherit; font-weight: 600; background: none; border: 0; padding: 0 .05em;
+  cursor: pointer; text-align: left; border-bottom: 2px solid var(--wl-ink); border-radius: 3px 3px 0 0;
+  transition: background .15s ease;
+}
+.said-bit:hover { background: rgba(255, 255, 255, .55); }
+.said-add .said-bit { font-size: .75em; }
+.said-status { color: #1f5f34; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .wlp-btn, .said-bit { transition: none; } .wlp-btn:hover, .wlp-btn:active { transform: none; } }
+
+/* Phones: the letter comes first, the small print after it */
+@media (max-width: 899px) { .wlp-side { order: 2; } .wlp-main { order: 1; } }
+
+/* Left column: the logo outline and the direct email */
+.wlp-logo { display: block; width: 100%; max-width: 200px; height: auto; margin: 0 0 6px; }
+@media (max-width: 899px) { .wlp-side { grid-template-columns: 96px 1fr; align-items: center; gap: 16px; } .wlp-logo { max-width: 96px; margin: 0; } }
+
+/* Confirmation: plain text, one column, games underneath */
+.said p {
+  font-family: "Inter", system-ui, sans-serif; font-weight: 500; letter-spacing: -.02em;
+  font-size: clamp(1.3rem, 2.5vw, 2.05rem); line-height: 1.5; margin: 0 0 .5em; max-width: 34em; color: var(--wl-ink);
+}
+.said-tools { margin: clamp(20px, 3vw, 32px) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.said-tools .wlp-cancel { padding: 0; font-size: .95rem; }
+
+/* ===== Round 4: one column; underlines sit right under the words and go once a gap is filled ===== */
+.wlp { --wl-bg: var(--accent); background: var(--wl-bg); }
+.wlp-body { max-width: 980px; }
+.page-waitlist .wl .letter .gap[class] {
+  line-height: 1.15; height: 1.2em; padding: 0; border-bottom-width: 2px; vertical-align: baseline;
+}
+.page-waitlist .wl .letter input.gap[class]:not(:placeholder-shown) { border-bottom-color: transparent; }
+.page-waitlist .wl .letter .gap-select[class] { padding-right: .95em; }
+.page-waitlist .wl .letter .gap-select[class]:not(:has(option[value=""]:checked)) { border-bottom-color: transparent; }
+.page-waitlist .wl .letter .gap[class]:focus { border-bottom-color: var(--wl-ink); border-bottom-width: 2px; background: transparent !important; box-shadow: 0 2px 0 var(--wl-ink); }
+.tokens .token { border-bottom: 0; }
+.token-x { border-color: var(--wl-bg); }
+.wlp-actions .wlp-small { flex: 1 1 260px; max-width: 520px; }
+
+/* Touch screens: the remove button sits small and inline after each activity instead of over it */
+@media (hover: none) { .token-x { position: static; width: 1.15rem; height: 1.15rem; margin-left: .2em; vertical-align: .25em; font-size: .7rem; border-width: 0; } }
+
+/* ===== Round 5: no block; quieter, closer type; typed words darker but not heavier; the pick menu ===== */
+.page-wl .wl { max-width: 1040px; }
+.wlp { --wl-bg: transparent; --wl-text: #3b3b38; background: transparent; border-radius: 0; padding: clamp(20px, 4vw, 48px) 0 0; }
+.wlp-title { font-size: clamp(2.6rem, 6.5vw, 5.4rem); margin-bottom: clamp(24px, 4vw, 44px); }
+.letter p, .said p { font-size: clamp(1.25rem, 2.2vw, 1.8rem); line-height: 1.45; letter-spacing: -.018em; color: var(--wl-text); margin-bottom: 1.45em; }
+.page-waitlist .wl .letter .gap[class] { font-weight: 500; color: var(--wl-ink); border-bottom-width: 1.5px; border-bottom-color: var(--wl-soft); }
+.page-waitlist .wl .letter .gap-select[class]:has(option[value=""]:checked) { font-weight: 500; }
+.page-waitlist .wl .letter input.gap[class]:not(:placeholder-shown) { border-bottom-color: transparent; }
+.page-waitlist .wl .letter .gap-select[class]:not(:has(option[value=""]:checked)) { border-bottom-color: transparent; }
+.page-waitlist .wl .letter .gap[class]:focus { border-bottom-color: var(--wl-ink); box-shadow: none; }
+.tokens .token, .gap-handle { font-weight: 500; color: var(--wl-ink); }
+.token-x { border: 0; }
+.tokens.has-items .gap[class] { margin-left: .15em !important; }
+
+/* "I'm looking forward to": the button reads as a gap; the menu ticks what you pick */
+.pick { position: relative; }
+.gap-pick {
+  font: inherit; letter-spacing: inherit; color: var(--wl-ink); background: none; border: 0; padding: 0; cursor: pointer;
+  display: inline; outline: none; border-bottom: 1.5px solid transparent;
+}
+.gap-pick .pick-value.is-empty { color: var(--wl-faint); }
+.gap-pick:has(.is-empty) { border-bottom-color: var(--wl-soft); }
+.gap-pick:focus-visible { outline: none; border-bottom-color: var(--wl-ink); }
+.pick-menu {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; margin: 0; padding: 6px; list-style: none;
+  min-width: max-content; background: rgba(255, 251, 236, .97); color: #111;
+  border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .22), 0 0 0 1px rgba(0, 0, 0, .07);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-size: inherit; line-height: 1.3; letter-spacing: -.018em; white-space: nowrap;
+}
+.pick-menu[hidden] { display: none; }
+.pick-menu [role="option"] { display: block; position: relative; padding: .14em .6em .14em 1.25em; border-radius: 8px; cursor: pointer; outline: none; }
+.pick-menu [role="option"][aria-selected="true"]::before { content: "\2713"; position: absolute; left: .32em; font-weight: 600; }
+.pick-menu [role="option"]:focus { background: #1f6feb; color: #fff; }
+@media (hover: hover) { .pick-menu [role="option"]:hover { background: #1f6feb; color: #fff; } .pick-menu:hover [role="option"]:focus:not(:hover) { background: none; color: inherit; } }
+@media (max-width: 599px) { .pick-menu { white-space: normal; min-width: 0; width: min(20em, calc(100vw - 32px)); } }
+
+/* A spare gap after added activities is invisible until it has the cursor */
+.page-waitlist .wl .letter .tokens.has-items input.gap[class]:placeholder-shown { border-bottom-color: transparent; }
+.page-waitlist .wl .letter .tokens.has-items input.gap[class]:focus { border-bottom-color: var(--wl-ink); }
+.tokens { cursor: text; }
+.gap-pick { cursor: pointer; }
+.page-waitlist .wl .letter .tokens.has-items input.gap[class] { min-width: 0; margin-left: 0 !important; }
+.page-waitlist .wl .letter .tokens.has-items input.gap[class]:focus { margin-left: .2em !important; }
+
+/* ===== One heading style on every sign-up screen (2026-11-30) =====
+   Avant Garde for every heading; Impact stays only on the logo. Each screen has one big title, the same size as the letters'. */
+.page-waitlist :is(h1, h2, h3), .pt-event > legend, .match-done-title {
+  font-family: "Avant Garde Bold", "Century Gothic", sans-serif; font-weight: 400; letter-spacing: -.01em;
+}
+.page-waitlist .wl-step-title {
+  font-size: clamp(2.6rem, 6.5vw, 5.4rem); line-height: .98; letter-spacing: -.02em; margin: 0 0 clamp(24px, 4vw, 44px);
+}
+/* The page-wide heading would be a second header above each step's own: the step title is the header */
+#br-title, .pt > #pt-title, .pt > .wl-lede { display: none; }
+/* A code is typed on a line, like the letters' gaps */
+.page-waitlist .wl input.br-code {
+  width: 10ch; max-width: 100%; padding: 2px 0 4px; border: 0; border-bottom: 1.5px solid rgba(17, 17, 17, .62); border-radius: 0;
+  background: transparent; font: 500 clamp(1.6rem, 3vw, 2.2rem) "Inter", system-ui, sans-serif; letter-spacing: .3em; color: #111;
+}
+.page-waitlist .wl input.br-code::placeholder { color: rgba(17, 17, 17, .4); }
+.page-waitlist .wl input.br-code:focus-visible { outline: none; border-bottom: 2px solid #111; }
+.page-waitlist .wl input.br-code[aria-invalid="true"] { border-bottom-color: #b3261e; }
+/* The dropdown arrow sits right after the words, with no extra gap */
+.page-waitlist .wl .letter .gap-select[class] {
+  padding-right: .55em; background-position: right 0 center !important; background-size: .28em .28em !important;
+}
+.page-waitlist .wl .letter input[type="date"].gap::-webkit-datetime-edit { padding: 0; }
+
+/* Grey until picked, dark once picked, like typed words: dropdowns with no empty choice and dates.
+   Dropdowns with an empty choice already work this way (round 5 above). time-field.js sets is-filled. */
+.page-waitlist .wl .letter .gap-select[class]:not(:has(option[value=""])):not(.is-filled),
+:is(.page-br, .page-pt) .wl .letter .gap-select.gap-select[class]:not(.is-filled):not(#x),
+.page-waitlist .wl .letter input[type="date"].gap[class]:not(.is-filled) {
+  color: var(--wl-faint); font-weight: 500; border-bottom-color: var(--wl-soft);
+}
+.page-waitlist .wl .letter input[type="date"].gap[class] { field-sizing: fixed; min-width: 0; width: 6.05em; cursor: pointer; }
+.page-waitlist .wl .letter input[type="date"].gap.is-filled[class] { width: 5.55em; color: var(--wl-ink); border-bottom-color: transparent; }
+.page-waitlist .wl .letter input[type="date"].gap::-webkit-calendar-picker-indicator { display: none; } /* a click anywhere opens the picker */
+/* On the business and event pages a dropdown is dark only once it has been picked (a preset country included) */
+:is(.page-br, .page-pt) .wl .letter .gap-select.gap-select.is-filled[class]:not(#x) { color: var(--wl-ink); border-bottom-color: transparent; }
+/* Code lines stay see-through whatever colour scheme paints text boxes */
+.page-waitlist .wl input.br-code.br-code { background: transparent; }
+/* Sign-up pages use the lighter yellow on every yellow button and band (the user, 2026-11-30) */
+.page-waitlist { --accent: #ffd84d; }

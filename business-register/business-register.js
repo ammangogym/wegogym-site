@@ -426,9 +426,7 @@
   var OTHER_MAX = 10;
   var DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"],
     ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]];
-  var STEPS = [["place", "Name and address"], ["business", "Your business"],
-    ["facility", "Your facility"], ["amenities", "What you offer"], ["photos", "Photos"], ["payouts", "Getting paid"],
-    ["prices", "Prices"], ["team", "Front-desk logins"]];
+  var STEPS = [["letter", "Your listing"], ["payouts", "Getting paid"], ["prices", "Prices"], ["team", "Front-desk logins"]];
   // Facility-type headings, in the order the list shows them (venue_categories.category_group).
   var CATEGORY_GROUPS = ["Fitness", "Mind and body", "Dance and movement", "Combat sports", "Water",
     "Climbing", "Racket and court sports", "Pitches and outdoor sports", "Wellness and recovery"];
@@ -436,6 +434,25 @@
   var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
   var state = { session: null, venue: null, photos: [], categories: [], pendingEmail: null };
+
+  // The password boxes say, as you type, whether the password is long enough and whether the two match.
+  (function () {
+    var pw = $("su-password"), pw2 = $("su-password2"), hint = $("su-password-hint");
+    if (!pw || !pw2 || !hint) return;
+    var match = document.createElement("span");
+    match.className = "letter-note"; match.id = "su-password2-hint"; match.setAttribute("aria-live", "polite");
+    pw2.setAttribute("aria-describedby", match.id);
+    pw2.parentNode.appendChild(match);
+    function check() {
+      var long = pw.value.length >= 8, same = !!pw2.value && pw2.value === pw.value;
+      hint.textContent = (long ? "\u2713 " : "") + "At least 8 characters";
+      hint.classList.toggle("br-hint-ok", long);
+      match.textContent = !pw2.value ? "" : same ? "\u2713 Passwords match" : "Passwords do not match yet";
+      match.classList.toggle("br-hint-ok", same);
+    }
+    pw.addEventListener("input", check);
+    pw2.addEventListener("input", check);
+  })();
   var running = false; // synchronous latch: register_venue is limited to 3 an hour
 
   function $(id) { return document.getElementById(id); }
@@ -453,8 +470,8 @@
     RL001: "Too many attempts in a short time. Wait an hour and try again.",
     WGG21: "This account cannot change that listing. Log out, then log in with the account that created it.",
     "42501": "This account cannot change that listing. Log out, then log in with the account that created it.",
-    user_already_exists: "There is already an account with that email. Choose “I already have one” to log in.",
-    email_exists: "There is already an account with that email. Choose “I already have one” to log in.",
+    user_already_exists: "There is already an account with that email. Choose “Log in” under the button.",
+    email_exists: "There is already an account with that email. Choose “Log in” under the button.",
     invalid_credentials: "That email and password do not match. Check both and try again.",
     invalid_grant: "That email and password do not match. Check both and try again.",
     weak_password: "Choose a longer password, at least 8 characters",
@@ -616,7 +633,7 @@
       }
     } else {
       // A checkbox sits inside its label: the message goes after the whole label.
-      (target.type === "checkbox" ? target.closest("label") : target).insertAdjacentElement("afterend", p);
+      (target.type === "checkbox" ? target.closest("label") : target.closest(".pw-wrap") || target).insertAdjacentElement("afterend", p);
       target.setAttribute("aria-invalid", "true");
       var d = target.getAttribute("aria-describedby");
       target.setAttribute("aria-describedby", (d ? d + " " : "") + p.id);
@@ -662,16 +679,14 @@
   function showStep(name) {
     document.querySelectorAll(".br-step").forEach(function (s) { s.hidden = s.dataset.step !== name; });
     var index = STEPS.findIndex(function (s) { return s[0] === name; });
-    $("br-progress-wrap").hidden = index < 0;
+    // The letter is its own page: big title, no progress bar.
+    $("br-progress-wrap").hidden = index < 1 || name === "team";
+    $("br-title").hidden = name === "letter" || name === "signup" || name === "team";
     if (index >= 0) {
       $("br-progress-bar").style.width = ((index + 1) / STEPS.length * 100) + "%";
-      $("br-progress-text").textContent = "Step " + (index + 1) + " of " + STEPS.length + ": " + STEPS[index][1];
+      $("br-progress-text").textContent = "Step " + (index + 1) + " of " + STEPS.length;
     }
-    if (name === "place") fillPlace();
-    if (name === "business") fillBusiness();
-    if (name === "facility") fillFacility();
-    if (name === "amenities") fillAmenities();
-    if (name === "photos") renderPhotos();
+    if (name === "letter") fillLetter();
     if (name === "payouts") refreshPayouts();
     if (name === "prices") initPrices();
     if (name === "team") renderTeam();
@@ -707,17 +722,6 @@
   }
 
   // ===== Account =====
-  function selectTab(which) {
-    var create = which === "create";
-    $("tab-create").setAttribute("aria-selected", String(create));
-    $("tab-login").setAttribute("aria-selected", String(!create));
-    $("tab-create").tabIndex = create ? 0 : -1;
-    $("tab-login").tabIndex = create ? -1 : 0;
-    $("panel-create").hidden = !create;
-    $("panel-login").hidden = create;
-    showAlert("");
-  }
-
   function ageOn(dobIso) {
     var dob = new Date(dobIso + "T00:00:00");
     var now = new Date();
@@ -727,18 +731,24 @@
     return age;
   }
 
-  async function signUp() {
-    var form = $("panel-create");
-    clearErrors(form);
-    var name = val("su-name"), email = val("su-email"), pw = $("su-password").value, dob = $("su-dob").value;
-    if (!name) fieldError($("su-name"), "Enter your name");
+  function checkAccount() {
+    var email = val("su-email"), pw = $("su-password").value, dob = $("su-dob").value;
+    if (!val("su-name")) fieldError($("su-name"), "Enter your name");
     if (!EMAIL.test(email)) fieldError($("su-email"), "Enter an email address like name@example.com");
     if (pw.length < 8) fieldError($("su-password"), "Use at least 8 characters");
+    else if (pw !== $("su-password2").value) fieldError($("su-password2"), "Type the same password again");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) fieldError($("su-dob"), "Enter your date of birth");
     else if (ageOn(dob) < 18) fieldError($("su-dob"), "You need to be 18 or over to register a business");
     else if (ageOn(dob) > 120) fieldError($("su-dob"), "Check the year of your date of birth");
     if (!$("su-terms").checked) fieldError($("su-terms"), "Tick this to continue");
+  }
+
+  async function signUp() {
+    var form = stepEl("signup");
+    clearErrors(form);
+    checkAccount();
     if (form.querySelector(".br-field-error")) { focusFirstError(form); return; }
+    var name = val("su-name"), email = val("su-email"), pw = $("su-password").value, dob = $("su-dob").value;
 
     // The profile is created by a database trigger, so name and date of birth travel as
     // sign-up metadata (migration 0034 refuses an email sign-up without a date of birth).
@@ -752,7 +762,7 @@
         business_signup_source: "wegogym.club/business-register"
       } }
     });
-    $("su-password").value = "";
+    $("su-password").value = ""; $("su-password2").value = "";
     var s = fromAuthResponse(d);
     if (s) { saveSession(s); await afterLogin(); return; }
     // No session: the project asks new accounts to confirm their email first.
@@ -825,7 +835,6 @@
         method: "POST", headers: { apikey: CONFIG.key, Authorization: "Bearer " + token }
       }).catch(function () {});
     }
-    selectTab("login");
     showStep("account");
     announce("Logged out");
   }
@@ -863,16 +872,16 @@
 
   function resumeStep() {
     var v = state.venue;
-    if (!v || !v.name || !v.address_line1 || !v.city || !v.postcode || (REGIONS[v.country] && !v.region)) return "place";
-    if (!v.legal_name || !v.contact_email) return "business";
-    if (!v.category_slug || !v.description || (v.category_slug === "other" && !v.category_other)) return "facility";
-    if (!state.photos.length) return "amenities";
+    if (!v || !v.name || !v.address_line1 || !v.city || !v.postcode || (REGIONS[v.country] && !v.region) ||
+      !v.legal_name || !v.contact_email || !v.category_slug || !v.description ||
+      (v.category_slug === "other" && !v.category_other) || !state.photos.length) return "letter";
     return "payouts";
   }
 
   async function loadCategories() {
     if (state.categories.length) return;
-    state.categories = await http("/rest/v1/venue_categories?select=slug,name,category_group&order=name.asc");
+    state.categories = await http("/rest/v1/venue_categories?select=slug,name,category_group&order=name.asc",
+      state.session ? {} : { auth: false });
   }
 
   async function loadPhotos() {
@@ -925,7 +934,7 @@
     if (r) {
       $("f-region-label").textContent = r.label;
       select.textContent = "";
-      select.appendChild(option("", "Choose…", !value));
+      select.appendChild(option("", r.label.toLowerCase(), !value));
       Object.keys(r.zones).forEach(function (name) { select.appendChild(option(name, name, name === value)); });
     } else {
       input.value = value || "";
@@ -987,7 +996,7 @@
     $("f-name").value = v.name || "";
     var sel = $("f-country");
     sel.textContent = "";
-    sel.appendChild(option("", "Choose a country…", !v.country));
+    sel.appendChild(option("", "country", !v.country));
     COUNTRIES.slice().sort(function (a, b) { return a[1].localeCompare(b[1], "en-GB"); })
       .forEach(function (c) { sel.appendChild(option(c[0], c[1], c[0] === v.country)); });
     // The country fixes the currency, so it is locked once the draft exists.
@@ -1003,9 +1012,8 @@
     renderRegion(v.country || "", v.region);
   }
 
-  async function savePlace() {
-    var form = stepEl("place");
-    clearErrors(form);
+  async function savePlace(dry) {
+    var form = stepEl("letter");
     var v = state.venue;
     var name = val("f-name");
     var code = v ? v.country : $("f-country").value;
@@ -1023,7 +1031,7 @@
     var amaps = readMapLink($("f-amaps").value, APPLE_LINK);
     if (!gmaps.ok) fieldError($("f-gmaps"), "That does not look like a Google Maps link (or it is too long). Use the Share button in Google Maps, copy the link and paste it, or leave this empty.");
     if (!amaps.ok) fieldError($("f-amaps"), "That does not look like an Apple Maps link (or it is too long). Use the Share button in Apple Maps, copy the link and paste it, or leave this empty.");
-    if (form.querySelector(".br-field-error")) { focusFirstError(form); return; }
+    if (dry || form.querySelector(".br-field-error")) return false;
 
     var timezone = timezoneFor(code, region);
     if (!v) {
@@ -1042,44 +1050,43 @@
     // If this save fails after the draft was created, pressing the button again only
     // repeats this save: state.venue now holds the id.
     await patchVenue(patch);
-    announce("Saved.");
-    showStep("business");
+    return true;
   }
 
   // ===== Step 2: business =====
   function fillBusiness() {
-    var v = state.venue;
-    var user = state.session.user || {};
+    var v = state.venue || {};
+    var user = (state.session || {}).user || {};
     var meta = user.user_metadata || {};
     $("f-legal").value = v.legal_name || "";
     $("f-company").value = v.company_number || "";
     // Until they are saved once, the contact details default to this account's own.
-    $("f-contact").value = v.contact_email ? v.contact_name || "" : meta.full_name || "";
-    $("f-cemail").value = v.contact_email || user.email || "";
+    $("f-contact").value = v.contact_name && v.contact_name !== meta.full_name ? v.contact_name : "";
+    $("f-cemail").value = v.contact_email && v.contact_email !== user.email ? v.contact_email : "";
     $("f-phone").value = v.contact_phone || "";
   }
 
-  async function saveBusiness() {
-    var form = stepEl("business");
-    clearErrors(form);
-    var legal = val("f-legal"), email = val("f-cemail");
+  async function saveBusiness(dry) {
+    var form = stepEl("letter");
+    var user = (state.session || {}).user || {};
+    // Contact name and email left empty mean "me": the login's own.
+    var legal = val("f-legal"), cemail = val("f-cemail"), email = cemail || val("su-email") || user.email || "";
     if (!legal) fieldError($("f-legal"), "Enter the registered business name, as on your paperwork");
-    if (!EMAIL.test(email)) fieldError($("f-cemail"), "Enter an email address we can reach you on");
-    if (form.querySelector(".br-field-error")) { focusFirstError(form); return; }
+    if (cemail && !EMAIL.test(cemail)) fieldError($("f-cemail"), "Enter an email address we can reach you on, or leave it empty to use your login email");
+    if (dry || form.querySelector(".br-field-error")) return false;
     await patchVenue({
       legal_name: legal, company_number: orNull(val("f-company")),
-      contact_name: orNull(val("f-contact")), contact_email: email, contact_phone: orNull(val("f-phone"))
+      contact_name: orNull(val("f-contact") || val("su-name") || (user.user_metadata || {}).full_name || ""),
+      contact_email: email, contact_phone: orNull(val("f-phone"))
     });
-    await loadCategories();
-    announce("Saved.");
-    showStep("facility");
+    return true;
   }
 
   // ===== Step 3: facility =====
   function renderCategories(selected) {
     var sel = $("f-category");
     sel.textContent = "";
-    sel.appendChild(option("", "Choose…", !selected));
+    sel.appendChild(option("", "kind of place", !selected));
     var groups = {};
     state.categories.forEach(function (c) {
       if (c.slug === "other") return;
@@ -1096,13 +1103,13 @@
       sel.appendChild(og);
     });
     if (state.categories.some(function (c) { return c.slug === "other"; })) {
-      sel.appendChild(option("other", "Other (tell us what it is)", selected === "other"));
+      sel.appendChild(option("other", "something else", selected === "other"));
     }
     $("f-cat-other-wrap").hidden = sel.value !== "other";
   }
 
   function fillFacility() {
-    var v = state.venue;
+    var v = state.venue || {};
     renderCategories(v.category_slug);
     $("f-cat-other").value = v.category_other || "";
     $("f-desc").value = v.description || "";
@@ -1141,25 +1148,23 @@
     return { hours: result, bad: bad, badEl: badEl };
   }
 
-  async function saveFacility() {
-    var form = stepEl("facility");
-    clearErrors(form);
+  async function saveFacility(dry) {
+    var form = stepEl("letter");
     var category = $("f-category").value;
     var other = val("f-cat-other");
     var desc = val("f-desc");
     if (!category) fieldError($("f-category"), "Choose the kind of place this is");
     else if (category === "other" && other.length < 2) fieldError($("f-cat-other"), "Tell us what kind of place it is, for example “Ninja warrior gym”");
-    if (!desc) fieldError($("f-desc"), "Write a few sentences about training there");
+    if (!desc) fieldError($("f-desc"), "Describe what training there is like");
     var h = readHours();
     if (h.bad) fieldError($("f-hours-group"), "Add both an opening and a closing time for " + h.bad + ", or leave both empty if you are closed.", h.badEl);
-    if (form.querySelector(".br-field-error")) { focusFirstError(form); return; }
+    if (dry || form.querySelector(".br-field-error")) return false;
 
     await patchVenue({
       category_slug: category, category_other: category === "other" ? other : null,
       description: desc, opening_hours: h.hours
     });
-    announce("Saved.");
-    showStep("amenities");
+    return true;
   }
 
   // ===== Step 3: amenities =====
@@ -1188,7 +1193,7 @@
   }
 
   function fillAmenities() {
-    var have = state.venue.amenities || [];
+    var have = (state.venue || {}).amenities || [];
     var box = $("f-amenities");
     box.textContent = "";
     amenExpanded = false;
@@ -1279,8 +1284,6 @@
     });
     var ticked = Array.prototype.map.call(document.querySelectorAll('input[name="amenity"]:checked'), function (i) { return i.value; });
     await patchVenue({ amenities: kept.concat(ticked) });
-    announce("Saved.");
-    showStep("photos");
   }
 
   // ===== Step 4: photos =====
@@ -1309,6 +1312,19 @@
       li.appendChild(img); li.appendChild(bar);
       list.appendChild(li);
     });
+    pendingPhotos.forEach(function (f, i) {
+      var n = state.photos.length + i + 1;
+      var li = el("li", { class: "br-photo" + (n === 1 ? " is-cover" : "") });
+      var img = el("img", { alt: "Photo " + n + (n === 1 ? ", cover" : "") });
+      img.src = f._url || (f._url = URL.createObjectURL(f));
+      var rm = el("button", { type: "button", "aria-label": "Remove photo " + n, text: "Remove" });
+      rm.addEventListener("click", function () { pendingPhotos.splice(i, 1); URL.revokeObjectURL(f._url); renderPhotos(); });
+      li.appendChild(img);
+      li.appendChild(el("div", { class: "br-photo-bar" }, [el("span", { class: "br-badge", text: n === 1 ? "Cover" : "" }), rm]));
+      list.appendChild(li);
+    });
+    var count = state.photos.length + pendingPhotos.length;
+    setPick($("f-photo-input").previousElementSibling, count ? (count === 1 ? "1 photo" : count + " photos") + ", add more" : "");
   }
 
   function photoButton(text, label, action) {
@@ -1413,14 +1429,126 @@
     announce("Photo removed");
   }
 
-  async function finishPhotos() {
-    var form = stepEl("photos");
-    clearErrors(form);
-    if (!state.photos.length) {
-      showAlert("Add at least one photo so people can see the place");
-      $("f-photo-input").focus();
+  // ===== Show password =====
+  var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+  function addEyes() {
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+      var wrap = el("span", { class: "pw-wrap" });
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      var b = el("button", { type: "button", class: "pw-eye", "aria-label": "Show password", "aria-pressed": "false" });
+      b.innerHTML = EYE;
+      b.addEventListener("click", function () {
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        b.setAttribute("aria-pressed", String(show));
+        b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        b.innerHTML = show ? EYE_OFF : EYE;
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  // ===== The letter: one screen for everything before Stripe =====
+  var pendingPhotos = [];
+  var filledFor = null; // the letter is filled once per listing, so going back never wipes typing
+
+  function setPick(btn, text) {
+    var v = btn.querySelector(".pick-value");
+    if (!v.dataset.empty) v.dataset.empty = v.textContent;
+    v.textContent = text || v.dataset.empty;
+    v.classList.toggle("is-empty", !text);
+  }
+
+  function hoursSummary() {
+    var h = readHours().hours, groups = {}, order = [];
+    DAYS.forEach(function (d) {
+      var x = h[d[0]]; if (!x) return;
+      if (!groups[x]) { groups[x] = []; order.push(x); }
+      groups[x].push(d[1].slice(0, 3));
+    });
+    return order.map(function (x) {
+      var days = groups[x].length === 7 ? "every day" : groups[x].join(", ");
+      return days + " " + x.replace("-", " to ");
+    }).join("; ");
+  }
+
+  function amenSummary() {
+    var names = Array.prototype.map.call($("f-amenities").querySelectorAll("input:checked"),
+      function (i) { return i.nextElementSibling.textContent.toLowerCase(); });
+    if (names.length <= 3) return names.join(", ");
+    return names.slice(0, 3).join(", ") + " and " + (names.length - 3) + " more";
+  }
+
+  function refreshPicks() {
+    setPick($("f-hours-btn"), hoursSummary());
+    setPick($("f-amen-btn"), amenSummary());
+  }
+
+  function fillLetter() {
+    var key = state.venue && state.venue.id ? state.venue.id : "new";
+    if (filledFor === key) return;
+    filledFor = key;
+    fillPlace(); fillBusiness(); fillFacility(); fillAmenities(); renderPhotos(); refreshPicks();
+    // Answers saved earlier count as picked, so they show dark like typed words.
+    if (state.venue && state.venue.id) stepEl("letter").querySelectorAll("select").forEach(function (x) { x.classList.toggle("is-filled", !!x.value); });
+  }
+
+  // The listing as members will see it, drawn from what is typed so far.
+  function renderListingPreview() {
+    var box = $("f-preview"), cat = $("f-category");
+    var kind = cat.value === "other" ? val("f-cat-other") : (cat.value ? cat.selectedOptions[0].text : "");
+    var address = [val("f-addr1"), val("f-addr2"), val("f-city"), val("f-postcode")].filter(Boolean).join(", ");
+    var first = state.photos[0] ? publicUrl(state.photos[0].storage_path) : (pendingPhotos[0] ? pendingPhotos[0]._url : "");
+    box.textContent = "";
+    box.appendChild(el("article", { class: "lp-card" }, [
+      first ? el("img", { class: "lp-photo", src: first, alt: "" }) : el("div", { class: "lp-photo lp-photo-empty", text: "Your cover photo" }),
+      el("div", { class: "lp-body" }, [
+        el("span", { class: "lp-eyebrow", text: kind || "Kind of place" }),
+        el("h4", { class: "lp-title", text: val("f-name") || "Your facility" }),
+        el("p", { class: "lp-meta", text: address || "Address" }),
+        el("p", { class: "lp-meta", text: hoursSummary() ? "Open " + hoursSummary() : "Opening hours" }),
+        el("p", { class: "lp-text", text: val("f-desc") || "What training there is like" }),
+        el("p", { class: "lp-host", text: amenSummary() ? "Amenities: " + amenSummary() : "Amenities" })
+      ])
+    ]));
+  }
+
+  function openPanel(btn, panel, open) {
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+
+  async function submitLetter() {
+    var form = stepEl("letter");
+    clearErrors(form); showAlert("");
+    await savePlace(true); await saveBusiness(true); await saveFacility(true);
+    if (!state.photos.length && !pendingPhotos.length) fieldError($("f-photo-input"), "Add at least one photo so people can see the place");
+    [["f-hours-btn", "f-hours-group"], ["f-amen-btn", "f-amen-group"]].forEach(function (x) {
+      if ($(x[1]).querySelector(".br-field-error")) openPanel($(x[0]), $(x[1]), true);
+    });
+    if (form.querySelector(".br-field-error")) {
+      showAlert("Some answers need fixing. They are marked in red.");
+      focusFirstError(form);
       return;
     }
+    await persistLetter();
+  }
+
+  async function persistLetter() {
+    if (!(await savePlace()) || !(await saveBusiness()) || !(await saveFacility())) {
+      showStep("letter"); focusFirstError(stepEl("letter")); return;
+    }
+    await saveAmenities();
+    if (pendingPhotos.length) { var files = pendingPhotos; pendingPhotos = []; await addPhotos(files); }
+    if (!state.photos.length) {
+      showStep("letter");
+      showAlert("Add at least one photo so people can see the place");
+      return;
+    }
+    filledFor = state.venue.id;
+    announce("Saved.");
     showStep("payouts");
   }
 
@@ -1798,7 +1926,7 @@
     if (!EMAIL.test(email)) { showAlert("Enter their email address, like name@example.com"); $("tm-email").focus(); return; }
     if (pw.length < 8) { showAlert(COPY.weak_password); $("tm-pw").focus(); return; }
     if (pw !== pw2) { showAlert("The two passwords do not match"); $("tm-pw2").focus(); return; }
-    await fn("create-venue-operator", { venue_id: state.venue.id, email: email, password: pw, booking_alerts: $("tm-alerts").checked });
+    await fn("create-venue-operator", { venue_id: state.venue.id, email: email, password: pw, booking_alerts: $("tm-alerts").value === "yes" });
     ["tm-email", "tm-pw", "tm-pw2"].forEach(function (id) { $(id).value = ""; });
     await renderTeam();
     openCodeBox(email, true);
@@ -1970,7 +2098,6 @@
       return true;
     }
     if (p.get("access_token")) {
-      selectTab("login");
       announce("Your email is confirmed. Log in to carry on.");
       showAlert("");
       $("li-email").setAttribute("aria-describedby", "br-confirmed");
@@ -1988,26 +2115,32 @@
     if (window.top !== window.self) { showStep("offline"); return; }
     if (/PASTE_/.test(CONFIG.key)) { showStep("offline"); return; }
 
-    $("tab-create").addEventListener("click", function () { selectTab("create"); });
-    $("tab-login").addEventListener("click", function () { selectTab("login"); });
-    document.querySelector(".br-tabs").addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      var toLogin = $("tab-create").getAttribute("aria-selected") === "true";
-      selectTab(toLogin ? "login" : "create");
-      $(toLogin ? "tab-login" : "tab-create").focus();
+    onSubmit(stepEl("signup"), "Creating…", signUp);
+    onSubmit(stepEl("letter"), "Saving…", submitLetter);
+    $("f-preview-btn").addEventListener("click", function () {
+      var box = $("f-preview"), open = box.hidden;
+      if (open) renderListingPreview();
+      box.hidden = !open;
+      this.setAttribute("aria-expanded", String(open));
+      this.textContent = open ? "Hide the preview" : "Preview your listing";
+      if (open) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
-    onSubmit($("panel-create"), "Creating…", signUp);
+    addEyes();
     onSubmit($("panel-login"), "Logging in…", logIn);
     onSubmit($("cf-form"), "Checking…", confirmCode);
     $("cf-resend").addEventListener("click", resendCode);
-    $("cf-back").addEventListener("click", function () { selectTab("create"); showStep("account"); });
+    $("cf-back").addEventListener("click", function () { showStep("signup"); $("su-email").focus(); });
     $("br-signout").addEventListener("click", signOut);
 
-    onSubmit(stepEl("place"), null, savePlace);
-    onSubmit(stepEl("business"), null, saveBusiness);
-    onSubmit(stepEl("facility"), null, saveFacility);
-    onSubmit(stepEl("amenities"), null, saveAmenities);
-    onSubmit(stepEl("photos"), null, finishPhotos);
+    [["f-hours-btn", "f-hours-group"], ["f-amen-btn", "f-amen-group"]].forEach(function (x) {
+      var btn = $(x[0]), panel = $(x[1]);
+      btn.addEventListener("click", function () {
+        openPanel(btn, panel, panel.hidden);
+        if (!panel.hidden) { var first = panel.querySelector("input"); if (first) first.focus(); }
+      });
+      panel.querySelector("[data-close-panel]").addEventListener("click", function () { openPanel(btn, panel, false); btn.focus(); });
+      ["input", "change", "click"].forEach(function (t) { panel.addEventListener(t, refreshPicks); });
+    });
     $("po-connect").addEventListener("click", startPayouts);
     $("po-continue").addEventListener("click", function () { showAlert(""); showStep("prices"); });
     onSubmit(stepEl("prices"), null, savePrices);
@@ -2063,6 +2196,12 @@
       var files = Array.prototype.slice.call(e.target.files || []);
       e.target.value = "";
       if (!files.length) return;
+      if (!state.venue || !state.venue.id) {
+        pendingPhotos = pendingPhotos.concat(files.filter(function (f) { return PHOTO_TYPES.indexOf(f.type) >= 0; }));
+        if (pendingPhotos.length < files.length) showAlert("Only JPEG, PNG or WebP photos can be added");
+        renderPhotos();
+        return;
+      }
       if (running) { showAlert("Wait for the last change to finish, then add those photos again"); return; }
       running = true; showAlert("");
       try { await addPhotos(files); }
@@ -2072,7 +2211,7 @@
 
     if (readHashLink()) { saveSession(null); showStep("account"); return; }
     try { state.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { state.session = null; }
-    if (!state.session) { showStep("account"); return; }
+    if (!state.session) { showStep("signup"); return; }
     try {
       if (!state.session.user) {
         var u = await http("/auth/v1/user");
