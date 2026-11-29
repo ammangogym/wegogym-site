@@ -491,3 +491,5 @@ html:not(.js) .js-only { display: none !important; }
 .page-waitlist .letter-verify { margin-top: .6em; }
 /* Desktop: the letter fills the first screen, so the footer sits just below the fold. */
 @media (min-width: 900px) { .page-wl.page-waitlist .wl:has(#wl-form:not(.is-hidden)) { min-height: 100vh; box-sizing: border-box; } }
+/* The confirmation screen lines up with the logo: same width as the header's 1040px column. */
+.page-wl.page-waitlist .wl:has(.wl-done.is-shown), .page-wl.page-waitlist .wl:has(.wl-done:target) { max-width: 1040px; }
