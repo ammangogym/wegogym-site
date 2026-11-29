@@ -37,9 +37,9 @@
     var h = d.getHours(), m = d.getMinutes();
     return (h % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? "am" : "pm");
   }
-  // England bank holidays. Add the next years here before this runs out (the date picker treats any other date as a normal day).
-  var BANK_HOLIDAYS = ["2026-12-25", "2026-12-28", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-27", "2027-12-28",
-    "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28", "2028-12-25", "2028-12-26"];
+  // England bank holidays, plus Christmas Eve and New Year's Eve (no weekly events then). Add the next years here before this runs out (the date picker treats any other date as a normal day).
+  var BANK_HOLIDAYS = ["2026-12-24", "2026-12-25", "2026-12-28", "2026-12-31", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-24", "2027-12-27", "2027-12-28", "2027-12-31",
+    "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28", "2028-12-24", "2028-12-25", "2028-12-26", "2028-12-31"];
   function rulesOf(el) { try { return JSON.parse(el.getAttribute("data-rules")); } catch (e) { return []; } }
 
   // Cards
