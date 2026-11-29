@@ -287,10 +287,11 @@ document.addEventListener("DOMContentLoaded", function () {
     var problems = [];
     $$("[aria-invalid]", form).forEach(function (el) { if (el !== handleInput) el.removeAttribute("aria-invalid"); });
     $$(".tokens", form).forEach(function (b) { b.removeAttribute("data-invalid"); });
-    var first = $("#first-name"), last = $("#last-name"), email = $("#email");
-    [first, last, email].forEach(function (i) { i.value = i.value.trim(); });
+    var first = $("#first-name"), last = $("#last-name"), city = $("#city"), email = $("#email");
+    [first, last, city, email].forEach(function (i) { i.value = i.value.trim(); });
     if (!first.value) problems.push(invalid(first, "Write your first name."));
     if (!last.value) problems.push(invalid(last, "Write your last name."));
+    if (!city.value) problems.push(invalid(city, "Write the city you spend most of your time in."));
     if (!lists.regular.get().length) {
       lists.regular.box.setAttribute("data-invalid", "true");
       problems.push({ el: lists.regular.input, msg: "Type at least one activity you're interested in, then press Enter." });
@@ -311,6 +312,7 @@ document.addEventListener("DOMContentLoaded", function () {
       title: $("#title").value,
       firstName: $("#first-name").value.trim(),
       lastName: $("#last-name").value.trim(),
+      city: $("#city").value.trim(),
       regularActivities: lists.regular.get(),
       interestedActivities: lists.interested.get(),
       lookingForward: picked(),
@@ -330,7 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function showLetter(v) {
     var box = $("#said");
     box.innerHTML = "";
-    var lines = ["Hey! I'm " + v.firstName + " " + v.lastName + "... I'm interested in " + and(v.regularActivities) +
+    var lines = ["Hey! I'm " + v.firstName + " " + v.lastName + (v.city ? " and I spend most of my time in " + v.city : "") + "... I'm interested in " + and(v.regularActivities) +
       (v.interestedActivities.length ? " and I'd be interested to try out " + and(v.interestedActivities) : "") +
       ". You can reach me at " + v.email];
     if (v.lookingForward.length) lines.push("I'm looking forward to " + and(v.lookingForward) + ".");
@@ -367,7 +369,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   cancelBtn.addEventListener("click", function () {
     // Put the letter back as it was sent.
-    $("#title").value = saved.title; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName;
+    $("#title").value = saved.title; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName; $("#city").value = saved.city || "";
     $("#email").value = saved.email; handleInput.value = saved.username;
     lists.regular.set(saved.regularActivities); lists.interested.set(saved.interestedActivities);
     setPicked(saved.lookingForward);
@@ -384,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var v = collect();
     var body = {
       email: v.email, regularActivities: v.regularActivities, interestedActivities: v.interestedActivities,
-      destinations: [], website: v.website, firstName: v.firstName, lastName: v.lastName, lookingForward: v.lookingForward
+      destinations: [], website: v.website, firstName: v.firstName, lastName: v.lastName, city: v.city, lookingForward: v.lookingForward
     };
     if (v.title) body.title = v.title;
     if (v.username) body.username = v.username;
@@ -697,7 +699,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var kept = JSON.parse(sessionStorage.getItem("wgg-waitlist") || "null");
     if (kept && kept.saved && kept.saved.email) {
       saved = kept.saved; editToken = kept.editToken || null;
-      $("#title").value = saved.title || ""; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName;
+      $("#title").value = saved.title || ""; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName; $("#city").value = saved.city || "";
       $("#email").value = saved.email; handleInput.value = saved.username || "";
       lists.regular.set(saved.regularActivities); lists.interested.set(saved.interestedActivities);
       setPicked(saved.lookingForward);
