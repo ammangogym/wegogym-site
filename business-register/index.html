@@ -28,9 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
-  <link rel="stylesheet" href="/business-register/business-register.css?v=11">
+  <link rel="stylesheet" href="/business-register/business-register.css?v=12">
   <script src="/time-field.js?v=3" defer></script>
-  <script src="/business-register/business-register.js?v=18" defer></script>
+  <script src="/business-register/business-register.js?v=19" defer></script>
   <link rel="stylesheet" href="/theme.css?v=1">
 <link rel="stylesheet" href="/spacing.css?v=1">
 </head>
@@ -263,7 +263,7 @@
 
       <div id="pr-slot" hidden>
         <p class="wl-hint br-hint-top">Add your classes one at a time. Each one goes into the calendar, where you can click it to change it.</p>
-        <p class="br-nudge br-nudge-small">Similar facilities on WeGoGym are running discounts on their quieter classes to fill spaces. For a class that is usually quiet, tick &ldquo;Discount this class&rdquo;.</p>
+        <p class="br-nudge br-nudge-small">Similar facilities on WeGoGym are running discounts on their quieter classes to fill spaces. Classes from Monday to Friday that start before 6pm are discounted by 50% automatically. You can change the figure.</p>
         <datalist id="pr-class-names">
           <option value="Boxing"><option value="Kickboxing"><option value="MMA"><option value="Muay Thai"><option value="Brazilian Jiu-Jitsu">
           <option value="HIIT"><option value="Strength"><option value="Circuits"><option value="Spin"><option value="Yoga">
@@ -281,14 +281,14 @@
               <div class="chips" id="pr-ed-days"></div>
             </fieldset>
             <div class="br-row br-row-even">
-              <div class="br-field"><label for="pr-ed-start">Starts</label><input type="time" id="pr-ed-start"><p class="wl-hint" id="pr-ed-offpeak" hidden>Discounting off-peak classes through WeGoGym will help boost attendance</p></div>
+              <div class="br-field"><label for="pr-ed-start">Starts</label><input type="time" id="pr-ed-start"></div>
               <div class="br-field"><label for="pr-ed-end">Ends</label><input type="time" id="pr-ed-end"></div>
             </div>
             <div class="br-row br-row-even">
               <div class="br-field"><label for="pr-ed-spaces">Spaces</label><select id="pr-ed-spaces"></select></div>
               <div class="br-field"><label for="pr-ed-price">Price</label><div class="br-money"><span aria-hidden="true" class="br-cur">&pound;</span><input type="text" id="pr-ed-price" inputmode="decimal" autocomplete="off" maxlength="9"></div></div>
             </div>
-            <div id="pr-ed-disc"></div>
+                        <div id="pr-ed-table" hidden></div>
             <p class="br-field-error" id="pr-ed-err" role="alert" hidden></p>
             <div class="br-editor-actions">
               <button type="button" class="btn btn-primary br-small" id="pr-ed-save">Add to calendar</button>
@@ -310,17 +310,13 @@
       </div>
 
       <section class="br-nudge" id="pr-quiet-box" aria-labelledby="h-quiet">
-        <h3 id="h-quiet" class="br-plain-head">Fill your quieter times</h3>
-        <p>Most places have times that are rarely busy, such as weekday mornings and early afternoons. Similar facilities on WeGoGym are running discounts on their quieter times to fill spaces that would otherwise go empty.</p>
-        <div class="chips">
-          <label class="chip" for="pr-quiet"><input type="checkbox" id="pr-quiet"><span>Add a quieter-times discount</span></label>
-        </div>
-        <div id="pr-quiet-more" hidden>
-          <p class="wl-hint">Members choose the discounted pass when they book. It only lets them in between the times you set, and their pass is not valid outside them.</p>
-          <p class="wl-hint">Quiet times can differ from day to day. Add a separate discount for each set of days and times.</p>
-          <div id="pr-quiet-list"></div>
-          <button type="button" class="btn btn-secondary br-small" id="pr-quiet-add">Add a discount for other days or times</button>
-        </div>
+        <h3 id="h-quiet" class="br-plain-head">Quieter-time discount</h3>
+        <fieldset class="br-field">
+          <legend>Which days do you want to discount?</legend>
+          <div class="chips" id="pr-q-days"></div>
+        </fieldset>
+        <div id="pr-q-table" hidden></div>
+        <p class="br-field-error" id="pr-q-note" role="alert" hidden></p>
       </section>
 
       <div class="wl-actions">

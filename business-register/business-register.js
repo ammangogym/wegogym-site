@@ -1611,47 +1611,42 @@
     $("pr-multi").appendChild(row);
   }
   // ----- Classes: one form, a day-by-day calendar -----
-  function discountControl() {
-    var on = el("input", { type: "checkbox", id: "pr-x" + (++fieldSeq) });
-    var pct = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "2" });
-    var price = moneyField("Discounted price");
-    var pctWrap = plainField("Discount", el("div", { class: "br-pct" }, [pct, el("span", { "aria-hidden": "true", text: "% off" })]));
-    var sw = el("button", { type: "button", class: "br-switch" });
-    var more = el("div", {}, [pctWrap, price.el, el("p", {}, [sw])]);
-    var c = { on: on, pct: pct, price: price.input, byPrice: false };
-    function setMode(byPrice) {
-      c.byPrice = byPrice; pctWrap.hidden = byPrice; price.el.hidden = !byPrice;
-      sw.textContent = byPrice ? "Type a percentage instead" : "Type the discounted price instead";
-    }
-    c.set = function (d) { // d: null, { percent } or { price }
-      on.checked = !!d; pct.value = d && d.percent ? String(d.percent) : "50";
-      price.input.value = d && d.price ? (d.price / 100).toFixed(2) : "";
-      setMode(!!(d && d.price)); more.hidden = !on.checked;
-    };
-    c.read = function () {
-      if (!on.checked) return null;
-      return c.byPrice ? { price: penceFrom(price.input.value) } : { percent: pctFrom(pct.value) };
-    };
-    sw.addEventListener("click", function () { setMode(!c.byPrice); (c.byPrice ? price.input : pct).focus(); });
-    on.addEventListener("change", function () { more.hidden = !on.checked; });
-    c.el = el("div", { class: "br-disc" }, [el("div", { class: "chips" }, [el("label", { class: "chip", for: on.id }, [on, el("span", { text: "Discount this class" })])]), more]);
-    c.set(null);
-    return c;
+  // Weekday classes starting before 6pm get 50% off automatically; the owner edits each day's figure in the table.
+  var edPct = {}; // day number -> typed percent, kept while the form is open
+  function discEligible(day, start) { return day <= 5 && !!start && start < "18:00"; }
+  // The discount that applies to one class on one day, as a whole percent, or 0
+  function dayPct(c, day) { return c.disc && c.disc[day] ? c.disc[day] : 0; }
+  // What the box holds for a day: the typed figure, else 50 for weekdays before 6pm, else blank
+  function pctText(d, start) { return edPct[d] !== undefined ? edPct[d] : discEligible(d, start) ? "50" : ""; }
+  // Table of each day the class runs, with an editable discount on the days that get one
+  function renderDiscTable() {
+    var box = $("pr-ed-table"), days = edDays().filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); });
+    var start = $("pr-ed-start").value;
+    box.textContent = "";
+    if (!days.length) { box.hidden = true; return; }
+    var rows = days.map(function (d) {
+      var cell = "";
+      if (start) {
+        var inp = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "2", "aria-label": "Discount on " + WEEK[d - 1][2], value: pctText(d, start) });
+        inp.addEventListener("input", function () { edPct[d] = inp.value; });
+        cell = el("div", { class: "br-pct" }, [inp, el("span", { "aria-hidden": "true", text: "% off" })]);
+      }
+      return el("tr", {}, [el("td", { text: WEEK[d - 1][2] }), el("td", { text: start ? start + ($("pr-ed-end").value ? " to " + $("pr-ed-end").value : "") : "Choose a start time" }), el("td", {}, [cell])]);
+    });
+    box.appendChild(el("table", { class: "br-disc-table" }, [
+      el("thead", {}, [el("tr", {}, ["Day", "Time", "Discount"].map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, rows)]));
+    box.hidden = false;
   }
-  var classes = [], classSeq = 0, editingId = null, calDay = 1, edDisc = null;
+  var classes = [], classSeq = 0, editingId = null, calDay = 1;
   function edDays() { return Array.prototype.slice.call($("pr-ed-days").querySelectorAll("input")); }
-  // A small line under Starts for any class that starts before 6pm
-  function showOffpeak() {
-    var st = $("pr-ed-start").value;
-    $("pr-ed-offpeak").hidden = !(st && st < "18:00");
-  }
   function resetEditor() {
     editingId = null;
     $("pr-ed-name").value = ""; $("pr-ed-start").value = ""; $("pr-ed-end").value = "";
     $("pr-ed-spaces").value = ""; $("pr-ed-price").value = "";
     edDays().forEach(function (b) { b.checked = false; });
-    edDisc.set(null);
-    showOffpeak();
+    edPct = {};
+    renderDiscTable();
     $("pr-ed-title").textContent = "Add a class"; $("pr-ed-save").textContent = "Add to calendar";
     $("pr-ed-cancel").hidden = true; $("pr-ed-del").hidden = true; $("pr-ed-err").hidden = true;
   }
@@ -1660,8 +1655,8 @@
     $("pr-ed-name").value = c.name; $("pr-ed-start").value = c.start; $("pr-ed-end").value = c.end;
     $("pr-ed-spaces").value = c.spaces ? String(c.spaces) : "unlimited"; $("pr-ed-price").value = (c.price / 100).toFixed(2);
     edDays().forEach(function (b) { b.checked = c.days.indexOf(Number(b.value)) >= 0; });
-    edDisc.set(c.discount);
-    showOffpeak();
+    edPct = {}; Object.keys(c.disc || {}).forEach(function (d) { edPct[d] = String(c.disc[d]); });
+    renderDiscTable();
     $("pr-ed-title").textContent = "Change " + c.name + (c.days.length > 1 ? " (every " + c.days.map(function (n) { return WEEK[n - 1][1]; }).join(", ") + ")" : "");
     $("pr-ed-save").textContent = "Save changes";
     $("pr-ed-cancel").hidden = false; $("pr-ed-del").hidden = false; $("pr-ed-err").hidden = true;
@@ -1672,13 +1667,23 @@
     var c = { name: $("pr-ed-name").value.trim(), start: $("pr-ed-start").value, end: $("pr-ed-end").value,
       spaces: $("pr-ed-spaces").value === "unlimited" ? null : Number($("pr-ed-spaces").value), price: penceFrom($("pr-ed-price").value),
       days: edDays().filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); }),
-      discount: edDisc.read() };
+      disc: {}, discount: null };
+    var badPct = false;
+    c.days.forEach(function (d) {
+      var t = pctText(d, c.start).trim();
+      if (!t) return; // blank: no discount that day
+      var n = pctFrom(t);
+      if (!n) badPct = true; else c.disc[d] = n;
+    });
+    // the database holds one discount per class for now: the first eligible day's figure
+    var first = c.days.filter(function (d) { return c.disc[d]; })[0];
+    if (first) c.discount = { percent: c.disc[first] };
     var bad = !c.name ? "Type the kind of class, for example Boxing"
       : !c.days.length ? "Tick at least one day"
       : !c.start || !c.end || c.end <= c.start ? "Choose a start time and an end time after it"
       : !$("pr-ed-spaces").value ? "Choose how many spaces there are"
       : c.price === null ? "Type a price between " + pounds(100) + " and " + pounds(100000) + ", for example 15"
-      : c.discount && !(c.discount.percent || (c.discount.price && c.discount.price < c.price)) ? "Type a discount between 1 and 99%, or a discounted price lower than " + pounds(c.price)
+      : badPct ? "Type a discount between 1 and 99% for each day"
       : null;
     if (bad) { $("pr-ed-err").textContent = bad; $("pr-ed-err").hidden = false; return; }
     if (editingId) { c.id = editingId; classes = classes.map(function (x) { return x.id === editingId ? c : x; }); }
@@ -1695,7 +1700,7 @@
       .sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
     list.textContent = "";
     today.forEach(function (c) {
-      var off = c.discount ? (c.discount.percent ? c.discount.percent + "% off" : pounds(c.discount.price) + " at this time") : "";
+      var p = dayPct(c, calDay), off = p ? p + "% off" : "";
       var b = el("button", { type: "button", class: "br-cal-item" + (c.id === editingId ? " is-editing" : "") }, [
         el("b", { text: c.start + " to " + c.end + "  " + c.name }),
         el("span", { text: (c.spaces ? c.spaces + " spaces" : "Unlimited spaces") + ", " + pounds(c.price) }),
@@ -1718,10 +1723,9 @@
       var id = "pr-ed-d" + d[0], box = el("input", { type: "checkbox", id: id, value: String(d[0]) });
       $("pr-ed-days").appendChild(el("label", { class: "chip chip-day", for: id }, [box, el("span", { text: d[1] })]));
     });
-    edDisc = discountControl();
-    $("pr-ed-disc").appendChild(edDisc.el);
+    // Rebuild the table when days, time or price change, but not while typing inside it
+    ["input", "change"].forEach(function (t) { $("pr-editor").addEventListener(t, function (e) { if (!$("pr-ed-table").contains(e.target)) renderDiscTable(); }); });
     $("pr-ed-save").addEventListener("click", saveClass);
-    ["input", "change"].forEach(function (t) { $("pr-ed-start").addEventListener(t, showOffpeak); });
     // Enter in the class form adds the class rather than sending the whole step.
     $("pr-editor").addEventListener("keydown", function (e) {
       if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); saveClass(); }
@@ -1742,79 +1746,50 @@
     var n = m ? parseInt(m[1], 10) : 0;
     return n >= 1 && n <= 99 ? n : null;
   }
-  // Quieter times: one or more discounts, each with its own days, times and amount
-  var quietCards = [];
-  function quietCard() {
-    var pct = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "2", value: "50" });
-    var price = moneyField("Price during these times");
-    var pctWrap = plainField("Discount", el("div", { class: "br-pct" }, [pct, el("span", { "aria-hidden": "true", text: "% off" })]));
-    price.el.hidden = true;
-    var sw = el("button", { type: "button", class: "br-switch", text: "Type the discounted price instead" });
-    var boxes = [], chips = el("div", { class: "chips" });
-    WEEK.forEach(function (d) {
-      var id = "pr-x" + (++fieldSeq), box = el("input", { type: "checkbox", id: id, value: String(d[0]) });
-      box.addEventListener("change", quietExample);
-      boxes.push(box);
-      chips.appendChild(el("label", { class: "chip chip-day", for: id }, [box, el("span", { text: d[1] })]));
+  // Quieter-time discount on day passes: tick the days, each gets a figure (50 to start) and,
+  // if wanted, its own hours (the discounted pass is then only valid between them).
+  var quietPct = {}, quietHrs = {}, quietHoursOn = false; // day -> typed percent; day -> { from, to }; the column tickbox
+  function quietDays() { return Array.prototype.slice.call($("pr-q-days").querySelectorAll("input")).filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); }); }
+  function renderQuietTable() {
+    var box = $("pr-q-table"), days = quietDays();
+    box.textContent = "";
+    if (!days.length) { box.hidden = true; return; }
+    var rows = days.map(function (d) {
+      var h = quietHrs[d] = quietHrs[d] || { from: "", to: "" };
+      var inp = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "2", "aria-label": "Discount on " + WEEK[d - 1][2], value: quietPct[d] !== undefined ? quietPct[d] : "50" });
+      inp.addEventListener("input", function () { quietPct[d] = inp.value; quietExample(); });
+      var from = el("input", { type: "time", "aria-label": "From, " + WEEK[d - 1][2], value: h.from }), to = el("input", { type: "time", "aria-label": "Until, " + WEEK[d - 1][2], value: h.to });
+      from.addEventListener("input", function () { h.from = from.value; quietExample(); });
+      to.addEventListener("input", function () { h.to = to.value; quietExample(); });
+      return el("tr", {}, [el("td", { text: WEEK[d - 1][2] }), el("td", {}, [el("div", { class: "br-pct" }, [inp, el("span", { "aria-hidden": "true", text: "% off" })])]),
+        el("td", { class: "br-q-hrs" }, [el("div", { class: "br-q-times" }, [from, el("span", { "aria-hidden": "true", text: "to" }), to])])]);
     });
-    var from = el("input", { type: "time", value: "10:00" }), to = el("input", { type: "time", value: "16:00" });
-    var note = el("p", { class: "wl-hint", "aria-live": "polite" });
-    var remove = el("button", { type: "button", class: "btn btn-ghost br-small", text: "Remove this discount" });
-    var title = el("h4", { class: "br-qtitle" });
-    var days = el("fieldset", { class: "br-field" }, [el("legend", { text: "On which days?" }), chips]);
-    var card = el("div", { class: "br-qcard" }, [title, pctWrap, price.el, el("p", {}, [sw]), days,
-      el("div", { class: "br-row br-row-even" }, [plainField("From", from), plainField("Until", to)]), note, remove]);
-    var c = { el: card, byPrice: false, boxes: boxes, title: title, remove: remove };
-    c.read = function () {
-      return { percent: c.byPrice ? null : pctFrom(pct.value), price: c.byPrice ? penceFrom(price.input.value) : null,
-        days: WEEK.filter(function (d, i) { return boxes[i].checked; }).map(function (d) { return d[0]; }), from: from.value, to: to.value };
-    };
-    c.check = function (q) { // the first thing wrong with this discount, or ""
-      var base = penceFrom($("pr-day1").value) || 1000;
-      if (!(q.percent || q.price)) return c.byPrice ? "Type the price members pay at these times, for example 8.00" : "Type how much off, as a percentage between 1 and 99";
-      if (q.price && q.price >= base) return "This is not lower than your normal " + pounds(base) + " day pass";
-      if (!q.days.length) return "Tick at least one day";
-      if (!q.from || !q.to || q.to <= q.from) return "Choose a start time and an end time after it";
-      return "";
-    };
-    c.note = note;
-    sw.addEventListener("click", function () {
-      c.byPrice = !c.byPrice; pctWrap.hidden = c.byPrice; price.el.hidden = !c.byPrice;
-      sw.textContent = c.byPrice ? "Type a percentage instead" : "Type the discounted price instead";
-      (c.byPrice ? price.input : pct).focus(); quietExample();
+    var tick = el("input", { type: "checkbox", id: "pr-q-hrs-on" }), hint = el("p", { class: "wl-hint", text: "Members who choose discounted passes will be told they must arrive within the set times." });
+    tick.checked = quietHoursOn;
+    var table = el("table", { class: "br-disc-table" }, [
+      el("thead", {}, [el("tr", {}, [el("th", { text: "Day" }), el("th", { text: "Discount" }),
+        el("th", {}, [el("label", { class: "br-q-tick", for: tick.id }, [tick, el("span", { text: "Discount certain hours" })])])])]), el("tbody", {}, rows)]);
+    function showHours() { table.classList.toggle("br-hrs-off", !quietHoursOn); hint.hidden = !quietHoursOn; }
+    tick.addEventListener("change", function () { quietHoursOn = tick.checked; showHours(); quietExample(); });
+    showHours();
+    box.appendChild(table);
+    box.appendChild(hint);
+    box.hidden = false;
+  }
+  // The discounts as the database takes them: one entry per figure and hours, with the days that share them
+  function readQuiet() {
+    var by = {}, bad = "";
+    quietDays().forEach(function (d) {
+      var n = pctFrom(quietPct[d] !== undefined ? quietPct[d] : "50"), h = quietHrs[d] || {}, hrs = quietHoursOn;
+      if (!n) { bad = bad || "Type a discount between 1 and 99% for each day"; return; }
+      var from = hrs ? h.from : "", to = hrs ? h.to : "";
+      if (hrs && (!from || !to || to <= from)) { bad = bad || WEEK[d - 1][2] + ": type a start time and an end time after it"; return; }
+      var k = n + "|" + (from || "00:00") + "|" + (to || "23:59");
+      (by[k] = by[k] || { percent: n, price: null, days: [], from: from || "00:00", to: to || "23:59" }).days.push(d);
     });
-    remove.addEventListener("click", function () {
-      quietCards = quietCards.filter(function (x) { return x !== c; }); card.remove(); layoutQuiet(); quietExample();
-    });
-    [pct, price.input, from, to].forEach(function (i) { ["input", "change"].forEach(function (t) { i.addEventListener(t, quietExample); }); });
-    return c;
+    return { bad: bad, list: Object.keys(by).map(function (k) { return by[k]; }) };
   }
-  function layoutQuiet() { // titles and Remove buttons only matter once there is more than one
-    var many = quietCards.length > 1;
-    quietCards.forEach(function (c, i) { c.title.textContent = many ? "Discount " + (i + 1) : ""; c.title.hidden = !many; c.remove.hidden = !many; });
-    $("pr-quiet-add").hidden = quietCards.length >= 8;
-  }
-  function addQuiet(weekdays) {
-    var c = quietCard();
-    if (weekdays) c.boxes.forEach(function (b, i) { b.checked = i < 5; });
-    quietCards.push(c); $("pr-quiet-list").appendChild(c.el); layoutQuiet();
-    return c;
-  }
-  // Only problems are shown, under the discount they belong to
-  function quietExample() {
-    quietCards.forEach(function (c) { c.note.textContent = c.check(c.read()); });
-  }
-  // Two discounts that cover the same day at overlapping times
-  function quietOverlap(rules) {
-    for (var i = 0; i < rules.length; i++) for (var j = i + 1; j < rules.length; j++) {
-      var a = rules[i], b = rules[j];
-      if (a.from < b.to && b.from < a.to) {
-        var shared = a.days.filter(function (d) { return b.days.indexOf(d) >= 0; });
-        if (shared.length) return "Discounts " + (i + 1) + " and " + (j + 1) + " overlap on " + WEEK[shared[0] - 1][2] + ". Change a day or a time so each time has one discount.";
-      }
-    }
-    return "";
-  }
+  function quietExample() { $("pr-q-note").textContent = readQuiet().bad; $("pr-q-note").hidden = !$("pr-q-note").textContent; }
   function initPrices() {
     if (pricesReady) return;
     pricesReady = true;
@@ -1826,9 +1801,11 @@
     });
     $("pr-multi-add").addEventListener("click", addMulti);
     if (state.venue && state.venue.day_capacity) $("pr-cap").value = String(state.venue.day_capacity);
-    addQuiet(true);
-    $("pr-quiet").addEventListener("change", function () { $("pr-quiet-more").hidden = !$("pr-quiet").checked; quietExample(); });
-    $("pr-quiet-add").addEventListener("click", function () { var c = addQuiet(false); c.boxes[0].focus(); });
+    WEEK.forEach(function (d) {
+      var id = "pr-q-d" + d[0], box = el("input", { type: "checkbox", id: id, value: String(d[0]) });
+      box.addEventListener("change", function () { renderQuietTable(); quietExample(); });
+      $("pr-q-days").appendChild(el("label", { class: "chip chip-day", for: id }, [box, el("span", { text: d[1] })]));
+    });
     $("pr-day1").addEventListener("input", quietExample);
     quietExample();
   }
@@ -1841,9 +1818,7 @@
     } else {
       out.classes = classes.slice();
     }
-    if (out.mode === "day_pass" && $("pr-quiet").checked) {
-      out.quiet = quietCards.map(function (c) { return c.read(); }); // a list: one entry per discount
-    }
+    if (out.mode === "day_pass") { var q = readQuiet(); out.quiet = q.list.length ? q.list : null; out.quietBad = q.bad; }
     return out;
   }
   async function savePrices() {
@@ -1855,13 +1830,7 @@
       bad = "Enter the most people who can come in one day, between 1 and 10,000"; $("pr-cap").focus();
     }
     if (p.mode === "time_slot" && !p.classes.length) bad = "Add at least one class to the calendar";
-    if (p.quiet) {
-      quietCards.forEach(function (c, i) {
-        var why = c.check(p.quiet[i]);
-        if (why && !bad) bad = (quietCards.length > 1 ? "Discount " + (i + 1) + ": " : "") + why.replace(/^This is not lower/, "The price is not lower");
-      });
-      if (!bad) bad = quietOverlap(p.quiet) || null;
-    }
+    if (!bad && p.quietBad) bad = p.quietBad;
     if (bad) { showAlert(bad); return; }
     await persistPrices(p);
     state.prices = p;
@@ -1881,9 +1850,16 @@
         return { percent: q.percent || null, price: q.percent ? null : q.price, days: q.days, from: q.from, to: q.to };
       });
     } else {
-      body.classes = p.classes.map(function (c) {
-        return { name: c.name, days: c.days, start: c.start, end: c.end, spaces: c.spaces, price: c.price,
-          discount: c.discount ? (c.discount.percent ? { percent: c.discount.percent } : { price: c.discount.price }) : null };
+      // The database holds one discount per class entry, so a class whose days have different
+      // discounts goes up as one entry per discount (the days that share it).
+      body.classes = [];
+      p.classes.forEach(function (c) {
+        var by = {};
+        c.days.forEach(function (d) { var k = dayPct(c, d); (by[k] = by[k] || []).push(d); });
+        Object.keys(by).forEach(function (k) {
+          body.classes.push({ name: c.name, days: by[k], start: c.start, end: c.end, spaces: c.spaces, price: c.price,
+            discount: Number(k) ? { percent: Number(k) } : null });
+        });
       });
     }
     await http("/rest/v1/rpc/save_venue_prices", { method: "POST", json: { p_venue_id: state.venue.id, p_prices: body } });

@@ -279,3 +279,20 @@
 .lp-text { color: var(--muted); font-size: .95rem; line-height: 1.5; }
 .lp-host { font-size: .85rem; color: var(--muted); margin-top: 4px !important; }
 .br-letter .lp-wrap { margin-top: 28px; }
+
+.br-disc-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 12px 0; }
+.br-disc-table th, .br-disc-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,.15); }
+.br-disc-table th { font-weight: 700; }
+.br-disc-table .br-pct { max-width: 104px; }
+.wl .br-disc-table .br-pct input[type="text"] { padding: 6px 48px 6px 10px; min-height: 0; font-size: .9rem; }
+.br-disc-table .br-pct > span { right: 10px; font-size: .85rem; }
+.br-q-times { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.wl .br-q-times input[type="time"] { padding: 6px 8px; min-height: 0; font-size: .9rem; width: auto; }
+.br-disc-table .chip { padding: 6px 12px; font-size: .9rem; }
+.br-q-times[hidden] { display: none; }
+.wl .br-disc-table .br-q-times input[type="time"] { width: 108px; max-width: 108px; padding: 6px 8px; min-height: 0; font-size: .85rem; }
+.wl .br-disc-table .br-q-times input.wgg-time { width: 84px; padding: 6px 8px; font-size: .85rem; text-align: center; }
+.br-q-tick { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; }
+.br-q-tick input { width: 18px; height: 18px; margin: 0; }
+.br-hrs-off .br-q-hrs { visibility: hidden; }
+.br-disc-table .br-q-times { margin-top: 0; }
