@@ -338,7 +338,10 @@ document.addEventListener("DOMContentLoaded", function () {
     lines.push("Thanks :)");
     lines.forEach(function (text) { var el = document.createElement("p"); el.textContent = text; box.appendChild(el); });
   }
-  $("#said-edit").addEventListener("click", function () { startEdit("first-name"); });
+  $("#said-edit").addEventListener("click", function () {
+    if (!editToken) { window.location.href = "mailto:hello@wegogym.club?subject=" + encodeURIComponent("Change my waitlist details"); return; }
+    startEdit("first-name");
+  });
 
   function startEdit(field) {
     editing = true;
@@ -399,10 +402,14 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!wasEditing) editToken = data && data.editToken || null;
             saved = v;
             showLetter(v);
-            // Someone already on the list gets no code, so there is nothing this page can change for them.
-            $("#said-edit").hidden = !editToken;
+            // The button always shows. Someone already on the list gets no code from the server, so for them
+            // it opens an email to us instead of editing here (see the click handler).
+            $("#said-edit").hidden = false;
             if (wasEditing) { stopEdit(); $("#done-status").textContent = "Changes saved."; $("#done-title").focus(); }
-            else showDone(true);
+            else {
+              showDone(true);
+              if (!editToken) $("#done-status").textContent = "You were already on the list, so to change your details please email hello@wegogym.club.";
+            }
           });
         }
         if (res.status === 403) {
