@@ -33,7 +33,7 @@ html, body.ev-body { background: #FFF5D1; color: #2B2F36; }
 .ev-nav .ev-nav-cta:hover { background: #626873; }
 .ev-detail .ev-header, .ev-allpage .ev-header { color: #2B2F36; }
 .ev-hero h1, .ev-hero .ev-header, .ev-hero .ev-logo, .ev-credit { color: #fff; }
-.ev-hero::after { background: linear-gradient(180deg, rgba(43, 47, 54, .5) 0%, rgba(43, 47, 54, .2) 45%, rgba(43, 47, 54, .35) 80%, #FFF5D1 100%); }
+.ev-hero::after { background: linear-gradient(180deg, rgba(43, 47, 54, .5) 0%, rgba(43, 47, 54, .2) 45%, rgba(43, 47, 54, .35) 80%, rgba(43, 47, 54, .35) 100%); }
 .ev-summary, .ev-about, .ev-host-about, .ev-source a, .ev-loc strong, .ev-hostfilter strong, .ev-back:hover { color: #2B2F36; }
 .ev-backdrop { opacity: .35; }
 .ev-cta-inner { background: rgba(255,252,240,.9); color: #2B2F36; }
@@ -64,3 +64,6 @@ textarea:-webkit-autofill, select:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px #FFF5D1 inset, 0 2px 0 #2B2F36 !important;
   box-shadow: 0 0 0 1000px #FFF5D1 inset, 0 2px 0 #2B2F36 !important;
 }
+.ev-quick { overflow: visible; margin-bottom: 8px; }
+.ev-seeall { font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.ev-seeall:hover { opacity: .7; }
