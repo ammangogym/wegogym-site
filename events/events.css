@@ -254,3 +254,5 @@ img { display: block; max-width: 100%; }
   .ev-dd-panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; border-radius: 18px 18px 0 0; padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(0,0,0,.6); }
   .ev-dd-panel .ev-chip { padding: 15px 12px; font-size: 1rem; }
 }
+.ev-date { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 8px; font-weight: 600; font-size: .9rem; border-top: 1px solid var(--line); margin-top: 4px; }
+.ev-date input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); }

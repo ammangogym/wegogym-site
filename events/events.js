@@ -181,8 +181,16 @@
   if (filters) filters.hidden = false;
   var chosen = { when: "all", cat: "all", region: "all", by: "all" };
   var empty = document.querySelector(".ev-empty");
+  var dateInput = document.getElementById("ev-date");
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  if (dateInput) dateInput.min = iso(today0);
   function onDay(card) {
     if (chosen.when === "all") return true;
+    if (chosen.when.indexOf("date:") === 0) {
+      // A chosen date: any event that runs weekly on that weekday shows up.
+      var p = chosen.when.slice(5).split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+      return rulesOf(card).some(function (r) { return r.weekday === wd0; });
+    }
     return (card._occ || []).some(function (d) {
       var n = dayDiff(d), wd = d.getDay();
       if (chosen.when === "today") return n === 0;
@@ -210,6 +218,7 @@
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         chosen[group] = chip.getAttribute("data-filter");
+        if (group === "when" && dateInput) dateInput.value = "";
         chips.forEach(function (c) { var on = c === chip; c.classList.toggle("is-on", on); c.setAttribute("aria-pressed", on ? "true" : "false"); });
         apply();
       });
@@ -235,7 +244,13 @@
     dds.forEach(function (d) {
       var on = d.querySelector(".ev-chip.is-on");
       var set = on && on.getAttribute("data-filter") !== "all";
-      d.querySelector(".ev-dd-value").textContent = on ? on.textContent : "";
+      var text = on ? on.textContent : "";
+      if (dateInput && dateInput.value && d.contains(dateInput)) {
+        var q = dateInput.value.split("-");
+        text = new Date(+q[0], +q[1] - 1, +q[2]).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        set = true;
+      }
+      d.querySelector(".ev-dd-value").textContent = text;
       d.querySelector(".ev-dd-btn").classList.toggle("is-set", !!set);
       if (set) any = true;
     });
@@ -255,6 +270,14 @@
       syncButtons();
       panel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus();
     });
+  });
+  if (dateInput) dateInput.addEventListener("change", function () {
+    if (!dateInput.value) { var all = document.querySelector('[data-group="when"] [data-filter="all"]'); if (all) all.click(); syncButtons(); return; }
+    chosen.when = "date:" + dateInput.value;
+    document.querySelectorAll('[data-group="when"] .ev-chip').forEach(function (c) { c.classList.remove("is-on"); c.setAttribute("aria-pressed", "false"); });
+    apply(); syncButtons();
+    var d = dateInput.closest(".ev-dd");
+    d.querySelector(".ev-dd-panel").hidden = true; d.querySelector(".ev-dd-btn").setAttribute("aria-expanded", "false");
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".ev-dd")) closeAll(null); });
   document.addEventListener("keydown", function (e) {
