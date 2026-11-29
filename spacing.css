@@ -1,0 +1,82 @@
+/* Spacing pass, 2026-11-29. Every page except the homepage loads this last.
+   One scale only: 4, 8, 12, 16, 24, 32, 48, 64. Numbers in comments match the approval page. */
+
+/* 1. Footer: same 32px breathing room on every page */
+.site-footer, .ev-footer { padding-top: 32px; padding-bottom: 32px; gap: 12px 24px; }
+.ev-detail .ev-footer { padding-bottom: 120px; }
+
+/* 2. Sign-up pages: logo lines up with the page's left edge, header on the scale */
+.page-waitlist .site-header { padding: 20px max(24px, calc((100% - 1040px) / 2 + 24px)); }
+.page-wl .wl, .page-br .wl, .page-pt .wl { padding-left: 24px; padding-right: 24px; }
+.page-br:has(.bd) .site-header, .page-legal .site-header { padding-left: max(24px, calc((100% - 720px) / 2 + 24px)); padding-right: max(24px, calc((100% - 720px) / 2 + 24px)); }
+
+/* 3. Sign-up pages: 48px under the top bar (32 on a phone), title to letter 32 (24) */
+.page-wl .wl, .page-br .wl, .page-pt .wl { padding-top: 48px; }
+.page-wl .wlp, .page-br .wlp, .page-pt .wlp { padding-top: 0; }
+.page-waitlist .wlp-title { margin-bottom: 32px; }
+@media (max-width: 599px) {
+  .page-wl .wl, .page-br .wl, .page-pt .wl { padding-top: 32px; }
+  .page-waitlist .wlp-title { margin-bottom: 24px; }
+}
+
+/* 4. Sign-up pages: tick box and button on one line, small print under them, evenly apart */
+.page-waitlist .wlp-actions { align-items: center; gap: 16px 24px; margin-top: 48px; }
+.page-waitlist .wlp-actions .br-check { flex: 1 1 320px; max-width: 520px; margin: 0; }
+.page-waitlist .br-check { gap: 12px; }
+.page-waitlist .wlp-actions:has(.br-check) .wlp-small { flex: 1 1 100%; max-width: 560px; }
+
+/* 4b. Business log-in: the two headings no longer touch, 24px down to the form */
+.bd .wl-step-title { margin-top: 8px; }
+.bd .br-step > p { margin-bottom: 24px; }
+
+/* 5. Legal pages: lines kept to a readable length, headings evenly spaced */
+.legal { max-width: 720px; }
+.legal-updated { margin: 4px 0 24px !important; }
+.legal h3 { margin: 48px 0 16px; }
+.legal h4 { margin: 32px 0 8px; }
+.legal-list > li { margin-bottom: 8px; }
+.legal-list ul { margin-top: 8px; }
+.legal-list ul li { margin-bottom: 4px; }
+.legal-rule { margin: 64px 0 48px; }
+.legal-table th, .legal-table td { padding: 12px 16px; }
+
+/* 6. Events listing: room under the photo, rows evenly apart, cards on the scale */
+.ev-list main { padding-top: 24px; }
+.ev-quick, .ev-list .ev-quick { margin-bottom: 16px; }
+.ev-rail-wrap { margin-bottom: 64px; }
+.ev-rail { gap: 16px; }
+.ev-card-img { margin-bottom: 12px; }
+.ev-grid { gap: 32px 24px; }
+.ev-allpage .ev-grid { gap: 32px 16px; }
+@media (max-width: 559px) { .ev-grid { gap: 24px 12px; } }
+.ev-filters { gap: 8px; margin-bottom: 24px; padding-top: 12px; padding-bottom: 16px; }
+.ev-host-cta { margin-top: 64px; padding: 48px 32px; }
+.ev-host-cta .ev-hero-btn { margin-top: 24px; }
+
+/* 7. Event page: the top block on one rhythm (16 inside a group, 24 between groups) */
+@media (min-width: 900px) { .ev-wrap { padding-top: 24px; gap: 64px; } }
+.ev-back { margin-bottom: 16px; }
+.ev-kicker { margin-bottom: 16px; }
+.ev-main h1 { margin-bottom: 24px; }
+.ev-datebox { gap: 16px; margin-bottom: 16px; }
+.ev-actions { gap: 8px; margin: 24px 0; }
+.ev-act { padding: 12px 16px; }
+.ev-hostrow { padding: 16px 0; }
+.ev-summary { padding: 24px 0 0; }
+.ev-section { padding: 24px 0; }
+.ev-section h2 { margin-bottom: 12px; }
+.ev-sessions { gap: 8px; }
+.ev-sessions li { padding: 4px 0; }
+.ev-map { margin-bottom: 8px; }
+.ev-map-credit { margin-bottom: 16px; }
+
+/* 8. Event page: host card and "More near" on the same scale */
+.ev-hostcard { margin-top: 32px; padding: 32px 24px; }
+.ev-av-lg { margin-bottom: 16px; }
+.ev-host-stats { margin: 4px 0 12px; }
+.ev-host-about { margin-bottom: 24px; }
+.ev-host-btns { gap: 8px; }
+.ev-source { margin-top: 24px; }
+.ev-more { padding-top: 64px; padding-bottom: 48px; }
+.ev-more h2 { margin-bottom: 16px; }
+.ev-more-all { margin-top: 32px; padding: 12px 24px; }
