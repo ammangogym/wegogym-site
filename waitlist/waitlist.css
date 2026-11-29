@@ -480,3 +480,12 @@ html:not(.js) .js-only { display: none !important; }
 
 .letter-verify { margin-top: 1.2em; }
 .letter-verify .wlp-cancel { padding: 0; font-size: .85em; margin-left: .4em; }
+
+/* One screen on a desktop: smaller type and tighter gaps, so the button shows without scrolling. */
+.page-waitlist .wlp-title { font-size: clamp(1.9rem, min(3.6vw, 6.5vh), 3rem); margin-bottom: clamp(12px, 2.4vh, 20px); }
+.page-waitlist .letter p, .page-waitlist .said p { font-size: clamp(1rem, min(1.45vw, 2.6vh), 1.2rem); line-height: 1.4; margin-bottom: .9em; }
+.page-wl.page-waitlist .wl { padding-top: 20px; padding-bottom: 32px; }
+.page-waitlist .wlp-actions { margin-top: clamp(16px, 3vh, 28px); }
+.page-waitlist .wlp-btn { font-size: 1rem; padding: 12px 28px; }
+.page-waitlist .wlp-small { font-size: .85rem; }
+.page-waitlist .letter-verify { margin-top: .6em; }
