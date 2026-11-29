@@ -33,7 +33,7 @@
   var SESSION_KEY = "wgg-business-session";
   var VENUE_COLS = "id,name,slug,status,country,timezone,description,category_slug,legal_name,day_capacity," +
     "company_number,contact_name,contact_email,contact_phone,address_line1,address_line2," +
-    "city,region,postcode,opening_hours,amenities,category_other,google_maps_url,apple_maps_url";
+    "city,region,postcode,currency,opening_hours,amenities,category_other,google_maps_url,apple_maps_url";
   var PHOTO_MAX_BYTES = 5 * 1024 * 1024; // the bucket's own limit (migration 0011)
   var PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
   var PHOTO_LONG_EDGE = 2400;
@@ -1566,12 +1566,20 @@
   var pricesReady = false;
 
   function penceFrom(text) {
-    var m = /^£?\s*(\d{1,4})(?:\.(\d{1,2}))?$/.exec(String(text || "").trim());
+    var m = /^(\d{1,4})(?:\.(\d{1,2}))?$/.exec(String(text || "").trim().replace(/^[^\d.]+/, ""));
     if (!m) return null;
     var p = parseInt(m[1], 10) * 100 + (m[2] ? parseInt((m[2] + "0").slice(0, 2), 10) : 0);
     return p >= 100 && p <= 100000 ? p : null;
   }
-  function pounds(p) { return "£" + (p / 100).toFixed(2); }
+  // Prices are in the venue's own currency (fixed by its country), so the symbol follows it.
+  function sym() {
+    try {
+      return new Intl.NumberFormat("en", { style: "currency", currency: (state.venue && state.venue.currency) || "gbp", currencyDisplay: "narrowSymbol" })
+        .formatToParts(0).filter(function (x) { return x.type === "currency"; })[0].value;
+    } catch (e) { return "£"; }
+  }
+  function pounds(p) { return sym() + (p / 100).toFixed(2); }
+  function setSymbols() { document.querySelectorAll(".br-cur").forEach(function (s) { s.textContent = sym(); }); }
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { if (k === "text") e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); });
@@ -1582,7 +1590,7 @@
   function moneyField(label) {
     var id = "pr-x" + (++fieldSeq), inp = el("input", { type: "text", id: id, inputmode: "decimal", autocomplete: "off", maxlength: "9" });
     return { input: inp, el: el("div", { class: "br-field" }, [el("label", { for: id, text: label }),
-      el("div", { class: "br-money" }, [el("span", { "aria-hidden": "true", text: "£" }), inp])]) };
+      el("div", { class: "br-money" }, [el("span", { "aria-hidden": "true", "class": "br-cur", text: sym() }), inp])]) };
   }
   function plainField(label, control) {
     control.id = "pr-x" + (++fieldSeq);
@@ -1669,7 +1677,7 @@
       : !c.days.length ? "Tick at least one day"
       : !c.start || !c.end || c.end <= c.start ? "Choose a start time and an end time after it"
       : !$("pr-ed-spaces").value ? "Choose how many spaces there are"
-      : c.price === null ? "Type a price between £1.00 and £1,000.00, for example 15"
+      : c.price === null ? "Type a price between " + pounds(100) + " and " + pounds(100000) + ", for example 15"
       : c.discount && !(c.discount.percent || (c.discount.price && c.discount.price < c.price)) ? "Type a discount between 1 and 99%, or a discounted price lower than " + pounds(c.price)
       : null;
     if (bad) { $("pr-ed-err").textContent = bad; $("pr-ed-err").hidden = false; return; }
@@ -1810,6 +1818,7 @@
   function initPrices() {
     if (pricesReady) return;
     pricesReady = true;
+    setSymbols();
     initPlanner();
     document.querySelectorAll('input[name="pr-mode"]').forEach(function (r) {
       r.addEventListener("change", function () { var day = mode() === "day_pass";
@@ -1839,7 +1848,7 @@
   }
   async function savePrices() {
     var p = readPrices(), bad = null;
-    if (p.mode === "day_pass" && p.passes.some(function (x) { return x.price === null; })) bad = "Enter each price between £1.00 and £1,000.00, for example 12.50";
+    if (p.mode === "day_pass" && p.passes.some(function (x) { return x.price === null; })) bad = "Enter each price between " + pounds(100) + " and " + pounds(100000) + ", for example 12.50";
     if (p.mode === "day_pass" && !bad && p.passes.some(function (x, i) { return p.passes.some(function (y, j) { return j < i && y.days === x.days; }); }))
       bad = "Two of your passes are the same length. Change one or remove it.";
     if (p.mode === "day_pass" && !bad && !(p.dayCapacity >= 1 && p.dayCapacity <= 10000)) {
