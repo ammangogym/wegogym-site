@@ -523,6 +523,7 @@ document.addEventListener("DOMContentLoaded", function () {
       movesEl.textContent = "0"; timeEl.textContent = "0:00";
       board.classList.remove("solved");
       reward.hidden = true; reward.classList.remove("is-flipping");
+      $("#puzzle-reward-title").textContent = "Solved";
       face.hidden = false;
       scramble(); layout();
     }
@@ -592,7 +593,21 @@ document.addEventListener("DOMContentLoaded", function () {
     peekBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
     $("#puzzle-shuffle").addEventListener("click", function () { reset(); live.textContent = "Shuffled. Moves and time reset."; });
-    $("#puzzle-skip").addEventListener("click", function () { reset(); live.textContent = "Skipped. The tiles are reshuffled and moves and time reset."; });
+    $("#puzzle-skip").addEventListener("click", function () {
+      if (solved) return;
+      solved = true;
+      clearInterval(timer); timer = null;
+      var f = PUZZLES[puzzleIndex].fact;
+      $("#puzzle-fact").textContent = f || "";
+      $("#puzzle-fact").hidden = !f;
+      $("#puzzle-result").textContent = "";
+      $("#puzzle-reward-title").textContent = "Skipped";
+      face.hidden = true;
+      reward.hidden = false;
+      if (!reduceMotion) reward.classList.add("is-flipping");
+      live.textContent = "Skipped.";
+      $("#puzzle-reward-title").focus();
+    });
     $("#puzzle-again").addEventListener("click", function () {
       puzzleIndex = (puzzleIndex + 1) % PUZZLES.length;
       applyImage(); reset(); board.focus();
