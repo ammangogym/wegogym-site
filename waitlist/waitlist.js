@@ -1,4 +1,4 @@
-/* WeGoGym waitlist: a one-screen letter with gaps to fill in, an editable confirmation, then two games. No dependencies, nothing stored in the browser. */
+/* WeGoGym waitlist: a one-screen letter with gaps to fill in, an editable confirmation, then two games. No dependencies, only this tab remembers the confirmation (sessionStorage). */
 document.documentElement.classList.add("js");
 
 /* ===== EDIT HERE ===== */
@@ -401,6 +401,7 @@ document.addEventListener("DOMContentLoaded", function () {
           return res.json().catch(function () { return {}; }).then(function (data) {
             if (!wasEditing) editToken = data && data.editToken || null;
             saved = v;
+            try { sessionStorage.setItem("wgg-waitlist", JSON.stringify({ saved: v, editToken: editToken })); } catch (err) {}
             showLetter(v);
             // The button always shows. Someone already on the list gets no code from the server, so for them
             // it opens an email to us instead of editing here (see the click handler).
@@ -594,19 +595,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     $("#puzzle-shuffle").addEventListener("click", function () { reset(); live.textContent = "Shuffled. Moves and time reset."; });
     $("#puzzle-skip").addEventListener("click", function () {
-      if (solved) return;
-      solved = true;
-      clearInterval(timer); timer = null;
-      var f = PUZZLES[puzzleIndex].fact;
-      $("#puzzle-fact").textContent = f || "";
-      $("#puzzle-fact").hidden = !f;
-      $("#puzzle-result").textContent = "";
-      $("#puzzle-reward-title").textContent = "Skipped";
-      face.hidden = true;
-      reward.hidden = false;
-      if (!reduceMotion) reward.classList.add("is-flipping");
-      live.textContent = "Skipped.";
-      $("#puzzle-reward-title").focus();
+      puzzleIndex = (puzzleIndex + 1) % PUZZLES.length;
+      applyImage(); reset(); live.textContent = "Skipped. Here is the next puzzle.";
     });
     $("#puzzle-again").addEventListener("click", function () {
       puzzleIndex = (puzzleIndex + 1) % PUZZLES.length;
@@ -701,4 +691,19 @@ document.addEventListener("DOMContentLoaded", function () {
     $("#match-again").addEventListener("click", function () { build(); actCol.querySelector(".match-btn").focus(); });
     build();
   }
+
+  // A refresh on the confirmation screen brings it back. Kept only for this tab (sessionStorage), gone when it closes.
+  try {
+    var kept = JSON.parse(sessionStorage.getItem("wgg-waitlist") || "null");
+    if (kept && kept.saved && kept.saved.email) {
+      saved = kept.saved; editToken = kept.editToken || null;
+      $("#title").value = saved.title || ""; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName;
+      $("#email").value = saved.email; handleInput.value = saved.username || "";
+      lists.regular.set(saved.regularActivities); lists.interested.set(saved.interestedActivities);
+      setPicked(saved.lookingForward);
+      showLetter(saved);
+      $("#said-edit").hidden = false;
+      showDone(false);
+    }
+  } catch (err) {}
 });
