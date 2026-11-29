@@ -43,11 +43,11 @@ html, body.ev-body { background: #FFF5D1; color: #2B2F36; }
 /* Sign-up letters: type about 30% smaller, and only a narrow gap under the top bar */
 .wl { padding-top: 16px; }
 .wlp { padding-top: 0; }
-.wlp-title { font-size: clamp(1.5rem, 3.6vw, 3rem); margin-bottom: clamp(12px, 2vw, 22px); }
-.letter p, .said p { font-size: clamp(.9rem, 1.4vw, 1.15rem); }
-.wlp-small { font-size: .75rem; }
-.wlp-lede { font-size: .9rem; }
-.wlp-btn, .wlp-cancel { font-size: .85rem; }
+.wlp-title { font-size: clamp(1.95rem, 4.7vw, 3.9rem); margin-bottom: clamp(12px, 2vw, 22px); }
+.letter p, .said p { font-size: clamp(1.17rem, 1.82vw, 1.5rem); }
+.wlp-small { font-size: .98rem; }
+.wlp-lede { font-size: 1.17rem; }
+.wlp-btn, .wlp-cancel { font-size: 1.1rem; }
 
 /* No blue/yellow box when the browser autofills (Chrome and Safari). The fields have no
    background of their own, so paint the page colour back over the browser's tint. */
