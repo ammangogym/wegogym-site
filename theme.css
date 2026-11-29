@@ -40,21 +40,14 @@ html, body.ev-body { background: #FFF5D1; color: #2B2F36; }
 .ev-dd-panel { box-shadow: 0 16px 40px rgba(43, 47, 54, .18); }
 .ev-footer { color: #626873; }
 
-/* 2026-11-29: homepage panel 2 keeps its header and sub on one line on desktop */
-@media (min-width: 768px) {
-  .panel-oneline .panel-content { max-width: none; }
-  .panel-oneline .panel-content h2 { white-space: nowrap; font-size: min(3.2rem, calc((100vw - 140px) / 29)); }
-  .panel-oneline .panel-content p { white-space: nowrap; font-size: min(1.3rem, calc((100vw - 140px) / 33)); }
-}
-
 /* Sign-up letters: type about 30% smaller, and only a narrow gap under the top bar */
 .wl { padding-top: 16px; }
 .wlp { padding-top: 0; }
-.wlp-title { font-size: clamp(1.8rem, 4.6vw, 3.8rem); margin-bottom: clamp(14px, 2.5vw, 26px); }
-.letter p, .said p { font-size: clamp(1rem, 1.65vw, 1.35rem); }
-.wlp-small { font-size: .8rem; }
+.wlp-title { font-size: clamp(1.5rem, 3.6vw, 3rem); margin-bottom: clamp(12px, 2vw, 22px); }
+.letter p, .said p { font-size: clamp(.9rem, 1.4vw, 1.15rem); }
+.wlp-small { font-size: .75rem; }
 .wlp-lede { font-size: .9rem; }
-.wlp-btn, .wlp-cancel { font-size: .9rem; }
+.wlp-btn, .wlp-cancel { font-size: .85rem; }
 
 /* No blue/yellow box when the browser autofills (Chrome and Safari). The fields have no
    background of their own, so paint the page colour back over the browser's tint. */
