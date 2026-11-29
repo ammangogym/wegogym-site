@@ -104,6 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var cancelBtn = $("#wl-cancel");
   var editing = false;   // true once joined and the letter is being changed from the confirmation screen
   var saved = null;      // what was last sent
+  var editToken = null;  // private code the server returns on a first signup; it lets this tab change the entry
 
   function say(msg) { alertBox.textContent = ""; if (msg) { setTimeout(function () { alertBox.textContent = msg; }, 30); } }
 
@@ -384,21 +385,28 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     if (v.title) body.title = v.title;
     if (v.username) body.username = v.username;
+    if (editing && editToken) body.editToken = editToken;
     var label = submitBtn.textContent;
     submitBtn.disabled = true;
     submitBtn.textContent = editing ? "Saving…" : "Joining…";
     say("");
-    // ponytail: an edit re-sends the whole letter. The receiver must accept typed activities and update the existing
-    // entry (today it ignores a repeat email), keyed by a token returned on the first send so nobody can overwrite
-    // someone else's entry by knowing their email.
+    // An edit re-sends the whole letter with the private code from the first send (waitlist function version 7).
     fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (res) {
         if (res.ok) {
           var wasEditing = editing;
-          saved = v;
-          showLetter(v);
-          if (wasEditing) { stopEdit(); $("#done-status").textContent = "Changes saved."; $("#done-title").focus(); }
-          else showDone(true);
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!wasEditing) editToken = data && data.editToken || null;
+            saved = v;
+            showLetter(v);
+            // Someone already on the list gets no code, so there is nothing this page can change for them.
+            $("#said-edit").hidden = !editToken;
+            if (wasEditing) { stopEdit(); $("#done-status").textContent = "Changes saved."; $("#done-title").focus(); }
+            else showDone(true);
+          });
+        }
+        if (res.status === 403) {
+          say("We could not save these changes. Email hello@wegogym.club and we will update your details for you.");
           return;
         }
         if (res.status === 409) {
