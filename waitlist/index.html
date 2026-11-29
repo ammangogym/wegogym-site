@@ -26,9 +26,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
+  <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130g">
   <!-- Not deferred: it sets the "js" class before first paint. The rest waits for the page. -->
-  <script src="/waitlist/waitlist.js?v=20261129c"></script>
+  <script src="/waitlist/waitlist.js?v=20261130g"></script>
   <link rel="stylesheet" href="/theme.css?v=4">
 <link rel="stylesheet" href="/spacing.css?v=1">
 </head>
@@ -77,13 +77,18 @@
               <p>Thanks :)</p>
             </div>
             <p class="wl-username-status" id="username-status" role="status" aria-live="polite"></p>
+            <div class="letter letter-verify" id="wl-verify" hidden>
+              <p>We emailed a 6-digit code to <b id="wl-code-email"></b>. Type it here:
+                <input class="gap" type="text" id="wl-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="The 6-digit code from the email">
+                <button type="button" class="wlp-cancel" id="wl-resend">Send a new code</button>
+              </p>
+            </div>
             <div class="hp" aria-hidden="true">
               <label for="website">Leave this empty</label>
               <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
             <div class="wlp-actions">
               <button type="submit" class="wlp-btn" id="wl-submit">Let's go</button>
-              <button type="button" class="wlp-cancel" id="wl-cancel" hidden>Cancel</button>
               <p class="wlp-small" id="email-hint">You can also write to us directly at <a href="mailto:hello@wegogym.club">hello@wegogym.club</a>. We only use your email for waitlist and launch updates. <a href="/privacy/">Privacy notice</a></p>
             </div>
           </div>
@@ -96,7 +101,7 @@
       <div class="wlp wlp-done">
         <h1 class="wlp-title" id="done-title" tabindex="-1">You're on the list.</h1>
         <div class="said" id="said"></div>
-        <p class="said-tools"><button type="button" class="wlp-cancel" id="said-edit">Edit your details</button> <span class="said-status" id="done-status" role="status"></span></p>
+        <p class="said-tools"><span class="said-status" id="done-status" role="status"></span></p>
       </div>
 
       <div class="games js-only">

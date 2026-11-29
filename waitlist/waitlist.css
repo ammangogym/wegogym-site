@@ -477,3 +477,6 @@ html:not(.js) .js-only { display: none !important; }
 .page-waitlist .wl input.br-code.br-code { background: transparent; }
 /* Sign-up pages use the lighter yellow on every yellow button and band (the user, 2026-11-30) */
 .page-waitlist { --accent: #ffd84d; }
+
+.letter-verify { margin-top: 1.2em; }
+.letter-verify .wlp-cancel { padding: 0; font-size: .85em; margin-left: .4em; }

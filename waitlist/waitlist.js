@@ -101,10 +101,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var done = $("#joined");
   var alertBox = $("#wl-alert");
   var submitBtn = $("#wl-submit");
-  var cancelBtn = $("#wl-cancel");
-  var editing = false;   // true once joined and the letter is being changed from the confirmation screen
   var saved = null;      // what was last sent
-  var editToken = null;  // private code the server returns on a first signup; it lets this tab change the entry
+  var codeSentTo = null; // the address a check code was last emailed to; the code line shows while it matches the email gap
+  var verifyBox = $("#wl-verify"), codeInput = $("#wl-code"), resendBtn = $("#wl-resend");
 
   function say(msg) { alertBox.textContent = ""; if (msg) { setTimeout(function () { alertBox.textContent = msg; }, 30); } }
 
@@ -340,83 +339,82 @@ document.addEventListener("DOMContentLoaded", function () {
     lines.push("Thanks :)");
     lines.forEach(function (text) { var el = document.createElement("p"); el.textContent = text; box.appendChild(el); });
   }
-  $("#said-edit").addEventListener("click", function () {
-    if (!editToken) { window.location.href = "mailto:hello@wegogym.club?subject=" + encodeURIComponent("Change my waitlist details"); return; }
-    startEdit("first-name");
-  });
-
-  function startEdit(field) {
-    editing = true;
-    done.classList.remove("is-shown");
-    form.classList.remove("is-hidden");
-    form.classList.add("is-editing");
-    submitBtn.textContent = "Save changes";
-    cancelBtn.hidden = false;
-    $("#wl-form-title").textContent = "Change your details.";
-    setHandleStatus("", "");
-    say("");
-    var target = field === "regular" ? lists.regular.input : field === "interested" ? lists.interested.input : $("#" + field);
-    if (target) { target.focus(); if (target.select) target.select(); }
+  /* Email check: the first press of the button emails a code and shows its line; the second sends the letter with it. */
+  function showCodeLine(email) {
+    codeSentTo = email;
+    $("#wl-code-email").textContent = email;
+    codeInput.value = "";
+    codeInput.removeAttribute("aria-invalid");
+    verifyBox.hidden = false;
+    submitBtn.textContent = "Confirm and join";
+    fit(codeInput);
+    codeInput.focus();
   }
-  function stopEdit() {
-    editing = false;
-    form.classList.remove("is-editing");
-    form.classList.add("is-hidden");
-    done.classList.add("is-shown");
+  function hideCodeLine() {
+    codeSentTo = null;
+    verifyBox.hidden = true;
     submitBtn.textContent = "Let's go";
-    cancelBtn.hidden = true;
-    $("#wl-form-title").textContent = "Join the waitlist.";
   }
-  cancelBtn.addEventListener("click", function () {
-    // Put the letter back as it was sent.
-    $("#title").value = saved.title; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName; $("#city").value = saved.city || "";
-    $("#email").value = saved.email; handleInput.value = saved.username;
-    lists.regular.set(saved.regularActivities); lists.interested.set(saved.interestedActivities);
-    setPicked(saved.lookingForward);
-    $$(".gap", form).forEach(function (i) { if (i.tagName === "INPUT") fit(i); });
-    fitSelect();
-    setHandleStatus("", "");
-    stopEdit();
-    $("#done-title").focus();
+  function sendCode(email) {
+    return fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send_code", email: email }) })
+      .then(function (res) {
+        if (res.ok) return true;
+        say(res.status === 429 ? "Too many codes asked for. Try again in a while." : res.status === 400 ? "That email address does not look right." : "We could not send the code just now. Try again in a minute.");
+        return false;
+      })
+      .catch(function () { say("Could not reach WeGoGym. Check your connection, then try again."); return false; });
+  }
+  // Changing the email after a code was sent means that code no longer fits.
+  $("#email").addEventListener("input", function () { if (codeSentTo && this.value.trim().toLowerCase() !== codeSentTo) hideCodeLine(); });
+  codeInput.addEventListener("input", function () { fit(codeInput); });
+  resendBtn.addEventListener("click", function () {
+    if (resendBtn.disabled) return;
+    resendBtn.disabled = true;
+    sendCode(codeSentTo).then(function (ok) {
+      if (ok) { say(""); resendBtn.textContent = "Sent. Check your inbox"; setTimeout(function () { resendBtn.disabled = false; resendBtn.textContent = "Send a new code"; }, 30000); }
+      else resendBtn.disabled = false;
+    });
   });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!check()) return;
     var v = collect();
+    var emailKey = v.email.toLowerCase();
+    if (codeSentTo !== emailKey) {
+      submitBtn.disabled = true; submitBtn.textContent = "Sending code…"; say("");
+      sendCode(v.email).then(function (ok) {
+        submitBtn.disabled = false; submitBtn.textContent = "Let's go";
+        if (ok) showCodeLine(emailKey);
+      });
+      return;
+    }
+    var code = codeInput.value.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(code)) { codeInput.setAttribute("aria-invalid", "true"); say("Type the 6 numbers from the email."); codeInput.focus(); return; }
     var body = {
       email: v.email, regularActivities: v.regularActivities, interestedActivities: v.interestedActivities,
-      destinations: [], website: v.website, firstName: v.firstName, lastName: v.lastName, city: v.city, lookingForward: v.lookingForward
+      destinations: [], website: v.website, firstName: v.firstName, lastName: v.lastName, city: v.city, lookingForward: v.lookingForward, code: code
     };
     if (v.title) body.title = v.title;
     if (v.username) body.username = v.username;
-    if (editing && editToken) body.editToken = editToken;
     var label = submitBtn.textContent;
     submitBtn.disabled = true;
-    submitBtn.textContent = editing ? "Saving…" : "Joining…";
+    submitBtn.textContent = "Joining…";
     say("");
-    // An edit re-sends the whole letter with the private code from the first send (waitlist function version 7).
     fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (res) {
         if (res.ok) {
-          var wasEditing = editing;
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            if (!wasEditing) editToken = data && data.editToken || null;
-            saved = v;
-            try { sessionStorage.setItem("wgg-waitlist", JSON.stringify({ saved: v, editToken: editToken })); } catch (err) {}
-            showLetter(v);
-            // The button always shows. Someone already on the list gets no code from the server, so for them
-            // it opens an email to us instead of editing here (see the click handler).
-            $("#said-edit").hidden = false;
-            if (wasEditing) { stopEdit(); $("#done-status").textContent = "Changes saved."; $("#done-title").focus(); }
-            else {
-              showDone(true);
-              if (!editToken) $("#done-status").textContent = "You were already on the list, so to change your details please email hello@wegogym.club.";
-            }
-          });
+          saved = v;
+          try { sessionStorage.setItem("wgg-waitlist", JSON.stringify({ saved: v })); } catch (err) {}
+          showLetter(v);
+          hideCodeLine();
+          showDone(true);
+          return;
         }
-        if (res.status === 403) {
-          say("We could not save these changes. Email hello@wegogym.club and we will update your details for you.");
+        if (res.status === 422) {
+          codeInput.setAttribute("aria-invalid", "true");
+          say("That code is wrong or has run out. Check it, or press Send a new code.");
+          codeInput.focus();
           return;
         }
         if (res.status === 409) {
@@ -698,13 +696,12 @@ document.addEventListener("DOMContentLoaded", function () {
   try {
     var kept = JSON.parse(sessionStorage.getItem("wgg-waitlist") || "null");
     if (kept && kept.saved && kept.saved.email) {
-      saved = kept.saved; editToken = kept.editToken || null;
+      saved = kept.saved;
       $("#title").value = saved.title || ""; $("#first-name").value = saved.firstName; $("#last-name").value = saved.lastName; $("#city").value = saved.city || "";
       $("#email").value = saved.email; handleInput.value = saved.username || "";
       lists.regular.set(saved.regularActivities); lists.interested.set(saved.interestedActivities);
       setPicked(saved.lookingForward);
       showLetter(saved);
-      $("#said-edit").hidden = false;
       showDone(false);
     }
   } catch (err) {}
