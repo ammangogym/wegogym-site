@@ -296,3 +296,12 @@
 .br-q-tick input { width: 18px; height: 18px; margin: 0; }
 .br-hrs-off .br-q-hrs { visibility: hidden; }
 .br-disc-table .br-q-times { margin-top: 0; }
+
+/* Safety points and closed dates (letter panels) */
+.br-list { list-style: none; padding: 0; margin: 0 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.br-list[hidden] { display: none; }
+.br-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: .95rem; }
+.br-list li:first-child { border-top: 0; }
+.br-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chip-btn { font: inherit; font-size: .85rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.chip-btn:hover { background: var(--soft); }

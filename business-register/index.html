@@ -28,9 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
-  <link rel="stylesheet" href="/business-register/business-register.css?v=12">
+  <link rel="stylesheet" href="/business-register/business-register.css?v=13">
   <script src="/time-field.js?v=3" defer></script>
-  <script src="/business-register/business-register.js?v=19" defer></script>
+  <script src="/business-register/business-register.js?v=20" defer></script>
   <link rel="stylesheet" href="/theme.css?v=1">
 <link rel="stylesheet" href="/spacing.css?v=1">
 </head>
@@ -155,10 +155,63 @@
           </div>
         </fieldset>
 
+        <p>Members get in
+          <select class="gap gap-select" id="f-access" aria-label="How members get into your facility">
+            <option value="">choose how</option>
+            <option value="staff">when a member of staff checks them in</option>
+            <option value="qr">by showing a QR code that your staff scan</option>
+            <option value="passcode">with a door code</option>
+            <option value="other">another way</option>
+          </select><span id="f-access-code-wrap" hidden>
+          (the code is
+          <input class="gap" type="text" id="f-access-code" placeholder="door code" aria-label="The door code. Only members with a booking see it." maxlength="20" autocomplete="off">)</span><span id="f-access-other-wrap" hidden>
+          (
+          <input class="gap" type="text" id="f-access-other" placeholder="tell members how" aria-label="Tell members how they get in" maxlength="300" autocomplete="off">)</span>.
+          <span class="letter-note" id="f-access-note" hidden>Members only see the door code once they have a booking</span>
+        </p>
+
+        <p>Before a member's first visit they confirm they have read
+          <button type="button" class="gap-pick" id="f-ind-btn" aria-expanded="false" aria-controls="f-ind-group"><span class="pick-value is-empty">your safety points</span></button>
+          and we're closed on
+          <button type="button" class="gap-pick" id="f-block-btn" aria-expanded="false" aria-controls="f-block-group"><span class="pick-value is-empty">no special dates</span></button>.
+        </p>
+        <fieldset class="br-field letter-panel" id="f-ind-group" hidden>
+          <legend>Safety points members confirm before their first visit</legend>
+          <p class="wl-hint br-hint-top">Short rules, for example how to use the equipment safely. Add at least one.</p>
+          <ul class="br-list" id="f-ind-list" aria-label="Your safety points"></ul>
+          <div class="wl-city-row">
+            <input type="text" id="f-ind-text" maxlength="300" autocomplete="off" aria-label="A safety point to add" placeholder="For example: wipe equipment down after use">
+            <button type="button" class="btn btn-secondary" id="f-ind-add">Add</button>
+          </div>
+          <div class="br-suggest" id="f-ind-suggest" aria-label="Suggestions"></div>
+          <div class="br-amen-actions">
+            <button type="button" class="btn btn-primary br-small" data-close-panel>Done</button>
+          </div>
+        </fieldset>
+        <fieldset class="br-field letter-panel" id="f-block-group" hidden>
+          <legend>Days you are closed</legend>
+          <p class="wl-hint br-hint-top">Nothing can be booked on these dates, on top of your normal opening hours. Optional, and you can add more later from your business dashboard.</p>
+          <ul class="br-list" id="f-block-list" aria-label="Your closed dates"></ul>
+          <div class="br-row br-row-even">
+            <div class="br-field"><label for="f-block-date">Date</label><input type="date" id="f-block-date"></div>
+            <div class="br-field"><label for="f-block-reason">Reason (optional)</label><input type="text" id="f-block-reason" maxlength="100" autocomplete="off" placeholder="For example: Christmas Day"></div>
+          </div>
+          <div class="br-amen-actions">
+            <button type="button" class="btn btn-secondary br-small" id="f-block-add">Add this date</button>
+            <button type="button" class="btn btn-primary br-small" data-close-panel>Done</button>
+          </div>
+        </fieldset>
+
+        <p>When someone buys, we email them a receipt. Add your own message to it (optional):
+          <textarea class="gap gap-area" id="f-buyer-msg" rows="2" maxlength="1000" placeholder="for example: bring a towel and a water bottle, and arrive 10 minutes early" aria-label="A message added to the email every buyer gets. Optional."></textarea>
+        </p>
+
         <p>On paper we're
           <input class="gap" type="text" id="f-legal" placeholder="registered business name" aria-label="Registered business name, as on your paperwork. It can be the same as your facility's name." maxlength="200">,
           company number
-          <input class="gap" type="text" id="f-company" placeholder="if you have one" aria-label="Company number, if you have one" maxlength="40">.
+          <input class="gap" type="text" id="f-company" placeholder="if you have one" aria-label="Company number, if you have one" maxlength="40">,
+          VAT number
+          <input class="gap" type="text" id="f-vat" placeholder="if you have one" aria-label="VAT number, if you are VAT registered. It goes on members' receipts." maxlength="20" autocomplete="off">.
           The best person to speak to is
           <input class="gap" type="text" id="f-contact" placeholder="me" aria-label="Who we should speak to. Leave empty if it is you." maxlength="120" autocomplete="off">
           at
@@ -180,7 +233,8 @@
       <div class="wlp-actions">
         <button type="submit" class="wlp-btn">Let's go</button>
         <button type="button" class="br-inline-link" id="f-preview-btn" aria-expanded="false" aria-controls="f-preview">Preview your listing</button>
-        <p class="wlp-small">Next, you set up payouts with Stripe, then add your classes and prices.</p>
+        <p class="wlp-small">Next, you set up payouts with Stripe, then add your classes and prices. WeGoGym takes no cut: the only fee is Stripe's card processing fee.</p>
+        <p class="wlp-small">Refunds are automatic. Members get their money back if they cancel within one hour of buying, unless your front desk has marked them as having attended.</p>
       </div>
       <div class="lp-wrap" id="f-preview" hidden></div>
     </form>

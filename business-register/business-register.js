@@ -7,8 +7,7 @@
  *   -> venue-photos storage bucket + venue_photos rows.
  *   -> connect-onboarding-link (the last step hands the owner to Stripe's own page, where
  *      the business enters its bank details; connect-status reads back what Stripe says).
- * Nothing here submits the listing for review: pricing, access, house rules and the fee
- * agreement are finished later. Operators (view-only logins) are sent to /business/.
+ * Nothing here submits the listing for review. WeGoGym takes no fee, so there is no fee agreement. Operators (view-only logins) are sent to /business/.
  * Getting paid cannot be skipped (user decision 2026-11-21): Finish appears only once Stripe
  * has the business's details. Stripe sends owners back through /connect/return.html and
  * /connect/refresh.html, which forward here with ?stripe=return|refresh.
@@ -1491,6 +1490,7 @@
     if (filledFor === key) return;
     filledFor = key;
     fillPlace(); fillBusiness(); fillFacility(); fillAmenities(); renderPhotos(); refreshPicks();
+    if (state.venue && state.venue.id) loadSetup();
     // Answers saved earlier count as picked, so they show dark like typed words.
     if (state.venue && state.venue.id) stepEl("letter").querySelectorAll("select").forEach(function (x) { x.classList.toggle("is-filled", !!x.value); });
   }
@@ -1520,12 +1520,120 @@
     btn.setAttribute("aria-expanded", String(open));
   }
 
+  // ===== How members get in, safety points, closed dates, buyer message, VAT number =====
+  // Saved by save_venue_setup (migration 0080) once the rest of the letter has saved, and read back
+  // by get_venue_setup so a returning owner sees what they typed.
+  var setup = state.setup = { points: [], blocks: [] };
+  var POINT_IDEAS = ["Wipe equipment down after use", "Re-rack weights after every set",
+    "Ask staff if you are unsure how to use a machine", "Tell staff about any injury before you train",
+    "Wear clean indoor trainers", "Report any broken equipment straight away"];
+
+  function niceDay(iso) {
+    return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function removableList(list, items, label) {
+    list.textContent = "";
+    items.forEach(function (it, i) {
+      var b = el("button", { type: "button", class: "br-inline-link", text: "Remove", "aria-label": "Remove " + label(it) });
+      b.addEventListener("click", function () { items.splice(i, 1); renderSetup(); });
+      list.appendChild(el("li", {}, [el("span", { text: label(it) }), b]));
+    });
+    list.hidden = !items.length;
+  }
+  function renderSetup() {
+    removableList($("f-ind-list"), setup.points, function (p) { return p; });
+    removableList($("f-block-list"), setup.blocks, function (b) { return niceDay(b.date) + (b.reason ? ", " + b.reason : ""); });
+    var s = $("f-ind-suggest"); s.textContent = "";
+    POINT_IDEAS.filter(function (t) { return setup.points.indexOf(t) < 0; }).forEach(function (t) {
+      var b = el("button", { type: "button", class: "chip-btn", text: "+ " + t });
+      b.addEventListener("click", function () { setup.points.push(t); renderSetup(); });
+      s.appendChild(b);
+    });
+    setPick($("f-ind-btn"), setup.points.length ? setup.points.length + (setup.points.length === 1 ? " safety point" : " safety points") : "");
+    setPick($("f-block-btn"), setup.blocks.length ? setup.blocks.length + (setup.blocks.length === 1 ? " date" : " dates") : "");
+  }
+  function addPoint() {
+    var t = val("f-ind-text");
+    if (!t) return;
+    if (setup.points.indexOf(t) < 0) setup.points.push(t);
+    $("f-ind-text").value = ""; renderSetup(); $("f-ind-text").focus();
+  }
+  function addBlock() {
+    var d = $("f-block-date").value, g = $("f-block-group");
+    clearErrors(g);
+    var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { fieldError($("f-block-date"), "Choose a date"); return; }
+    if (d < today.toISOString().slice(0, 10)) { fieldError($("f-block-date"), "Choose a date that has not passed"); return; }
+    if (setup.blocks.some(function (b) { return b.date === d; })) { fieldError($("f-block-date"), "That date is already in the list"); return; }
+    setup.blocks.push({ date: d, reason: val("f-block-reason") });
+    setup.blocks.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    $("f-block-date").value = ""; $("f-block-reason").value = ""; renderSetup();
+  }
+  function showAccessExtras() {
+    var m = $("f-access").value;
+    $("f-access-code-wrap").hidden = m !== "passcode";
+    $("f-access-other-wrap").hidden = m !== "other";
+    $("f-access-note").hidden = m !== "passcode";
+  }
+  // Fills state.setup from the boxes and marks anything missing. Returns nothing: errors are on the page.
+  function checkSetup() {
+    var m = $("f-access").value;
+    if (!m) fieldError($("f-access"), "Choose how members get in");
+    if (m === "passcode" && !/^\S{3,20}$/.test(val("f-access-code"))) fieldError($("f-access-code"), "Enter the door code, 3 to 20 characters with no spaces");
+    if (m === "other" && val("f-access-other").length < 5) fieldError($("f-access-other"), "Tell members how they get in");
+    if (!setup.points.length) fieldError($("f-ind-list"), "Add at least one safety point");
+    var vat = val("f-vat").replace(/[\s-]/g, "").toUpperCase();
+    if (vat && !/^[A-Z0-9]{5,15}$/.test(vat)) fieldError($("f-vat"), "Check the VAT number, for example GB123456789");
+    setup.access = m; setup.code = val("f-access-code"); setup.accessOther = val("f-access-other");
+    setup.buyerMessage = val("f-buyer-msg"); setup.vat = vat;
+  }
+  async function saveSetup() {
+    await http("/rest/v1/rpc/save_venue_setup", { method: "POST", json: { p_venue_id: state.venue.id, p_setup: {
+      access: setup.access, door_code: setup.access === "passcode" ? setup.code : null,
+      access_other: setup.access === "other" ? setup.accessOther : null,
+      buyer_message: setup.buyerMessage || null, vat_number: setup.vat || null,
+      points: setup.points, blocks: setup.blocks
+    } } });
+  }
+  // Puts the saved answers back in the boxes. Called once per listing, after the rest of the letter is filled.
+  async function loadSetup() {
+    var d;
+    try { d = await http("/rest/v1/rpc/get_venue_setup", { method: "POST", json: { p_venue_id: state.venue.id } }); }
+    catch (err) { if (err.code === "session") handleError(err); return; }
+    if (!d) return;
+    if (d.access) { $("f-access").value = d.access; $("f-access").classList.add("is-filled"); }
+    $("f-access-code").value = d.door_code || "";
+    $("f-access-other").value = d.access_other || "";
+    $("f-buyer-msg").value = d.buyer_message || "";
+    $("f-vat").value = d.vat_number || "";
+    setup.points = (d.points || []).slice();
+    setup.blocks = (d.blocks || []).map(function (b) { return { date: b.date, reason: b.reason || "" }; });
+    showAccessExtras();
+    renderSetup();
+  }
+  function initSetup() {
+    $("f-access").addEventListener("change", showAccessExtras);
+    $("f-ind-add").addEventListener("click", addPoint);
+    $("f-ind-text").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addPoint(); } });
+    $("f-block-add").addEventListener("click", addBlock);
+    [["f-ind-btn", "f-ind-group"], ["f-block-btn", "f-block-group"]].forEach(function (x) {
+      var btn = $(x[0]), panel = $(x[1]);
+      btn.addEventListener("click", function () {
+        openPanel(btn, panel, panel.hidden);
+        if (!panel.hidden) { var first = panel.querySelector("input"); if (first) first.focus(); }
+      });
+      panel.querySelector("[data-close-panel]").addEventListener("click", function () { openPanel(btn, panel, false); btn.focus(); });
+    });
+    renderSetup();
+  }
+
   async function submitLetter() {
     var form = stepEl("letter");
     clearErrors(form); showAlert("");
     await savePlace(true); await saveBusiness(true); await saveFacility(true);
+    checkSetup();
     if (!state.photos.length && !pendingPhotos.length) fieldError($("f-photo-input"), "Add at least one photo so people can see the place");
-    [["f-hours-btn", "f-hours-group"], ["f-amen-btn", "f-amen-group"]].forEach(function (x) {
+    [["f-hours-btn", "f-hours-group"], ["f-amen-btn", "f-amen-group"], ["f-ind-btn", "f-ind-group"]].forEach(function (x) {
       if ($(x[1]).querySelector(".br-field-error")) openPanel($(x[0]), $(x[1]), true);
     });
     if (form.querySelector(".br-field-error")) {
@@ -1541,6 +1649,7 @@
       showStep("letter"); focusFirstError(stepEl("letter")); return;
     }
     await saveAmenities();
+    await saveSetup();
     if (pendingPhotos.length) { var files = pendingPhotos; pendingPhotos = []; await addPhotos(files); }
     if (!state.photos.length) {
       showStep("letter");
@@ -2126,6 +2235,7 @@
       panel.querySelector("[data-close-panel]").addEventListener("click", function () { openPanel(btn, panel, false); btn.focus(); });
       ["input", "change", "click"].forEach(function (t) { panel.addEventListener(t, refreshPicks); });
     });
+    initSetup();
     $("po-connect").addEventListener("click", startPayouts);
     $("po-continue").addEventListener("click", function () { showAlert(""); showStep("prices"); });
     onSubmit(stepEl("prices"), null, savePrices);
