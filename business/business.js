@@ -55,6 +55,8 @@
     WGG57: "A facility must keep at least one owner.",
     onboarding_in_progress: "Stripe is still getting ready. Wait a few seconds and try again.",
     stripe_error: "We could not reach Stripe just now. Try again in a minute.",
+    dashboard_not_ready: "Finish setting up payouts with Stripe first, then open the dashboard.",
+    no_stripe_account: "Set up payouts with Stripe first.",
     over_request_rate_limit: "Too many attempts in a short time. Wait a few minutes and try again.",
     otp_expired: "That code is wrong or has expired. Send a new code and try again.",
     over_email_send_rate_limit: "We have sent several emails to that address already. Wait a few minutes, then try again.",
@@ -342,6 +344,8 @@
   async function renderPayouts() {
     var status = $("bd-pay-status"), owner = state.role === "owner";
     $("bd-pay-action").hidden = true;
+    $("bd-dash-action").hidden = true;
+    $("bd-dash-note").hidden = true;
     $("bd-pay-note").hidden = owner;
     status.textContent = "Checking with Stripe…";
     try {
@@ -353,6 +357,11 @@
       if (owner && !(st.started && st.details_submitted && !st.needs_more_info)) {
         $("bd-pay-btn").textContent = st.started ? "Continue with Stripe" : "Set up payouts with Stripe";
         $("bd-pay-action").hidden = false;
+      }
+      // The Stripe Express Dashboard (owner only: it can change the bank account).
+      if (owner && st.started && st.details_submitted) {
+        $("bd-dash-action").hidden = false;
+        $("bd-dash-note").hidden = false;
       }
       if (owner && st.started && st.needs_more_info && st.details_submitted) {
         status.textContent += " Stripe needs a little more information.";
@@ -366,6 +375,12 @@
   async function startPayouts() {
     var d = await fn("connect-onboarding-link", { venue_id: state.venue.id });
     if (!d || !/^https:\/\/connect\.stripe\.com\//.test(d.url || "")) throw new AppError(502, "stripe_error");
+    location.assign(d.url);
+  }
+
+  async function openDashboard() {
+    var d = await fn("connect-dashboard-link", { venue_id: state.venue.id });
+    if (!d || !/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(d.url || "")) throw new AppError(502, "stripe_error");
     location.assign(d.url);
   }
 
@@ -454,6 +469,7 @@
     $("li-form").addEventListener("submit", guard($("li-form").querySelector("button"), "Logging in…", logIn));
     $("bd-signout").addEventListener("click", logOut);
     $("bd-pay-btn").addEventListener("click", guard($("bd-pay-btn"), "Opening Stripe…", startPayouts));
+    $("bd-dash-btn").addEventListener("click", guard($("bd-dash-btn"), "Opening Stripe…", openDashboard));
     $("op-form").addEventListener("submit", guard($("op-form").querySelector("button"), "Creating…", createOperator));
     $("cf-form").addEventListener("submit", guard($("cf-form").querySelector('button[type="submit"]'), "Checking\u2026", confirmCode));
     $("cf-resend").addEventListener("click", guard($("cf-resend"), "Sending\u2026", function () { return sendCode(false); }));
