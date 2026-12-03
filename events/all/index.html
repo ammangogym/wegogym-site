@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/events/events.css?v=12">
   <link rel="stylesheet" href="/theme.css?v=4">
-<link rel="stylesheet" href="/spacing.css?v=1">
+  <link rel="stylesheet" href="/spacing.css?v=1">
 </head>
 <body class="ev-body ev-list ev-allpage">
   <a class="ev-skip" href="#main">Skip to events</a>
@@ -35,7 +35,7 @@
   </header>
   <main id="main">
     <a class="ev-back" href="/events/">&lsaquo; Events</a>
-    <h1 class="ev-page-title">All events <span class="ev-count" data-count>30</span></h1>
+    <h1 class="ev-page-title">All events <span class="ev-count" data-count>38</span></h1>
     <div class="ev-filters" hidden>
       <div class="ev-dd" data-dd="when">
         <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-when"><span class="ev-dd-name">When</span> <span class="ev-dd-value">Any day</span></button>
@@ -50,7 +50,7 @@
         <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-cat"><span class="ev-dd-name">Type</span> <span class="ev-dd-value">Any type</span></button>
         <div class="ev-dd-panel" id="dd-cat" hidden>
           <div class="ev-filter-row" role="group" aria-label="Type" data-group="cat">
-            <button type="button" class="ev-chip is-on" data-filter="all" aria-pressed="true">Any type</button><button type="button" class="ev-chip" data-filter="running" aria-pressed="false">We Go Run</button><button type="button" class="ev-chip" data-filter="walking" aria-pressed="false">We Go Walk</button><button type="button" class="ev-chip" data-filter="fitness" aria-pressed="false">We Go Move</button>
+            <button type="button" class="ev-chip is-on" data-filter="all" aria-pressed="true">Any type</button><button type="button" class="ev-chip" data-filter="running" aria-pressed="false">Running</button><button type="button" class="ev-chip" data-filter="walking" aria-pressed="false">Walking</button><button type="button" class="ev-chip" data-filter="fitness" aria-pressed="false">Fitness</button><button type="button" class="ev-chip" data-filter="yoga" aria-pressed="false">Yoga</button><button type="button" class="ev-chip" data-filter="skating" aria-pressed="false">Skating</button><button type="button" class="ev-chip" data-filter="sport" aria-pressed="false">Sport</button>
           </div>
         </div>
       </div>
@@ -265,6 +265,24 @@
           <span class="ev-card-where">Free &middot; White City</span>
         </a>
       </li>
+      <li class="ev-card" data-cat="running" data-region="south" data-host="puresport" data-by="organiser" data-lines="physical social" data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:00&quot;}]">
+        <a href="/events/puresport-clapham/">
+          <span class="ev-card-img"><img src="/events/img/puresport-clapham-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#434e42">P</span><span>Puresport</span></span>
+          <span class="ev-card-title">Puresport Clapham Run Club</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 7:00am</span></span>
+          <span class="ev-card-where">Free &middot; Clapham, SW4</span>
+        </a>
+      </li>
+      <li class="ev-card" data-cat="running" data-region="east" data-host="puresport" data-by="organiser" data-lines="physical social" data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:30&quot;}]">
+        <a href="/events/puresport-hackney/">
+          <span class="ev-card-img"><img src="/events/img/puresport-hackney-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#3e3f41">P</span><span>Puresport</span></span>
+          <span class="ev-card-title">Puresport Hackney Run Club</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday and Saturday</span></span>
+          <span class="ev-card-where">Free &middot; London Fields, E8</span>
+        </a>
+      </li>
       <li class="ev-card" data-cat="walking" data-region="west" data-host="brent-council-walking-for-health" data-by="organiser" data-lines="social" data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;10:30&quot;,&quot;end&quot;:&quot;11:30&quot;}]">
         <a href="/events/brent-roundwood-park-walk/">
           <span class="ev-card-img"><img src="/events/img/brent-roundwood-park-walk-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
@@ -274,6 +292,15 @@
           <span class="ev-card-where">Free &middot; Harlesden, NW10</span>
         </a>
       </li>
+      <li class="ev-card" data-cat="skating" data-region="central" data-host="london-street-skates" data-by="organiser" data-lines="physical social" data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;19:45&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;13:45&quot;}]">
+        <a href="/events/london-street-skates/">
+          <span class="ev-card-img"><img src="/events/img/london-street-skates-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#7a705a">LS</span><span>London Street Skates</span></span>
+          <span class="ev-card-title">Friday Night Skate &amp; Sunday Stroll</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Friday and Sunday</span></span>
+          <span class="ev-card-where">Free &middot; Hyde Park Corner, W1</span>
+        </a>
+      </li>
       <li class="ev-card" data-cat="fitness" data-region="east" data-host="our-parks" data-by="organiser" data-lines="physical" data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;19:00&quot;},{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:30&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;18:30&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;08:30&quot;}]">
         <a href="/events/our-parks-victory-park/">
           <span class="ev-card-img"><img src="/events/img/our-parks-victory-park-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
@@ -281,6 +308,51 @@
           <span class="ev-card-title">Our Parks at Victory Park</span>
           <span class="ev-card-meta"><span class="ev-next-short">Every Monday, Tuesday, Thursday, Saturday and Sunday</span></span>
           <span class="ev-card-where">Free &middot; Stratford, E20</span>
+        </a>
+      </li>
+      <li class="ev-card" data-cat="fitness" data-region="north" data-host="steel-warriors" data-by="organiser" data-lines="physical" data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:5,&quot;time&quot;:&quot;18:00&quot;}]">
+        <a href="/events/steel-warriors-finsbury-park/">
+          <span class="ev-card-img"><img src="/events/img/steel-warriors-finsbury-park-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#504635">SW</span><span>Steel Warriors</span></span>
+          <span class="ev-card-title">Steel Warriors Calisthenics: Finsbury Park</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, Wednesday and Friday</span></span>
+          <span class="ev-card-where">Free &middot; Finsbury Park, N4</span>
+        </a>
+      </li>
+      <li class="ev-card" data-cat="fitness" data-region="south" data-host="steel-warriors" data-by="organiser" data-lines="physical" data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]">
+        <a href="/events/steel-warriors-ruskin-park/">
+          <span class="ev-card-img"><img src="/events/img/steel-warriors-ruskin-park-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#69776c">SW</span><span>Steel Warriors</span></span>
+          <span class="ev-card-title">Steel Warriors Calisthenics: Ruskin Park</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Monday and Saturday</span></span>
+          <span class="ev-card-where">Free &middot; Denmark Hill, SE5</span>
+        </a>
+      </li>
+      <li class="ev-card" data-cat="fitness" data-region="east" data-host="steel-warriors" data-by="organiser" data-lines="physical social" data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;12:30&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;14:00&quot;}]">
+        <a href="/events/steel-warriors-stratford/">
+          <span class="ev-card-img"><img src="/events/img/steel-warriors-stratford-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#757271">SW</span><span>Steel Warriors</span></span>
+          <span class="ev-card-title">Steel Warriors Calisthenics: Stratford</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday, Saturday and Sunday</span></span>
+          <span class="ev-card-where">Free &middot; Stratford, E15</span>
+        </a>
+      </li>
+      <li class="ev-card" data-cat="yoga" data-region="central" data-host="tara-yoga-centre" data-by="organiser" data-lines="social" data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;17:15&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;17:15&quot;}]">
+        <a href="/events/tara-free-hatha-yoga/">
+          <span class="ev-card-img"><img src="/events/img/tara-free-hatha-yoga-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#8b6e5e">TY</span><span>Tara Yoga Centre</span></span>
+          <span class="ev-card-title">Free Hatha Yoga</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday and Thursday</span></span>
+          <span class="ev-card-where">Free &middot; Old Street, EC1</span>
+        </a>
+      </li>
+      <li class="ev-card" data-cat="sport" data-region="south" data-host="terrible-football" data-by="organiser" data-lines="physical social" data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:30&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;11:00&quot;}]">
+        <a href="/events/terrible-football-clapham/">
+          <span class="ev-card-img"><img src="/events/img/terrible-football-clapham-480.jpg?v=11" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
+          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#677467">TF</span><span>Terrible Football London</span></span>
+          <span class="ev-card-title">Terrible Football: Clapham Common</span>
+          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday and Sunday</span></span>
+          <span class="ev-card-where">Free &middot; Clapham, SW4</span>
         </a>
       </li>
       <li class="ev-card" data-cat="walking" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;11:30&quot;,&quot;end&quot;:&quot;13:00&quot;}]">
