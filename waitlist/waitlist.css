@@ -493,3 +493,8 @@ html:not(.js) .js-only { display: none !important; }
 @media (min-width: 900px) { .page-wl.page-waitlist .wl:has(#wl-form:not(.is-hidden)) { min-height: 100vh; box-sizing: border-box; } }
 /* The confirmation screen lines up with the logo: same width as the header's 1040px column. */
 .page-wl.page-waitlist .wl:has(.wl-done.is-shown), .page-wl.page-waitlist .wl:has(.wl-done:target) { max-width: 1040px; }
+
+/* Gap underlines line up (2026-12-03): browsers place a select's text baseline differently from an
+   input's (Safari puts the title's line lower than the name fields'). Same box height for every gap,
+   aligned by the box rather than the baseline, so every underline on a line sits at the same height. */
+.page-wl.page-waitlist .wl .letter :is(input, select).gap[class] { box-sizing: border-box; height: 1.2em; vertical-align: middle; position: relative; top: -.07em; }
