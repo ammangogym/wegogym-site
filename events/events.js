@@ -282,6 +282,12 @@
     });
     if (empty) empty.hidden = shown > 0;
     if (count) count.textContent = shown;
+    // With a future date chosen, a badge saying "Today" would read as the chosen day, so it says "Also today".
+    var pickedDay = chosen.when.indexOf("date:") === 0 ? chosen.when.slice(5) : "";
+    grid.querySelectorAll(".ev-card").forEach(function (card) {
+      var badge = card.querySelector(".ev-next-badge"), first = card._occ && card._occ[0];
+      if (badge && first && dayDiff(first) === 0) badge.textContent = pickedDay && pickedDay !== iso(today0) ? "Also today" : "Today";
+    });
   }
   document.querySelectorAll(".ev-filter-row").forEach(function (row) {
     var group = row.getAttribute("data-group");
