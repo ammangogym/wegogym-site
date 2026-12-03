@@ -256,3 +256,14 @@ img { display: block; max-width: 100%; }
 }
 .ev-date { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 8px; font-weight: 600; font-size: .9rem; border-top: 1px solid var(--line); margin-top: 4px; }
 .ev-date input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); }
+
+/* Holiday check dialog on event pages (15 December to 10 January) */
+.ev-holcheck { margin: auto; max-width: min(440px, calc(100% - 32px)); border: 0; border-radius: var(--radius, 16px); padding: 24px; background: var(--panel); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.ev-holcheck::backdrop { background: rgba(0,0,0,.55); }
+.ev-holcheck h2 { font-size: 1.3rem; margin-bottom: 10px; }
+.ev-holcheck p { margin-bottom: 10px; line-height: 1.5; }
+.ev-holcheck-break { font-weight: 700; }
+.ev-holcheck-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.ev-holcheck-btns a, .ev-holcheck-btns button { font-weight: 700; font-size: .95rem; padding: 11px 18px; border-radius: 999px; text-decoration: none; cursor: pointer; }
+.ev-holcheck-go { color: #fff; background: var(--accent-ev, #2B2F36); }
+.ev-holcheck-btns button { border: 1px solid var(--line); background: transparent; color: var(--text); }

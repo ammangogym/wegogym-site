@@ -13,6 +13,9 @@
   var now = londonNow();
   var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   function hm(s) { return s.split(":").map(Number); }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  // A rule can list breaks the organiser has announced: "paused": [{"from": "2026-12-18", "to": "2027-01-11"}] (both days included).
+  function pausedOn(r, day) { return (r.paused || []).some(function (p) { return day >= p.from && day <= p.to; }); }
   // Every session in the next 8 days that has not finished yet, soonest first.
   function occurrences(rules) {
     var out = [];
@@ -21,7 +24,7 @@
       for (var i = 0; i < 8; i++) {
         var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, a[0], a[1]);
         var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, b[0], b[1]);
-        if (d.getDay() === r.weekday && end >= now) out.push(d);
+        if (d.getDay() === r.weekday && end >= now && !pausedOn(r, iso(d))) out.push(d);
       }
     });
     return out.sort(function (x, y) { return x - y; });
@@ -70,6 +73,59 @@
       if (dd) dd.textContent = d.getDate();
       var bar = document.querySelector(".ev-next-cta");
       if (bar) bar.textContent = "Next: " + dayLabel(d) + ", " + timeLabel(d);
+    } else {
+      // No session in the next week because of an announced break: say so, with the day sessions return.
+      var t = iso(today0), off = null;
+      rulesOf(next).forEach(function (r) { (r.paused || []).forEach(function (p) { if (t >= p.from && t <= p.to) off = p; }); });
+      if (off) {
+        var q = off.to.split("-"), back = new Date(+q[0], +q[1] - 1, +q[2] + 1);
+        next.textContent = "On a break, back on " + back.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+        var bar2 = document.querySelector(".ev-next-cta");
+        if (bar2) bar2.textContent = "On a break, back " + back.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      }
+    }
+  }
+
+  // Event page: holiday check. Shown from 15 December to 10 January, or when the visitor picked a date in that window
+  // on All events (the link then carries ?date=). Once dismissed it stays away for that page and date in this browser tab.
+  function inHolidays(day) { var md = day.slice(5); return md >= "12-15" || md <= "01-10"; }
+  if (next && window.HTMLDialogElement) {
+    var picked = new URLSearchParams(location.search).get("date") || "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(picked)) picked = "";
+    var seenKey = "ev-hol:" + location.pathname + picked, seen = false;
+    try { seen = sessionStorage.getItem(seenKey) === "1"; } catch (e) {}
+    if (!seen && (inHolidays(iso(today0)) || (picked && inHolidays(picked)))) {
+      var nice = function (day) { var q = day.split("-"); return new Date(+q[0], +q[1] - 1, +q[2]).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); };
+      var hostEl = document.querySelector(".ev-host-name"), cta = document.querySelector(".ev-cta-btn");
+      var breaks = [];
+      rulesOf(next).forEach(function (r) { (r.paused || []).forEach(function (p) { if (p.to >= iso(today0) && breaks.indexOf(p.from + p.to) < 0) breaks.push(p.from + p.to); }); });
+      var dlg = document.createElement("dialog");
+      dlg.className = "ev-holcheck";
+      dlg.setAttribute("aria-labelledby", "ev-holcheck-h");
+      var h = document.createElement("h2"); h.id = "ev-holcheck-h"; h.textContent = "Check before you go";
+      var p1 = document.createElement("p");
+      p1.textContent = "Many clubs pause or change their times over Christmas and New Year." + (picked ? " You picked " + nice(picked) + "." : "");
+      dlg.appendChild(h); dlg.appendChild(p1);
+      breaks.forEach(function (b) {
+        var pb = document.createElement("p"); pb.className = "ev-holcheck-break";
+        var from = b.slice(0, 10), to = b.slice(10);
+        pb.textContent = (picked && picked >= from && picked <= to ? "No session on the day you picked: " : "") +
+          "the organiser has announced a break, with no sessions from " + nice(from) + " to " + nice(to) + ".";
+        pb.textContent = pb.textContent.charAt(0).toUpperCase() + pb.textContent.slice(1);
+        dlg.appendChild(pb);
+      });
+      var p2 = document.createElement("p");
+      p2.textContent = "Please confirm with " + (hostEl ? hostEl.textContent.trim() : "the organiser") + " that it runs on the day you plan to go.";
+      dlg.appendChild(p2);
+      var btns = document.createElement("div"); btns.className = "ev-holcheck-btns";
+      if (cta) { var go = document.createElement("a"); go.href = cta.href; go.target = "_blank"; go.rel = "noopener"; go.className = "ev-holcheck-go"; go.textContent = "Check with the organiser"; btns.appendChild(go); }
+      var ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Got it";
+      ok.addEventListener("click", function () { dlg.close(); });
+      btns.appendChild(ok); dlg.appendChild(btns);
+      dlg.addEventListener("close", function () { try { sessionStorage.setItem(seenKey, "1"); } catch (e) {} });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+      ok.focus();
     }
   }
 
@@ -185,8 +241,15 @@
   var chosen = { when: "all", cat: "all", region: "all", by: "all" };
   var empty = document.querySelector(".ev-empty");
   var dateInput = document.getElementById("ev-date");
-  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   if (dateInput) dateInput.min = iso(today0);
+  // Carry a chosen date onto each event link, so the event page can show the holiday check for that date.
+  function linkDate(day) {
+    grid.querySelectorAll(".ev-card a").forEach(function (a) {
+      var u = new URL(a.href, location.href);
+      if (day) u.searchParams.set("date", day); else u.searchParams.delete("date");
+      a.href = u.pathname + u.search;
+    });
+  }
   function onDay(card) {
     if (chosen.when === "all") return true;
     if (chosen.when.indexOf("date:") === 0) {
@@ -194,7 +257,7 @@
       // Weekly events skip public holidays unless the rule says "holidays": true. A one-off rule has a "date" and matches only that day.
       var day = chosen.when.slice(5), p = day.split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
       var holiday = BANK_HOLIDAYS.indexOf(day) > -1;
-      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && (!holiday || r.holidays === true); });
+      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && (!holiday || r.holidays === true) && !pausedOn(r, day); });
     }
     return (card._occ || []).some(function (d) {
       var n = dayDiff(d), wd = d.getDay();
@@ -223,7 +286,7 @@
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         chosen[group] = chip.getAttribute("data-filter");
-        if (group === "when" && dateInput) dateInput.value = "";
+        if (group === "when" && dateInput) { dateInput.value = ""; linkDate(""); }
         chips.forEach(function (c) { var on = c === chip; c.classList.toggle("is-on", on); c.setAttribute("aria-pressed", on ? "true" : "false"); });
         apply();
       });
@@ -279,6 +342,7 @@
   if (dateInput) dateInput.addEventListener("change", function () {
     if (!dateInput.value) { var all = document.querySelector('[data-group="when"] [data-filter="all"]'); if (all) all.click(); syncButtons(); return; }
     chosen.when = "date:" + dateInput.value;
+    linkDate(dateInput.value);
     document.querySelectorAll('[data-group="when"] .ev-chip').forEach(function (c) { c.classList.remove("is-on"); c.setAttribute("aria-pressed", "false"); });
     apply(); syncButtons();
     var d = dateInput.closest(".ev-dd");
