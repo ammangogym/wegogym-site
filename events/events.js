@@ -40,8 +40,9 @@
     var h = d.getHours(), m = d.getMinutes();
     return (h % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? "am" : "pm");
   }
-  // England bank holidays, plus Christmas Eve and New Year's Eve (no weekly events then). Add the next years here before this runs out (the date picker treats any other date as a normal day).
-  var BANK_HOLIDAYS = ["2026-12-24", "2026-12-25", "2026-12-28", "2026-12-31", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-24", "2027-12-27", "2027-12-28", "2027-12-31",
+  // England bank holidays, plus Christmas Eve, Boxing Day and New Year's Eve. Events still show on these days; their event pages show the holiday check pop-up.
+  // Add the next years here before this runs out.
+  var BANK_HOLIDAYS = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-28", "2026-12-31", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-24", "2027-12-25", "2027-12-26", "2027-12-27", "2027-12-28", "2027-12-31",
     "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28", "2028-12-24", "2028-12-25", "2028-12-26", "2028-12-31"];
   function rulesOf(el) { try { return JSON.parse(el.getAttribute("data-rules")); } catch (e) { return []; } }
 
@@ -86,9 +87,10 @@
     }
   }
 
-  // Event page: holiday check. Shown from 15 December to 10 January, or when the visitor picked a date in that window
+  // Event page: holiday check. Shown from 15 December to 10 January and on bank holidays, or when the visitor picked such a date
   // on All events (the link then carries ?date=). Once dismissed it stays away for that page and date in this browser tab.
-  function inHolidays(day) { var md = day.slice(5); return md >= "12-15" || md <= "01-10"; }
+  function xmas(day) { var md = day.slice(5); return md >= "12-15" || md <= "01-10"; }
+  function inHolidays(day) { return xmas(day) || BANK_HOLIDAYS.indexOf(day) > -1; }
   if (next && window.HTMLDialogElement) {
     var picked = new URLSearchParams(location.search).get("date") || "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(picked)) picked = "";
@@ -104,7 +106,9 @@
       dlg.setAttribute("aria-labelledby", "ev-holcheck-h");
       var h = document.createElement("h2"); h.id = "ev-holcheck-h"; h.textContent = "Check before you go";
       var p1 = document.createElement("p");
-      p1.textContent = "Many clubs pause or change their times over Christmas and New Year." + (picked ? " You picked " + nice(picked) + "." : "");
+      var when = picked && inHolidays(picked) ? picked : iso(today0);
+      p1.textContent = (picked ? "You picked " + nice(picked) + ". " : "") + (xmas(when) ? "Many clubs pause or change their times over Christmas and New Year." :
+        (when === iso(today0) ? "Today" : "That day") + " is a bank holiday, when many clubs pause or change their times.");
       dlg.appendChild(h); dlg.appendChild(p1);
       breaks.forEach(function (b) {
         var pb = document.createElement("p"); pb.className = "ev-holcheck-break";
@@ -254,10 +258,9 @@
     if (chosen.when === "all") return true;
     if (chosen.when.indexOf("date:") === 0) {
       // A chosen date: any event that runs weekly on that weekday shows up.
-      // Weekly events skip public holidays unless the rule says "holidays": true. A one-off rule has a "date" and matches only that day.
+      // Announced breaks ("paused") are skipped. A one-off rule has a "date" and matches only that day.
       var day = chosen.when.slice(5), p = day.split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
-      var holiday = BANK_HOLIDAYS.indexOf(day) > -1;
-      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && (!holiday || r.holidays === true) && !pausedOn(r, day); });
+      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && !pausedOn(r, day); });
     }
     return (card._occ || []).some(function (d) {
       var n = dayDiff(d), wd = d.getDay();
