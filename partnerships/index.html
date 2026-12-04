@@ -30,7 +30,8 @@
   <link rel="stylesheet" href="/business-register/business-register.css?v=11">
   <link rel="stylesheet" href="/partnerships/partnerships.css?v=20261130c">
   <script src="/time-field.js?v=3" defer></script>
-  <script src="/partnerships/partnerships.js?v=20261130f" defer></script>
+  <script src="/auth-extra.js?v=1" defer></script>
+  <script src="/partnerships/partnerships.js?v=20261204a" defer></script>
   <link rel="stylesheet" href="/theme.css?v=4">
 <link rel="stylesheet" href="/spacing.css?v=1">
   <link rel="stylesheet" href="/polish.css?v=3">
@@ -66,7 +67,7 @@
           <p>You can log me in with
             <input class="gap" type="email" id="y-email" placeholder="email" aria-label="Email address. You log in with it and we reply to it." autocomplete="email" inputmode="email" maxlength="254">
             and the password
-            <span class="pw-wrap"><input class="gap" type="password" id="y-pw" placeholder="password" aria-label="Choose a password, at least 8 characters" autocomplete="new-password" minlength="8" maxlength="72"></span>
+            <span class="pw-wrap"><input class="gap" type="password" id="y-pw" placeholder="password" aria-label="Choose a password, at least 8 characters, with an uppercase letter, a lowercase letter and a number" autocomplete="new-password" minlength="8" maxlength="72"></span>
             (again:
             <span class="pw-wrap"><input class="gap" type="password" id="y-pw2" placeholder="password" aria-label="Type the password again" autocomplete="new-password" maxlength="72"></span>).
           </p>
@@ -83,6 +84,7 @@
             <span>I have read the <a href="/privacy/">privacy notice</a> and the <a href="/terms/">Terms of Use</a>.</span>
           </label>
           <button type="submit" class="wlp-btn">Create account</button>
+          <p class="wlp-small">Passwords need at least 8 characters, with an uppercase letter, a lowercase letter and a number. Already have a WeGoGym account and forgotten the password? <a href="/reset/">Reset it</a>.</p>
           <p class="wlp-small">We email you a 6-digit code to confirm it&rsquo;s you. Then you tell us about the events you run. We read every application and email you before anything is published.</p>
         </div>
       </form>

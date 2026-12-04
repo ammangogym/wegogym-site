@@ -30,7 +30,8 @@
   <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
   <link rel="stylesheet" href="/business-register/business-register.css">
   <link rel="stylesheet" href="/business/business.css?v=2">
-  <script src="/business/business.js?v=3" defer></script>
+  <script src="/auth-extra.js?v=1" defer></script>
+  <script src="/business/business.js?v=4" defer></script>
   <link rel="stylesheet" href="/theme.css?v=4">
 <link rel="stylesheet" href="/spacing.css?v=1">
   <link rel="stylesheet" href="/polish.css?v=3">
@@ -62,6 +63,7 @@
         <div class="wl-actions">
           <button type="submit" class="btn btn-primary">Log in</button>
         </div>
+        <p class="wl-hint"><a href="/reset/">Forgotten your password?</a></p>
       </form>
     </section>
 
@@ -138,7 +140,7 @@
           <div class="br-field">
             <label for="op-password">Choose a password for them</label>
             <input type="password" id="op-password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="op-password-hint">
-            <p class="wl-hint" id="op-password-hint">At least 8 characters. Give it to them privately and ask them to change it after they log in.</p>
+            <p class="wl-hint" id="op-password-hint">At least 8 characters, with an uppercase letter, a lowercase letter and a number. Give it to them privately and ask them to change it after they log in.</p>
           </div>
           <div class="br-field">
             <label for="op-password2">Confirm the password</label>
@@ -164,7 +166,8 @@
         <form id="pw-form" novalidate>
           <div class="br-field">
             <label for="pw-new">New password</label>
-            <input type="password" id="pw-new" autocomplete="new-password" minlength="8" maxlength="72" required>
+            <input type="password" id="pw-new" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="pw-rule" required>
+            <span class="wl-hint" id="pw-rule">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</span>
           </div>
           <div class="br-field">
             <label for="pw-new2">Confirm new password</label>
@@ -175,6 +178,8 @@
           </div>
         </form>
       </div>
+
+      <div class="bd-card" id="bd-2fa"></div>
     </section>
 
     <section class="br-step" data-view="offline" aria-labelledby="h-offline" hidden>

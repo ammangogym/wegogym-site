@@ -443,8 +443,8 @@
     pw2.setAttribute("aria-describedby", match.id);
     pw2.parentNode.appendChild(match);
     function check() {
-      var long = pw.value.length >= 8, same = !!pw2.value && pw2.value === pw.value;
-      hint.textContent = (long ? "\u2713 " : "") + "At least 8 characters";
+      var long = !WGGAuth.passwordProblem(pw.value), same = !!pw2.value && pw2.value === pw.value;
+      hint.textContent = (long ? "\u2713 " : "") + "At least 8 characters, with an uppercase letter, a lowercase letter and a number";
       hint.classList.toggle("br-hint-ok", long);
       match.textContent = !pw2.value ? "" : same ? "\u2713 Passwords match" : "Passwords do not match yet";
       match.classList.toggle("br-hint-ok", same);
@@ -473,7 +473,7 @@
     email_exists: "There is already an account with that email. Choose “Log in” under the button.",
     invalid_credentials: "That email and password do not match. Check both and try again.",
     invalid_grant: "That email and password do not match. Check both and try again.",
-    weak_password: "Choose a longer password, at least 8 characters",
+    weak_password: "Choose a stronger password: at least 8 characters, with an uppercase letter, a lowercase letter and a number",
     over_email_send_rate_limit: "We have sent several emails to that address already. Wait a few minutes, then try again.",
     over_request_rate_limit: "Too many attempts in a short time. Wait a few minutes and try again.",
     otp_expired: "That code is wrong or has expired. Send a new code and try again.",
@@ -734,7 +734,7 @@
     var email = val("su-email"), pw = $("su-password").value, dob = $("su-dob").value;
     if (!val("su-name")) fieldError($("su-name"), "Enter your name");
     if (!EMAIL.test(email)) fieldError($("su-email"), "Enter an email address like name@example.com");
-    if (pw.length < 8) fieldError($("su-password"), "Use at least 8 characters");
+    if (WGGAuth.passwordProblem(pw)) fieldError($("su-password"), "Use at least 8 characters, with an uppercase letter, a lowercase letter and a number");
     else if (pw !== $("su-password2").value) fieldError($("su-password2"), "Type the same password again");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) fieldError($("su-dob"), "Enter your date of birth");
     else if (ageOn(dob) < 18) fieldError($("su-dob"), "You need to be 18 or over to register a business");
@@ -842,6 +842,9 @@
   function uid() { return state.session.user.id; }
 
   async function afterLogin() {
+    // Two-step verification: an account with it on gives its code before anything loads.
+    var upgraded = await WGGAuth.gate(await accessToken(), SESSION_KEY);
+    if (upgraded) saveSession(Object.assign(fromAuthResponse(upgraded), { user: state.session.user }));
     $("br-signout").hidden = false;
     showAlert("");
     var all = await http("/rest/v1/venue_members?select=venue_id,member_role&profile_id=eq." + uid());
@@ -2018,7 +2021,7 @@
     var email = $("tm-email").value.trim().toLowerCase();
     var pw = $("tm-pw").value, pw2 = $("tm-pw2").value;
     if (!EMAIL.test(email)) { showAlert("Enter their email address, like name@example.com"); $("tm-email").focus(); return; }
-    if (pw.length < 8) { showAlert(COPY.weak_password); $("tm-pw").focus(); return; }
+    if (WGGAuth.passwordProblem(pw)) { showAlert(COPY.weak_password); $("tm-pw").focus(); return; }
     if (pw !== pw2) { showAlert("The two passwords do not match"); $("tm-pw2").focus(); return; }
     await fn("create-venue-operator", { venue_id: state.venue.id, email: email, password: pw, booking_alerts: $("tm-alerts").value === "yes" });
     ["tm-email", "tm-pw", "tm-pw2"].forEach(function (id) { $(id).value = ""; });

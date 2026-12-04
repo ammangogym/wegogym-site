@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#ffd401">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://yxgwywppajvxfmmjudaq.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Reset your password | WeGoGym</title>
+  <meta name="description" content="Choose a new password for your WeGoGym account.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://wegogym.club/reset/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/waitlist/waitlist.css?v=20261130e">
+  <link rel="stylesheet" href="/business-register/business-register.css">
+  <script src="/auth-extra.js?v=1" defer></script>
+  <script src="/reset/reset.js?v=1" defer></script>
+  <link rel="stylesheet" href="/theme.css?v=4">
+  <link rel="stylesheet" href="/spacing.css?v=1">
+  <link rel="stylesheet" href="/polish.css?v=3">
+</head>
+<body class="page-waitlist page-br">
+  <header class="site-header">
+    <a class="logo" href="/">WeGoGym</a>
+  </header>
+  <main class="wl br">
+    <h1 class="visually-hidden">WeGoGym account</h1>
+    <noscript><p class="wl-alert">This page needs JavaScript switched on in your browser.</p></noscript>
+    <div class="wl-alert" id="rs-alert" role="alert"></div>
+
+    <!-- ASK FOR A LINK -->
+    <section class="br-step" data-view="ask" aria-labelledby="h-ask" hidden>
+      <h2 class="wl-step-title" id="h-ask" tabindex="-1">Forgotten your password?</h2>
+      <p>Type the email address you log in with. We will email you a link to choose a new password.</p>
+      <form id="rs-ask" novalidate>
+        <div class="br-field">
+          <label for="rs-email">Email address</label>
+          <input type="email" id="rs-email" autocomplete="email" inputmode="email" maxlength="254" required>
+        </div>
+        <div class="wl-actions">
+          <button type="submit" class="btn btn-primary">Send reset link</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LINK SENT -->
+    <section class="br-step" data-view="sent" aria-labelledby="h-sent" hidden>
+      <h2 class="wl-step-title" id="h-sent" tabindex="-1">Check your email</h2>
+      <p>If that address has a WeGoGym account, a reset link is on its way. It works once and lasts an hour.</p>
+      <p class="wl-hint">No email after a few minutes? Check your spam folder.</p>
+    </section>
+
+    <!-- CHOOSE A NEW PASSWORD (from the email link) -->
+    <section class="br-step" data-view="choose" aria-labelledby="h-choose" hidden>
+      <h2 class="wl-step-title" id="h-choose" tabindex="-1">Choose a new password</h2>
+      <form id="rs-choose" novalidate>
+        <div class="br-field">
+          <label for="rs-pw">New password</label>
+          <input type="password" id="rs-pw" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="rs-rule" required>
+          <span class="wl-hint" id="rs-rule">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</span>
+        </div>
+        <div class="br-field">
+          <label for="rs-pw2">Confirm new password</label>
+          <input type="password" id="rs-pw2" autocomplete="new-password" maxlength="72" required>
+        </div>
+        <div class="br-field" id="rs-code-field" hidden>
+          <label for="rs-code">Code from your authenticator app</label>
+          <input type="text" id="rs-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="br-code" placeholder="000000">
+        </div>
+        <div class="wl-actions">
+          <button type="submit" class="btn btn-primary">Save password</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- DONE -->
+    <section class="br-step" data-view="done" aria-labelledby="h-done" hidden>
+      <h2 class="wl-step-title" id="h-done" tabindex="-1">Password changed</h2>
+      <p>Log in with your new password: <a href="/business/">business dashboard</a>, or in the WeGoGym app.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:hello@wegogym.club">hello@wegogym.club</a>
+    <a href="/privacy/">Privacy Policy</a>
+    <a href="/terms/">Terms of Use</a>
+    <span>&copy; 2026 WeGoGym</span>
+  </footer>
+</body>
+</html>

@@ -590,7 +590,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) fail($("y-dob"), "Enter your date of birth");
     else if (ageOn(dob) < 18) fail($("y-dob"), "You need to be 18 or over to host events");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail($("y-email"), "Enter an email address like name@example.com");
-    if (pw.length < 8) fail($("y-pw"), "Use at least 8 characters");
+    if (WGGAuth.passwordProblem(pw)) fail($("y-pw"), "Use at least 8 characters, with an uppercase letter, a lowercase letter and a number");
     else if (pw !== $("y-pw2").value) fail($("y-pw2"), "Type the same password again");
     if (!$("y-terms").checked) fail($("y-terms"), "Tick this to continue");
     if (bad) { bad.focus(); return; }

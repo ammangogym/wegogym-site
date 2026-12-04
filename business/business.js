@@ -45,7 +45,7 @@
     invalid_dob: "Check their date of birth.",
     invalid_email: "Enter an email address like name@example.com.",
     invalid_name: "Enter their name.",
-    weak_password: "Choose a longer password, at least 8 characters.",
+    weak_password: "Choose a stronger password: at least 8 characters, with an uppercase letter, a lowercase letter and a number.",
     too_many_operators: "You already have 10 operator logins. Remove one to add another.",
     same_password: "That is your current password. Choose a new one.",
     reauthentication_needed: "For your security, log out and log in again, then change your password.",
@@ -220,6 +220,9 @@
 
   // ===== Loading =====
   async function load() {
+    // Two-step verification: an account with it on gives its code before anything loads.
+    var upgraded = await WGGAuth.gate(await accessToken(), SESSION_KEY);
+    if (upgraded) saveSession(fromAuth(upgraded));
     $("bd-signout").hidden = false;
     state.members = await http("/rest/v1/venue_members?select=venue_id,member_role&profile_id=eq." + state.session.user.id);
     if (!state.members.length) { show("none"); return; }
@@ -237,6 +240,7 @@
     $("bd-pick-wrap").hidden = state.venues.length < 2;
     await selectVenue(state.venues[0].id);
     show("dash");
+    WGGAuth.settings($("bd-2fa"), function () { return accessToken(); }, function (d) { saveSession(fromAuth(d)); });
     var q = new URLSearchParams(location.search).get("stripe");
     if (q) {
       history.replaceState(null, "", location.pathname);
@@ -444,7 +448,7 @@
     var email = $("op-email").value.trim();
     var pw = $("op-password").value, pw2 = $("op-password2").value;
     if (!EMAIL.test(email)) { showAlert(COPY.invalid_email); $("op-email").focus(); return; }
-    if (pw.length < 8) { showAlert(COPY.weak_password); $("op-password").focus(); return; }
+    if (WGGAuth.passwordProblem(pw)) { showAlert(COPY.weak_password); $("op-password").focus(); return; }
     if (pw !== pw2) { showAlert("The two passwords do not match."); $("op-password2").focus(); return; }
     await fn("create-venue-operator", { venue_id: state.venue.id, email: email, password: pw, booking_alerts: $("op-alerts").checked });
     $("op-form").reset();
@@ -456,7 +460,7 @@
   // ===== Own password =====
   async function changePassword() {
     var pw = $("pw-new").value, pw2 = $("pw-new2").value;
-    if (pw.length < 8) { showAlert(COPY.weak_password); $("pw-new").focus(); return; }
+    if (WGGAuth.passwordProblem(pw)) { showAlert(COPY.weak_password); $("pw-new").focus(); return; }
     if (pw !== pw2) { showAlert("The two passwords do not match."); $("pw-new2").focus(); return; }
     await http("/auth/v1/user", { method: "PUT", json: { password: pw } });
     $("pw-form").reset();
