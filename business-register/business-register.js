@@ -2012,7 +2012,7 @@
       list.appendChild(el("li", {}, [el("span", { text: t.email }), right]));
     });
     list.hidden = !state.team.length;
-    $("tm-continue").textContent = state.team.length ? "Continue" : "Skip for now";
+    $("tm-continue").textContent = state.team.length ? "Next" : "Skip for now";
   }
   async function addOperator() {
     var email = $("tm-email").value.trim().toLowerCase();
@@ -2249,6 +2249,10 @@
       if (running) return;
       running = true;
       confirmOperatorCode().catch(function (err) { handleError(err); }).finally(function () { running = false; });
+    });
+    // Enter in a new-login field adds the login; it must not submit the step and leave the page.
+    $("tm-new").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); $("tm-add").click(); }
     });
     $("tm-code").addEventListener("keydown", function (e) {
       // Enter here confirms the code instead of submitting the step.

@@ -1,0 +1,105 @@
+/* Polish pass, 2026-12-04. Loaded last on every page, after theme.css and spacing.css.
+   One heading face (Avant Garde), body weights 400 to 600, one primary button (slate),
+   one column per sign-up flow, no uppercase tracked labels, no washes or heavy shadows. */
+
+@font-face {
+  font-family: "Avant Garde Bold";
+  src: url("/fonts/avant-garde-bold.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+/* ---------- Buttons: one primary, one secondary, one text link ---------- */
+.btn, .wlp-btn, .panel-link, .header-cta, .ev-hero-btn, .ev-more-all, .ev-cta-btn {
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+}
+.btn-primary { background: #2B2F36; color: #FFFCF0; border-color: #2B2F36; }
+.btn-primary:hover { background: #40454E; border-color: #40454E; transform: none; }
+.btn-secondary { background: transparent; border-color: rgba(43, 47, 54, .3); }
+.btn-secondary:hover { background: rgba(43, 47, 54, .06); }
+.btn-ghost:hover { background: transparent; color: #626873; }
+.wlp-btn:hover, .panel-link:hover, .header-cta:hover { transform: none; }
+.btn:not([disabled]):active, .wlp-btn:active, .panel-link:active, .header-cta:active { transform: scale(.98); }
+
+/* Primary button leads on the left, under the column's left edge; Back follows it */
+.wl-actions { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px 16px; }
+
+/* ---------- Sign-up flows: one column for every step ---------- */
+.page-br .wl, .page-pt .wl { max-width: 1040px; }
+.page-br .br-step:not(.br-letter), .page-pt .pt-step:not(.pt-letter):not(.pt-combined) { max-width: 720px; }
+.page-waitlist .wl-step-title {
+  font-size: clamp(1.95rem, 4.7vw, 3.9rem); line-height: 1.05; margin: 0 0 clamp(16px, 2vw, 24px);
+}
+/* The notes beside "Let's go" sit under the button row instead of squeezed next to it */
+.page-br .wl .br-letter .wlp-actions { flex-wrap: wrap; }
+.page-br .wl .br-letter .wlp-actions .wlp-small { flex: 1 1 100%; max-width: none; margin: 0; }
+.letter-optional .letter-tag {
+  padding: 0; border: 0; border-radius: 0; vertical-align: baseline;
+  font-size: .8em; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--wl-soft);
+}
+.br-photo-bar .br-badge, .br-amen-list .br-amen-sep, .lp-eyebrow { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.br-amen-list .br-amen-sep { font-size: .875rem; }
+
+/* ---------- Events: Avant Garde headings, no badges, quiet surfaces ---------- */
+.ev-body :is(h1, h2), .ev-host-name {
+  font-family: "Avant Garde Bold", "Century Gothic", sans-serif; font-weight: 400; letter-spacing: 0;
+}
+.ev-hero h1 {
+  text-transform: none; text-align: left; line-height: 1.05; text-shadow: none;
+  font-size: clamp(1.75rem, 4.5vw, 3.25rem); max-width: 22ch;
+}
+.ev-hero-copy { padding-top: 48px; padding-bottom: 40px; }
+.ev-hero::after { background: linear-gradient(180deg, rgba(43, 47, 54, .45), rgba(43, 47, 54, .6)); }
+.ev-list h2, .ev-more h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.ev-main h1 { font-size: clamp(2.25rem, 6vw, 3.25rem); line-height: 1.05; }
+.ev-section h2 { font-family: "Inter", system-ui, sans-serif; font-weight: 600; }
+
+/* Day and time read like a fixtures list, with evenly spaced figures */
+.ev-card-meta { font-variant-numeric: tabular-nums; }
+.ev-card-title, .ev-date-text strong, .ev-hostrow strong, .ev-rail-all, .ev-seeall, .ev-more-all,
+.ev-hero-btn, .ev-cta-btn, .ev-skip, .ev-cal-d, .ev-av-xs, .ev-av-sm, .ev-av-lg, .ev-holcheck-break,
+.ev-holcheck-btns a, .ev-holcheck-btns button, .ev-dd-panel .ev-chip.is-on { font-weight: 600; }
+.ev-card-title { letter-spacing: 0; }
+.ev-eyebrow, .ev-pill, .ev-cal-m, .ev-card-tag {
+  text-transform: none; letter-spacing: 0; font-weight: 600;
+}
+.ev-pill { font-size: .8rem; box-shadow: inset 0 0 0 1px rgba(43, 47, 54, .14); }
+.ev-pin svg { stroke: #2B2F36; stroke-width: 1.5; }
+.ev-cal-m { font-size: .7rem; }
+
+.ev-host-cta { background: #FFFBEA; border: 1px solid rgba(43, 47, 54, .1); border-radius: 16px; }
+.ev-backdrop { display: none; }
+.ev-flyer { border-radius: 12px; box-shadow: 0 1px 2px rgba(43, 47, 54, .08), 0 8px 24px rgba(43, 47, 54, .1); }
+.ev-cta-inner { border-color: rgba(43, 47, 54, .12); box-shadow: 0 4px 16px rgba(43, 47, 54, .12); }
+.ev-loc { color: #626873; }
+.ev-map-pin { box-shadow: none; }
+
+/* ---------- Homepage and focus ---------- */
+.header-link:hover { background: rgba(255, 255, 255, .12); }
+a:focus-visible, button:focus-visible { outline: 3px solid #2B2F36; outline-offset: 3px; }
+.page-home a:focus-visible, .ev-hero a:focus-visible { outline-color: #ffd401; }
+
+/* ---------- Round 2 (user feedback, 2026-12-04) ---------- */
+/* Carousel titles stop at two lines, so every card's date and place sit on the same line */
+.ev-rail .ev-card-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; min-height: 2.5em;
+}
+
+/* A written answer's underline is only as long as the words, not the whole column */
+.page-waitlist .wl .letter textarea.gap-area[class] { field-sizing: content; width: auto; max-width: 100%; }
+
+/* Bubbles with a coloured edge: the edge is a straight line, the other corners stay round */
+.br-cal-item, .br-nudge, .wl-alert, .wl-error-banner { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
+/* Prices with classes: the class form and the timetable share the width about equally */
+.page-br .br-step[data-step="prices"]:has(#pr-slot:not([hidden])) { max-width: none; }
+@media (min-width: 900px) {
+  .br-planner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pt-planner { grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); }
+}
+
+/* Each event's letter is written at the same size as the letter above it */
+.pt-combined .pt-event-letter .letter p, .pt-step .pt-event-letter .letter p { font-size: clamp(1.17rem, 1.82vw, 1.5rem); }
+
+/* The last event sits close to "Add another event" */
+.pt-event-letter:last-child { margin-bottom: 0; }
