@@ -73,7 +73,23 @@ img { display: block; max-width: 100%; }
 .ev-page-title { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 8px; }
 .ev-allpage .ev-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 28px 16px; }
 .ev-filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; position: sticky; top: 0; z-index: 4; background: linear-gradient(var(--bg) 82%, transparent); padding: 12px 0 14px; margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
-.ev-filters[hidden], .ev-hostfilter[hidden], .ev-empty[hidden] { display: none; }
+.ev-filters[hidden], .ev-hostfilter[hidden], .ev-empty[hidden], .ev-view[hidden], .ev-mapview[hidden], .ev-grid[hidden], .ev-mappick[hidden] { display: none; }
+.ev-view { display: flex; gap: 8px; margin-bottom: 20px; }
+.ev-mapview { isolation: isolate; height: min(70vh, 640px); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px; background: var(--panel); color: var(--muted); display: grid; place-items: center; }
+.ev-mapview.leaflet-container { display: block; }
+.leaflet-marker-icon.ev-mpin { background: var(--brand); border: 2px solid #111; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.ev-mpin svg { width: 22px; height: 22px; fill: none; stroke: #111; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.leaflet-marker-icon.ev-cluster { background: #111; border: 3px solid var(--brand); border-radius: 50%; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.ev-cluster span { color: var(--brand); font: 800 1rem "Inter", system-ui, sans-serif; }
+.leaflet-marker-icon.ev-mpin.is-picked { background: #111; border-color: var(--brand); transform-origin: center; z-index: 1000 !important; }
+.ev-mpin.is-picked svg { stroke: var(--brand); }
+.ev-mpin .dot { fill: #111; stroke: none; }
+.ev-mpin.is-picked .dot { fill: var(--brand); }
+.ev-mappick { margin: -8px 0 24px; }
+.ev-mappick a { display: grid; grid-template-columns: 110px 1fr; column-gap: 16px; align-content: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; text-decoration: none; color: inherit; }
+.ev-mappick a > span { grid-column: 2; }
+.ev-mappick .ev-card-img { grid-column: 1; grid-row: 1 / span 4; margin: 0; border-radius: 10px; }
+.ev-mappick .ev-card-title { font-size: 1.1rem; }
 .ev-filter-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .ev-filter-row::-webkit-scrollbar { display: none; }
 .ev-chip { flex: none; font-weight: 600; font-size: .9rem; background: var(--panel); border: 1px solid var(--line); padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }

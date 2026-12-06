@@ -226,6 +226,107 @@
   if (!grid) return;
   sortList(grid);
 
+  // Map view: Leaflet loads only when someone first opens it, and pins whatever cards the filters leave showing.
+  // Nearby events group into a bubble with a count; zooming in splits them into pins with a category icon.
+  var mapBox = document.querySelector(".ev-mapview"), viewBox = document.querySelector(".ev-view"), pick = document.querySelector(".ev-mappick"), map, pins, picked;
+  // Tapping a pin shows that event as a card under the map, and marks the pin
+  function choose(marker, card) {
+    if (picked && picked.getElement()) picked.getElement().classList.remove("is-picked");
+    picked = marker; pick.innerHTML = "";
+    if (!card) { pick.hidden = true; return; }
+    marker.getElement().classList.add("is-picked");
+    pick.appendChild(card.querySelector("a").cloneNode(true)); pick.hidden = false;
+  }
+  // Category icons: Tabler Icons (MIT, tabler.io/icons), except yoga
+  var CAT_ICON = {
+    running: '<circle cx="13" cy="4" r="1"/><path d="M4 17l5 1l.75-1.5M15 21v-4l-4-3l1-6M7 12V9l5-1l3 3l3 1"/>',
+    walking: '<circle cx="13" cy="4" r="1"/><path d="M7 21l3-4M16 21l-2-4l-3-3l1-6M6 12l2-3l4-1l3 3l3 1"/>',
+    fitness: '<path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/>',
+    // Tree pose: standing on one leg, other foot at the knee, hands joined above the head
+    yoga: '<circle class="dot" cx="12" cy="5.5" r="1.8"/><path d="M12 9L6.5 6.5L11 1.5M12 9l5.5-2.5L13 1.5M12 9v5.5M12 14.5V22M12 14.5l5.5 1l-5 3"/>',
+    skating: '<path d="M5.905 5h3.418a1 1 0 0 1 .928.629l1.143 2.856a3 3 0 0 0 2.207 1.83l4.717.926a2.084 2.084 0 0 1 1.682 2.045v.714a1 1 0 0 1-1 1H5.105a1 1 0 0 1-1-1.1l.8-8a1 1 0 0 1 1-.9z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
+    sport: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4.76 3.45L15 16H9l-1.76-5.55zM12 7V3m3 13l2.5 3m-.74-8.55l3.74-1.45m-11.44 7.05L6.5 19m.74-8.55L3.5 9"/>'
+  };
+  function pinIcon(cat) {
+    return L.divIcon({ className: "ev-mpin", iconSize: [36, 36], popupAnchor: [0, -14],
+      html: '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICON[cat] || '<circle cx="12" cy="12" r="3"/>') + "</svg>" });
+  }
+  function drawMap() {
+    if (!map || mapBox.hidden) return;
+    pins.clearLayers(); choose(null);
+    var pts = [];
+    grid.querySelectorAll(".ev-card:not([hidden])").forEach(function (c) {
+      var ll = [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")];
+      if (!ll[0]) return;
+      var m = L.marker(ll, { icon: pinIcon(c.getAttribute("data-cat")), title: c.querySelector(".ev-card-title").textContent });
+      m.on("click", function () { choose(m, c); });
+      pins.addLayer(m);
+      pts.push(ll);
+    });
+    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 15 }); else map.setView([51.507, -0.128], 11);
+  }
+  function load(tag, url, sri, done) {
+    var el = document.createElement(tag);
+    if (tag === "link") { el.rel = "stylesheet"; el.href = url; } else { el.src = url; el.onload = done; el.onerror = function () { mapBox.textContent = "The map could not load. Try again later."; }; }
+    el.integrity = "sha256-" + sri; el.crossOrigin = "";
+    document.head.appendChild(el);
+  }
+  function showMap() {
+    if (window.L && L.markerClusterGroup && L.maplibreGL) {
+      if (!map) {
+        // Trackpad: two-finger drag pans, pinch (a wheel event with ctrlKey) zooms. Touch screens pinch and drag as usual.
+        map = L.map(mapBox, { scrollWheelZoom: false, zoomSnap: 0, maxZoom: 18 });
+        // OpenFreeMap: free vector map, no key, commercial use allowed
+        L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/positron",
+          attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(map);
+        mapBox.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          if (e.ctrlKey) map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() - e.deltaY * 0.02, { animate: false });
+          else map.panBy([e.deltaX, e.deltaY], { animate: false });
+        }, { passive: false });
+        map.on("click", function () { choose(null); });
+        // Two levels of bubbles, then single pins: the whole-London view, one level in, then every event on its own.
+        // "split" is the zoom where bubbles stop, set from how all of London fits this screen.
+        var all = Array.prototype.map.call(grid.querySelectorAll(".ev-card"), function (c) { return [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")]; });
+        var split = Math.floor(map.getBoundsZoom(all, false, L.point(40, 40))) + 3;
+        pins = L.markerClusterGroup({ showCoverageOnHover: false, zoomToBoundsOnClick: false,
+          maxClusterRadius: function (z) { return z < split ? 70 : 1; },
+          iconCreateFunction: function (cl) {
+            var n = cl.getChildCount(), size = n < 5 ? 40 : n < 15 ? 48 : 56;
+            return L.divIcon({ className: "ev-cluster", iconSize: [size, size], html: "<span>" + n + "</span>" });
+          } }).addTo(map);
+        pins.on("clusterclick", function (e) {
+          var box = e.layer.getBounds(), fit = Math.floor(map.getBoundsZoom(box, false, L.point(40, 40)));
+          var floor = map.getZoom() < split - 2 ? split - 2 : split;
+          map.setView(box.getCenter(), Math.min(17, Math.max(floor, fit)));
+        });
+      }
+      map.invalidateSize(); drawMap(); return;
+    }
+    var U = "https://unpkg.com/";
+    load("link", U + "leaflet@1.9.4/dist/leaflet.css", "p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=");
+    load("link", U + "leaflet.markercluster@1.5.3/dist/MarkerCluster.css", "YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=");
+    load("link", U + "maplibre-gl@4.7.1/dist/maplibre-gl.css", "V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk=");
+    // Each script needs the one before it
+    [["leaflet@1.9.4/dist/leaflet.js", "20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="],
+     ["maplibre-gl@4.7.1/dist/maplibre-gl.js", "vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE="],
+     ["@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js", "WezY0rMnedJPG9Jrh8iJDyfkpueFjZk70X5Nh45tJnc="],
+     ["leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js", "Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg="]
+    ].reduceRight(function (next, f) { return function () { load("script", U + f[0], f[1], next); }; }, showMap)();
+  }
+  if (viewBox && mapBox) {
+    viewBox.hidden = false;
+    var vbtns = viewBox.querySelectorAll("[data-view]");
+    vbtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var onMap = b.getAttribute("data-view") === "map";
+        vbtns.forEach(function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+        mapBox.hidden = !onMap; grid.hidden = onMap; if (!onMap && pick) pick.hidden = true;
+        if (onMap) showMap();
+      });
+    });
+  }
+
   var count = document.querySelector("[data-count]");
   var host = (new URLSearchParams(location.search).get("host") || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
   if (host) {
@@ -282,6 +383,7 @@
     });
     if (empty) empty.hidden = shown > 0;
     if (count) count.textContent = shown;
+    drawMap();
     // With a future date chosen, a badge saying "Today" would read as the chosen day, so it says "Also today".
     var pickedDay = chosen.when.indexOf("date:") === 0 ? chosen.when.slice(5) : "";
     grid.querySelectorAll(".ev-card").forEach(function (card) {
