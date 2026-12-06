@@ -83,6 +83,7 @@ img { display: block; max-width: 100%; }
 .ev-cluster span { color: var(--brand); font: 800 1rem "Inter", system-ui, sans-serif; }
 .leaflet-marker-icon.ev-mpin.is-picked { background: #111; border-color: var(--brand); transform-origin: center; z-index: 1000 !important; }
 .ev-mpin.is-picked svg { stroke: var(--brand); }
+.ev-mpin-when { position: absolute; top: -9px; left: 22px; padding: 2px 7px; border-radius: 999px; background: #111; color: var(--brand); font-size: .62rem; font-weight: 800; line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.35); pointer-events: none; }
 .ev-mpin .dot { fill: #111; stroke: none; }
 .ev-mpin.is-picked .dot { fill: var(--brand); }
 .ev-mappick { margin: -8px 0 24px; }

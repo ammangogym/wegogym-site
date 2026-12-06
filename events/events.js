@@ -247,9 +247,9 @@
     skating: '<path d="M5.905 5h3.418a1 1 0 0 1 .928.629l1.143 2.856a3 3 0 0 0 2.207 1.83l4.717.926a2.084 2.084 0 0 1 1.682 2.045v.714a1 1 0 0 1-1 1H5.105a1 1 0 0 1-1-1.1l.8-8a1 1 0 0 1 1-.9z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
     sport: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4.76 3.45L15 16H9l-1.76-5.55zM12 7V3m3 13l2.5 3m-.74-8.55l3.74-1.45m-11.44 7.05L6.5 19m.74-8.55L3.5 9"/>'
   };
-  function pinIcon(cat) {
+  function pinIcon(cat, when) {
     return L.divIcon({ className: "ev-mpin", iconSize: [36, 36], popupAnchor: [0, -14],
-      html: '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICON[cat] || '<circle cx="12" cy="12" r="3"/>') + "</svg>" });
+      html: '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICON[cat] || '<circle cx="12" cy="12" r="3"/>') + "</svg>" + (when ? '<span class="ev-mpin-when">' + when + "</span>" : "") });
   }
   function drawMap() {
     if (!map || mapBox.hidden) return;
@@ -258,7 +258,8 @@
     grid.querySelectorAll(".ev-card:not([hidden])").forEach(function (c) {
       var ll = [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")];
       if (!ll[0]) return;
-      var m = L.marker(ll, { icon: pinIcon(c.getAttribute("data-cat")), title: c.querySelector(".ev-card-title").textContent });
+      var bd = c.querySelector(".ev-next-badge");
+      var m = L.marker(ll, { icon: pinIcon(c.getAttribute("data-cat"), bd && !bd.hidden ? bd.textContent : ""), title: c.querySelector(".ev-card-title").textContent });
       m.on("click", function () { choose(m, c); });
       pins.addLayer(m);
       pts.push(ll);
