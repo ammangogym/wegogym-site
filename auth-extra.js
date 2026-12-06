@@ -121,7 +121,8 @@
           input.select();
         } finally { go.disabled = false; go.textContent = "Continue"; }
       });
-      document.body.appendChild(dlg);
+      // Inside the page's main area so the code line is styled like every other code line.
+      (document.querySelector("main.wl") || document.body).appendChild(dlg);
       dlg.showModal();
       input.focus();
     });

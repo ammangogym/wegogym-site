@@ -447,9 +447,10 @@ html:not(.js) .js-only { display: none !important; }
 }
 /* The page-wide heading would be a second header above each step's own: the step title is the header */
 #br-title, .pt > #pt-title, .pt > .wl-lede { display: none; }
-/* A code is typed on a line, like the letters' gaps */
+/* A code is typed on a line, like the letters' gaps. The line is exactly as long as six digits:
+   six digit widths plus their spacing, with the spacing after the last digit clipped off. */
 .page-waitlist .wl input.br-code {
-  width: 10ch; max-width: 100%; padding: 2px 0 4px; border: 0; border-bottom: 1.5px solid rgba(17, 17, 17, .62); border-radius: 0;
+  width: calc(6ch + 1.8em); max-width: 100%; clip-path: inset(-4px .3em -4px 0); padding: 2px 0 4px; border: 0; border-bottom: 1.5px solid rgba(17, 17, 17, .62); border-radius: 0;
   background: transparent; font: 500 clamp(1.6rem, 3vw, 2.2rem) "Inter", system-ui, sans-serif; letter-spacing: .3em; color: #111;
 }
 .page-waitlist .wl input.br-code::placeholder { color: rgba(17, 17, 17, .4); }
