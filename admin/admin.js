@@ -4,7 +4,7 @@
  *   Businesses: every registered facility, with accept / decline / notes (0063's
  *     admin_record_venue_note), optional email to the business (admin-notify function),
  *     and the existing listing review (0028's admin_review_venue) once a listing is pending.
- *   Waitlist: numbers from 0063's admin_waitlist_stats, plus a CSV download.
+ *   Waitlist: numbers from 0063's admin_waitlist_stats, the waitlist's current questions, and a CSV download.
  *   Partnerships: organisers who applied on /partnerships/ (0067). Each application lists the
  *     events they run (one-off or repeating). An admin marks it contacted, approved or declined
  *     with a note (admin_set_partnership_status). Nothing here publishes an event.
@@ -235,9 +235,8 @@
 
   function signedOut() {
     saveSession(null);
-    state.venues = null; state.stats = null; state.wlBaseline = null; state.rows = null; state.places = null;
+    state.venues = null; state.stats = null; state.wlBaseline = null; state.rows = null; state.counts = null;
     closeDrawer();
-    closePlace();
     if (state.demo) { state.demo = false; $("wl-demo").setAttribute("aria-pressed", "false"); $("wl-csv").disabled = false; $("wl-latest-card").hidden = false; }
     show("view-login");
   }
@@ -943,7 +942,7 @@
   async function loadStats(quiet) {
     if (state.demo) {
       var demo = demoData();
-      state.rows = demo.rows; state.places = demo.places;
+      state.rows = demo.rows; state.counts = demo.counts;
       state.stats = demoStats(demo.rows);
       renderStats();
       return;
@@ -956,10 +955,10 @@
       $("wl-new").setAttribute("aria-label", diff + " new");
     }
     if (quiet && state.stats && s.total > state.stats.total) announce((s.total - state.stats.total) + " new waitlist sign-up(s).");
-    // The place numbers are worked out here from the sign-ups themselves (see PLACES below),
+    // City and "looking forward to" are counted here from the sign-ups themselves,
     // so they are only re-read when the number of sign-ups has changed.
     if (!state.rows || state.rows.length !== s.total) {
-      try { state.rows = await loadPlaceRows(); state.places = placeStats(state.rows); }
+      try { state.rows = await loadRows(); state.counts = signupCounts(state.rows); }
       catch (err) { if (!state.rows) alertMsg(messageFor(err)); }
     }
     state.stats = s;
@@ -1011,52 +1010,25 @@
         "Amsterdam": 5, "Edinburgh": 5, "Bristol": 5, "Austin": 4, "Dubai": 4, "Barcelona": 4, "Singapore": 3, "Boston": 4,
         "Melbourne": 3, "Lisbon": 3, "Madrid": 3, "Seattle": 3 }
     };
-    // Where they might train while away, by where they live (their own city is left out).
-    var TRAVEL = {
-      london: { "New York": 26, "NYC": 12, "Los Angeles": 16, "LA": 8, "San Francisco": 5, "Miami": 5, "Paris": 7, "Barcelona": 7,
-        "Lisbon": 6, "Amsterdam": 5, "Berlin": 4, "Dubai": 6, "Bali": 7, "Bangkok": 5, "Ibiza": 4, "Mallorca": 3, "Tulum": 2,
-        "Marrakech": 2, "Rome": 3, "Athens": 2, "Mykonos": 2, "Tokyo": 3, "Sydney": 2, "Cape Town": 2, "Phuket": 2,
-        "Copenhagen": 2, "Madrid": 2, "Milan": 2, "Manchester": 3, "Edinburgh": 2, "Singapore": 2, "Mexico City": 1.5 },
-      cali: { "London": 34, "london": 4, "New York": 22, "NYC": 12, "Los Angeles": 7, "LA": 3, "San Francisco": 5, "San Diego": 3,
-        "Miami": 5, "Austin": 3, "Las Vegas": 4, "Mexico City": 5, "Tulum": 5, "Cabo": 3, "Honolulu": 4, "Bali": 6, "Tokyo": 6,
-        "Paris": 5, "Barcelona": 4, "Lisbon": 3, "Bangkok": 3, "Sydney": 2, "Chicago": 2, "Seattle": 2, "Costa Rica": 2 },
-      ny: { "London": 36, "london": 4, "Los Angeles": 20, "LA": 10, "Miami": 8, "San Francisco": 4, "Paris": 5, "Barcelona": 4,
-        "Lisbon": 3, "Tulum": 4, "Mexico City": 3, "San Juan": 2, "Chicago": 3, "Austin": 2, "Bali": 4, "Tokyo": 4,
-        "Bangkok": 3, "Rome": 3, "Amsterdam": 3, "Boston": 3, "Washington DC": 2 },
-      other: { "London": 20, "New York": 14, "NYC": 4, "Los Angeles": 10, "Paris": 5, "Bali": 5, "Bangkok": 4, "Dubai": 4,
-        "Barcelona": 4, "Lisbon": 3, "Tokyo": 3, "Miami": 3 }
-    };
-    var SAME = { london: ["London", "london"], cali: ["Los Angeles", "LA"], ny: ["New York", "NYC"], other: [] };
     // What people do, then what they want to try, nudged by where they live.
     var DOES = { "Weightlifting": 30, "Running": 28, "Yoga": 20, "Pilates": 18, "Swimming": 14, "Cycling & spin": 12,
       "Functional fitness & CrossFit": 12, "Boxing": 10, "Football": 9, "Climbing & bouldering": 7, "Tennis": 7, "Padel": 5,
       "Dance & barre": 6, "Calisthenics": 5, "Basketball": 4, "Recovery & wellness": 6, "Rowing": 3, "Muay Thai": 3,
       "Brazilian Jiu-Jitsu": 3, "Kickboxing": 3, "Squash & badminton": 3, "Rugby": 2, "Netball": 1.5, "Cricket": 1.5,
-      "Volleyball": 2, "Gymnastics": 1, "Judo": 1, "Karate": 1, "Other": 2.5 };
+      "Volleyball": 2, "Gymnastics": 1, "Judo": 1, "Karate": 1 };
     var TRIES = { "Padel": 16, "Pilates": 18, "Boxing": 15, "Climbing & bouldering": 16, "Muay Thai": 10, "Yoga": 12,
       "Recovery & wellness": 12, "Dance & barre": 8, "Brazilian Jiu-Jitsu": 7, "Tennis": 8, "Swimming": 6,
       "Functional fitness & CrossFit": 6, "Calisthenics": 7, "Rowing": 4, "Kickboxing": 5, "Volleyball": 4, "Running": 4,
       "Weightlifting": 5, "Cycling & spin": 5, "Gymnastics": 2, "Judo": 1.5, "Karate": 1, "Squash & badminton": 3,
-      "Basketball": 2, "Football": 2, "Other": 2.5 };
+      "Basketball": 2, "Football": 2 };
     var LEAN = {
       london: { "Padel": 1.8, "Football": 1.6, "Netball": 2.5, "Cricket": 2.5, "Rugby": 2, "Functional fitness & CrossFit": 1.2 },
       cali: { "Yoga": 1.6, "Pilates": 1.5, "Volleyball": 2.2, "Climbing & bouldering": 1.5, "Brazilian Jiu-Jitsu": 1.6, "Football": 0.6, "Cricket": 0.2, "Netball": 0.2 },
       ny: { "Boxing": 1.7, "Pilates": 1.4, "Running": 1.3, "Cycling & spin": 1.6, "Basketball": 2, "Football": 0.6, "Cricket": 0.2, "Netball": 0.2 },
       other: {}
     };
-    // People who do these lean towards certain trips (yoga to Bali, Muay Thai to Thailand).
-    var TRIP_PULL = {
-      "Yoga": { "Bali": 2.5, "Tulum": 2, "Ibiza": 1.5, "Costa Rica": 2 },
-      "Recovery & wellness": { "Bali": 2, "Tulum": 1.6, "Marrakech": 1.5 },
-      "Pilates": { "Los Angeles": 1.2, "LA": 1.2, "Ibiza": 1.3 },
-      "Muay Thai": { "Bangkok": 9, "Phuket": 9 }, "Kickboxing": { "Bangkok": 3, "Phuket": 3 }, "Boxing": { "Bangkok": 1.6 },
-      "Brazilian Jiu-Jitsu": { "San Diego": 1.5, "Los Angeles": 1.2 },
-      "Volleyball": { "Los Angeles": 1.3, "San Diego": 1.5, "Honolulu": 1.6 },
-      "Swimming": { "Mallorca": 1.4, "Mykonos": 1.4, "Honolulu": 1.4 }
-    };
-    var OTHER = { "Surfing": 14, "Hyrox": 12, "Golf": 8, "Skiing": 6, "Hiking": 7, "Hot yoga": 6, "Pole fitness": 4,
-      "Ultimate frisbee": 3, "Lacrosse": 3, "Aerial yoga": 3, "surfing": 3, "hyrox": 3, "Sauna and cold plunge": 4,
-      "Spartan races": 2, "Trail running": 3, "Paddleboarding": 3, "Kayaking": 2, "Skateboarding": 2, "Horse riding": 2 };
+    var FORWARD = { "booking fitness and wellness sessions": 50, "finding people to exercise with": 40,
+      "hosting my own events": 15, "going to local events": 35 };
 
     // Sign-ups per day: a slow start that builds over two months, quieter at weekends,
     // with a couple of busier days when word spread.
@@ -1079,46 +1051,33 @@
         var region = pick(REGION);
         var does = pickSome(boost(DOES, LEAN[region]), [1, 1, 2, 2, 2, 3, 3, 4][Math.floor(rnd() * 8)]);
         var tries = pickSome(boost(TRIES, LEAN[region]), [0, 1, 1, 1, 2, 2, 3][Math.floor(rnd() * 7)], does);
-        var pull = {};
-        does.concat(tries).forEach(function (a) {
-          var p = TRIP_PULL[a] || {};
-          Object.keys(p).forEach(function (k) { pull[k] = (pull[k] || 1) * p[k]; });
-        });
-        var howMany = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4][Math.floor(rnd() * 12)];
-        var trips = pickSome(boost(TRAVEL[region], pull), howMany, SAME[region]);
+        var forward = pickSome(FORWARD, [1, 1, 2, 2, 3][Math.floor(rnd() * 5)]);
         var minute = ago === 0 ? Math.floor(rnd() * fraction * 1440) : Math.floor(rnd() * 1440);
         rows.push({
           created_at: new Date(date.getTime() + minute * 60000).toISOString(),
           day: date.toISOString().slice(0, 10),
-          home_city: rnd() < 0.88 ? pick(HOME[region]) : null,
-          regular_activities: does, interested_activities: tries, travel_destinations: trips,
-          other_regular_activity: does.indexOf("Other") >= 0 ? pick(OTHER) : null,
-          other_interested_activity: tries.indexOf("Other") >= 0 ? pick(OTHER) : null
+          home_city: pick(HOME[region]),
+          regular_activities: does, interested_activities: tries, looking_forward: forward
         });
       }
     }
     rows.sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
-    demoCache = { day: today, rows: rows, places: placeStats(rows) };
+    demoCache = { day: today, rows: rows, counts: signupCounts(rows) };
     return demoCache;
   }
 
   function demoStats(rows) {
     var today = londonDay(new Date());
     function daysAgo(n) { return new Date(new Date(today + "T12:00:00Z").getTime() - n * 86400000).toISOString().slice(0, 10); }
-    var perDay = {}, reg = {}, int = {}, other = {}, otherLabel = {};
+    var perDay = {}, reg = {}, int = {};
     function add(map, k) { map[k] = (map[k] || 0) + 1; }
     rows.forEach(function (r) {
       add(perDay, r.day);
       r.regular_activities.forEach(function (a) { add(reg, a); });
       r.interested_activities.forEach(function (a) { add(int, a); });
-      [r.other_regular_activity, r.other_interested_activity].forEach(function (o) {
-        if (!o) return;
-        var k = o.trim().toLowerCase(); add(other, k);
-        otherLabel[k] = otherLabel[k] || {}; add(otherLabel[k], o.trim());
-      });
     });
-    function sorted(map, label) {
-      return Object.keys(map).map(function (k) { return { label: label ? label(k) : k, count: map[k] }; })
+    function sorted(map) {
+      return Object.keys(map).map(function (k) { return { label: k, count: map[k] }; })
         .sort(function (a, b) { return b.count - a.count || (a.label < b.label ? -1 : 1); });
     }
     function between(from, to) { var n = 0; for (var i = from; i < to; i++) n += perDay[daysAgo(i)] || 0; return n; }
@@ -1126,11 +1085,7 @@
     for (var i = state.days - 1; i >= 0; i--) by.push({ day: daysAgo(i), count: perDay[daysAgo(i)] || 0 });
     return {
       total: rows.length, today: between(0, 1), last7: between(0, 7), prev7: between(7, 14), last30: between(0, 30),
-      by_day: by, regular: sorted(reg), interested: sorted(int),
-      other_text: sorted(other, function (k) {
-        var m = otherLabel[k]; return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0];
-      }).slice(0, 30),
-      latest: []
+      by_day: by, regular: sorted(reg), interested: sorted(int)
     };
   }
   function londonDay(d) { return d.toLocaleDateString("en-CA", { timeZone: TZ }); }
@@ -1140,15 +1095,17 @@
     $("wl-demo").setAttribute("aria-pressed", String(on));
     $("wl-csv").disabled = on;
     $("wl-latest-card").hidden = on;
-    state.rows = null; state.places = null; state.stats = null;
-    closePlace();
+    state.rows = null; state.counts = null; state.stats = null;
     loadStats(false).catch(function (err) { alertMsg(messageFor(err)); });
   }
 
-  async function loadPlaceRows() {
+  // The questions the waitlist asks today (see /waitlist/).
+  var WL_COLS = ["created_at", "title", "first_name", "last_name", "email", "home_city",
+    "regular_activities", "interested_activities", "looking_forward", "username"];
+  async function loadRows() {
     var rows = [], page = 1000;
     for (var off = 0; ; off += page) {
-      var chunk = await http("/rest/v1/waitlist_signups?select=home_city,travel_destinations,regular_activities,interested_activities" +
+      var chunk = await http("/rest/v1/waitlist_signups?select=" + WL_COLS.join(",") +
         "&order=created_at.desc&limit=" + page + "&offset=" + off) || [];
       rows = rows.concat(chunk);
       if (chunk.length < page) return rows;
@@ -1217,106 +1174,26 @@
     return { key: keep.join(" "), label: null, spelling: original.split(",")[0].trim() };
   }
 
-  // Everything the place cards and the place window show, from the raw sign-ups.
-  function placeStats(rows) {
-    var groups = {};
-    function group(p) {
-      var g = groups[p.key];
-      if (!g) g = groups[p.key] = { key: p.key, label: p.label, spellings: {}, wantTo: 0, live: 0, acts: {} };
-      if (!p.label) g.spellings[p.spelling] = (g.spellings[p.spelling] || 0) + 1;
-      return g;
-    }
-    var withDest = 0;
+  // City (one city however it was typed) and "looking forward to", from the raw sign-ups.
+  function signupCounts(rows) {
+    var cities = {}, forward = {};
     rows.forEach(function (r) {
-      var acts = {};
-      (r.regular_activities || []).concat(r.interested_activities || []).forEach(function (a) { if (a && a !== "Other") acts[a] = true; });
-      var seen = {};
-      (r.travel_destinations || []).forEach(function (d) {
-        var p = placeOf(d);
-        if (!p || seen[p.key]) return;
-        seen[p.key] = true;
-        var g = group(p);
-        g.wantTo++;
-        Object.keys(acts).forEach(function (a) { g.acts[a] = (g.acts[a] || 0) + 1; });
-      });
-      if (Object.keys(seen).length) withDest++;
-      var home = placeOf(r.home_city);
-      if (home) group(home).live++;
-    });
-    var list = Object.keys(groups).map(function (k) {
-      var g = groups[k];
-      if (!g.label) {
-        g.label = Object.keys(g.spellings).sort(function (a, b) { return g.spellings[b] - g.spellings[a] || (a < b ? -1 : 1); })[0];
+      var p = placeOf(r.home_city);
+      if (p) {
+        var g = cities[p.key] || (cities[p.key] = { label: p.label, spellings: {}, count: 0 });
+        if (!p.label) g.spellings[p.spelling] = (g.spellings[p.spelling] || 0) + 1;
+        g.count++;
       }
-      g.activities = Object.keys(g.acts).map(function (a) { return { label: a, count: g.acts[a] }; })
-        .sort(function (a, b) { return b.count - a.count || (a.label < b.label ? -1 : 1); });
-      return g;
+      (r.looking_forward || []).forEach(function (f) { forward[f] = (forward[f] || 0) + 1; });
     });
-    function by(field) {
-      return list.filter(function (g) { return g[field] > 0; })
-        .sort(function (a, b) { return b[field] - a[field] || (a.label < b.label ? -1 : 1); });
-    }
-    return { withDest: withDest, train: by("wantTo"), live: by("live") };
-  }
-
-  // ----- Place and activity: a short list of cities, each opening a window -----
-  var PLACES_SHOWN = 8;
-  function renderPlaces() {
-    var ol = $("wl-combos");
-    ol.textContent = "";
-    var train = state.places ? state.places.train : [];
-    if (!state.places) { ol.appendChild(h("li", { class: "wgg-bars-empty", text: "Could not load. It will try again shortly." })); return; }
-    if (!train.length) { ol.appendChild(h("li", { class: "wgg-bars-empty", text: "Nothing yet." })); return; }
-    train.slice(0, PLACES_SHOWN).forEach(function (g) {
-      var top = g.activities.slice(0, 3).map(function (a) { return a.label; }).join(", ");
-      ol.appendChild(h("li", {}, [h("button", { type: "button", class: "wgg-place", onclick: function (e) { openPlace(g.key, e.currentTarget); } }, [
-        h("span", { class: "wgg-place-name", text: g.label }),
-        h("span", { class: "wgg-bar-num", text: fmtNum(g.wantTo) + (g.wantTo === 1 ? " person" : " people") }),
-        h("span", { class: "wgg-place-top", text: top || "No activities picked" })
-      ])]));
-    });
-    if (train.length > PLACES_SHOWN) {
-      ol.appendChild(h("li", {}, [h("button", { type: "button", class: "wgg-btn wgg-btn-ghost wgg-btn-sm",
-        onclick: function (e) { openPlace(train[PLACES_SHOWN].key, e.currentTarget); } }, ["See all " + fmtNum(train.length) + " places"])]));
-    }
-  }
-
-  function openPlace(key, opener) {
-    state.placeKey = key;
-    if (opener) state.placeOpener = opener;
-    $("place-modal").hidden = false;
-    document.body.style.overflow = "hidden";
-    renderPlace();
-    $("pm-name").focus();
-  }
-  function closePlace() {
-    if ($("place-modal").hidden) return;
-    $("place-modal").hidden = true;
-    document.body.style.overflow = "";
-    state.placeKey = null;
-    if (state.placeOpener && document.body.contains(state.placeOpener)) state.placeOpener.focus();
-  }
-  function stepPlace(by) {
-    var train = state.places.train;
-    var i = train.findIndex(function (g) { return g.key === state.placeKey; });
-    var next = train[(i + by + train.length) % train.length];
-    if (next) { state.placeKey = next.key; renderPlace(); }
-  }
-  function renderPlace() {
-    if ($("place-modal").hidden || !state.places) return;
-    var train = state.places.train;
-    var i = train.findIndex(function (g) { return g.key === state.placeKey; });
-    if (i < 0) { closePlace(); return; }
-    var g = train[i];
-    $("pm-name").textContent = g.label;
-    $("pm-pos").textContent = (i + 1) + " of " + train.length;
-    var sel = $("pm-select");
-    sel.textContent = "";
-    train.forEach(function (x) { sel.appendChild(h("option", { value: x.key, selected: x.key === g.key, text: x.label + " (" + fmtNum(x.wantTo) + ")" })); });
-    $("pm-prev").disabled = $("pm-next").disabled = train.length < 2;
-    $("pm-summary").textContent = fmtNum(g.wantTo) + (g.wantTo === 1 ? " person wants" : " people want") + " to train here" +
-      (g.live ? ", and " + fmtNum(g.live) + " live here" : "") + ". What they do or want to try:";
-    bars($("pm-acts"), g.activities, g.wantTo);
+    function desc(a, b) { return b.count - a.count || (a.label < b.label ? -1 : 1); }
+    return {
+      live: Object.keys(cities).map(function (k) {
+        var g = cities[k];
+        return { label: g.label || Object.keys(g.spellings).sort(function (a, b) { return g.spellings[b] - g.spellings[a] || (a < b ? -1 : 1); })[0], count: g.count };
+      }).sort(desc),
+      forward: Object.keys(forward).map(function (k) { return { label: k, count: forward[k] }; }).sort(desc)
+    };
   }
 
   function renderStats() {
@@ -1341,29 +1218,27 @@
     drawChart(s.by_day || []);
     bars($("wl-regular"), s.regular, s.total);
     bars($("wl-interested"), s.interested, s.total);
-    var P = state.places;
-    function asBars(list, field) { return list.map(function (g) { return { label: g.label, count: g[field] }; }); }
-    var withDest = P ? P.withDest : s.with_destination;
-    $("wl-dest-note").textContent = fmtNum(withDest) + " of " + fmtNum(s.total) + " named at least one place.";
-    bars($("wl-dest"), P ? asBars(P.train, "wantTo") : s.destinations, withDest);
-    bars($("wl-home"), P ? asBars(P.live, "live") : s.home_cities, null);
-    renderPlaces();
-    renderPlace();
-    bars($("wl-other"), s.other_text, null);
+    var C = state.counts;
+    bars($("wl-forward"), C ? C.forward : [], s.total);
+    bars($("wl-home"), C ? C.live : s.home_cities, null);
 
     var tb = $("wl-latest");
     tb.textContent = "";
-    (s.latest || []).forEach(function (r) {
+    var latest = (state.rows || []).slice(0, 25);
+    latest.forEach(function (r) {
       var fresh = state.wlOpenedAt && r.created_at > state.wlOpenedAt;
       tb.appendChild(h("tr", { class: fresh ? "is-new" : "" }, [
         h("td", { text: fmtDateTime(r.created_at) }),
+        h("td", { text: [r.title, r.first_name, r.last_name].filter(Boolean).join(" ") }),
         h("td", {}, [h("a", { href: "mailto:" + r.email, text: r.email })]),
+        h("td", { text: r.home_city || "" }),
         h("td", { text: (r.regular_activities || []).join(", ") }),
         h("td", { text: (r.interested_activities || []).join(", ") }),
-        h("td", { text: (r.travel_destinations || []).concat(r.home_city ? ["home: " + r.home_city] : []).join(", ") })
+        h("td", { text: (r.looking_forward || []).join(", ") }),
+        h("td", { text: r.username ? "@" + r.username : "" })
       ]));
     });
-    if (!(s.latest || []).length) tb.appendChild(h("tr", {}, [h("td", { colspan: "5", class: "wgg-muted", text: "No sign-ups yet." })]));
+    if (!latest.length) tb.appendChild(h("tr", {}, [h("td", { colspan: "8", class: "wgg-muted", text: "No sign-ups yet." })]));
   }
 
   function bars(ol, items, of) {
@@ -1441,8 +1316,7 @@
     state.busy = true;
     var b = e.currentTarget; b.disabled = true; b.textContent = "Preparing…";
     try {
-      var cols = ["created_at", "email", "home_city", "regular_activities", "interested_activities",
-        "travel_destinations", "other_regular_activity", "other_interested_activity"];
+      var cols = WL_COLS;
       var rows = [], page = 1000;
       for (var off = 0; ; off += page) {
         var chunk = await http("/rest/v1/waitlist_signups?select=" + cols.join(",") + "&order=created_at.desc&limit=" + page + "&offset=" + off);
@@ -1522,14 +1396,8 @@
     document.querySelectorAll("#drawer [data-close]").forEach(function (b) { b.addEventListener("click", closeDrawer); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !$("pt-drawer").hidden) { closePtDrawer(); return; }
-      if (e.key === "Escape" && !$("place-modal").hidden) { closePlace(); return; }
       if (e.key === "Escape" && !$("drawer").hidden) closeDrawer();
-      if (!$("place-modal").hidden && e.target.tagName !== "SELECT" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) stepPlace(e.key === "ArrowLeft" ? -1 : 1);
     });
-    document.querySelectorAll("#place-modal [data-close]").forEach(function (b) { b.addEventListener("click", closePlace); });
-    $("pm-prev").addEventListener("click", function () { stepPlace(-1); });
-    $("pm-next").addEventListener("click", function () { stepPlace(1); });
-    $("pm-select").addEventListener("change", function (e) { state.placeKey = e.target.value; renderPlace(); });
     document.querySelectorAll("#wl-range button").forEach(function (b) {
       b.addEventListener("click", function () {
         state.days = Number(b.dataset.days);

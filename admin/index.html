@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261122a">
-  <script src="/admin/admin.js?v=20261122a" defer></script>
+  <link rel="stylesheet" href="/admin/admin.css?v=20261209a">
+  <script src="/admin/admin.js?v=20261209a" defer></script>
 </head>
 <body>
   <header class="wgg-header">
@@ -164,46 +164,22 @@
     </section>
 
     <div class="wgg-grid">
-      <section class="wgg-card"><h2>Do regularly</h2><ol class="wgg-bars" id="wl-regular"></ol></section>
+      <section class="wgg-card"><h2>Activities they do</h2><ol class="wgg-bars" id="wl-regular"></ol></section>
       <section class="wgg-card"><h2>Want to try</h2><ol class="wgg-bars" id="wl-interested"></ol></section>
-      <section class="wgg-card"><h2>Places they want to train</h2><p class="wgg-muted wgg-small" id="wl-dest-note"></p><ol class="wgg-bars" id="wl-dest"></ol></section>
-      <section class="wgg-card"><h2>Where they live</h2><p class="wgg-muted wgg-small">Only people who gave a home city.</p><ol class="wgg-bars" id="wl-home"></ol></section>
-      <section class="wgg-card"><h2>Place and activity</h2><p class="wgg-muted wgg-small">Tap a place to see what the people who want to train there do or want to try.</p><ol class="wgg-places" id="wl-combos"></ol></section>
-      <section class="wgg-card"><h2>&ldquo;Other&rdquo; answers</h2><ol class="wgg-bars" id="wl-other"></ol></section>
+      <section class="wgg-card"><h2>Looking forward to</h2><ol class="wgg-bars" id="wl-forward"></ol></section>
+      <section class="wgg-card"><h2>City</h2><p class="wgg-muted wgg-small">The city they spend most of their time in.</p><ol class="wgg-bars" id="wl-home"></ol></section>
     </div>
 
     <section class="wgg-card" id="wl-latest-card">
       <h2>Latest sign-ups</h2>
       <div class="wgg-table-wrap">
         <table class="wgg-table">
-          <thead><tr><th scope="col">When</th><th scope="col">Email</th><th scope="col">Does</th><th scope="col">Wants to try</th><th scope="col">Places</th></tr></thead>
+          <thead><tr><th scope="col">When</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">City</th><th scope="col">Does</th><th scope="col">Wants to try</th><th scope="col">Looking forward to</th><th scope="col">Username</th></tr></thead>
           <tbody id="wl-latest"></tbody>
         </table>
       </div>
     </section>
   </main>
-
-  <!-- ONE PLACE: what people who want to train there do or want to try -->
-  <div class="wgg-modal" id="place-modal" hidden>
-    <div class="wgg-drawer-backdrop" data-close></div>
-    <section class="wgg-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pm-name">
-      <div class="wgg-drawer-head">
-        <h2 id="pm-name" tabindex="-1"></h2>
-        <button type="button" class="wgg-btn wgg-btn-ghost wgg-btn-sm" data-close>Close</button>
-      </div>
-      <div class="wgg-modal-nav">
-        <button type="button" class="wgg-btn wgg-btn-secondary wgg-btn-sm" id="pm-prev" aria-label="Previous place">&larr;</button>
-        <label class="visually-hidden" for="pm-select">Go to place</label>
-        <select id="pm-select"></select>
-        <button type="button" class="wgg-btn wgg-btn-secondary wgg-btn-sm" id="pm-next" aria-label="Next place">&rarr;</button>
-        <span class="wgg-muted wgg-small" id="pm-pos"></span>
-      </div>
-      <div class="wgg-drawer-body">
-        <p class="wgg-muted" id="pm-summary"></p>
-        <ol class="wgg-bars wgg-gap-sm" id="pm-acts"></ol>
-      </div>
-    </section>
-  </div>
 
   <main class="wgg-login" id="view-offline" hidden>
     <h1>Admin is not set up</h1>
