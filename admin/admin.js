@@ -1027,7 +1027,7 @@
       ny: { "Boxing": 1.7, "Pilates": 1.4, "Running": 1.3, "Cycling & spin": 1.6, "Basketball": 2, "Football": 0.6, "Cricket": 0.2, "Netball": 0.2 },
       other: {}
     };
-    var FORWARD = { "booking fitness and wellness sessions": 50, "finding people to exercise with": 40,
+    var FORWARD = { "discounted fitness and wellness sessions": 50, "finding people to exercise with": 40,
       "hosting my own events": 15, "going to local events": 35 };
 
     // Sign-ups per day: a slow start that builds over two months, quieter at weekends,
