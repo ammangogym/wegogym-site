@@ -284,3 +284,6 @@ img { display: block; max-width: 100%; }
 .ev-holcheck-btns a, .ev-holcheck-btns button { font-weight: 700; font-size: .95rem; padding: 11px 18px; border-radius: 999px; text-decoration: none; cursor: pointer; }
 .ev-holcheck-go { color: #fff; background: var(--accent-ev, #2B2F36); }
 .ev-holcheck-btns button { border: 1px solid var(--line); background: transparent; color: var(--text); }
+
+.ev-search { font: inherit; font-size: .95rem; color: var(--text); background: transparent; border: 1px solid var(--line, rgba(255,255,255,.25)); border-radius: 999px; padding: 9px 16px; min-width: 240px; flex: 1 1 240px; max-width: 360px; }
+.ev-search:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

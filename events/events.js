@@ -347,6 +347,8 @@
   var chosen = { when: "all", cat: "all", region: "all", by: "all" };
   var empty = document.querySelector(".ev-empty");
   var dateInput = document.getElementById("ev-date");
+  var searchBox = document.getElementById("ev-search");
+  if (searchBox) searchBox.addEventListener("input", function () { apply(); syncButtons(); });
   if (dateInput) dateInput.min = iso(today0);
   // Carry a chosen date onto each event link, so the event page can show the holiday check for that date.
   function linkDate(day) {
@@ -376,7 +378,8 @@
   function apply() {
     var shown = 0;
     grid.querySelectorAll(".ev-card").forEach(function (card) {
-      var show = onDay(card) && (chosen.cat === "all" || card.getAttribute("data-cat") === chosen.cat) &&
+      var q = searchBox ? searchBox.value.trim().toLowerCase() : "";
+      var show = onDay(card) && q.split(/\s+/).every(function (w) { return (card.getAttribute("data-q") || "").indexOf(w) >= 0; }) && (chosen.cat === "all" || card.getAttribute("data-cat") === chosen.cat) &&
         (chosen.region === "all" || card.getAttribute("data-region") === chosen.region) &&
         (chosen.by === "all" || card.getAttribute("data-by") === chosen.by);
       card.hidden = !show;
@@ -434,6 +437,7 @@
       d.querySelector(".ev-dd-btn").classList.toggle("is-set", !!set);
       if (set) any = true;
     });
+    if (searchBox && searchBox.value) any = true;
     if (clear) clear.hidden = !any;
   }
   dds.forEach(function (d) {
@@ -468,6 +472,7 @@
     if (open) open.querySelector(".ev-dd-btn").focus();
   });
   if (clear) clear.addEventListener("click", function () {
+    if (searchBox) searchBox.value = "";
     dds.forEach(function (d) { var all = d.querySelector('.ev-chip[data-filter="all"]'); if (all) all.click(); });
     syncButtons();
   });
