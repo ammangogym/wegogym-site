@@ -290,6 +290,7 @@
     // Tree pose: standing on one leg, other foot at the knee, hands joined above the head
     yoga: '<circle class="dot" cx="12" cy="5.5" r="1.8"/><path d="M12 9L6.5 6.5L11 1.5M12 9l5.5-2.5L13 1.5M12 9v5.5M12 14.5V22M12 14.5l5.5 1l-5 3"/>',
     skating: '<path d="M5.905 5h3.418a1 1 0 0 1 .928.629l1.143 2.856a3 3 0 0 0 2.207 1.83l4.717.926a2.084 2.084 0 0 1 1.682 2.045v.714a1 1 0 0 1-1 1H5.105a1 1 0 0 1-1-1.1l.8-8a1 1 0 0 1 1-.9z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
+    wellness: '<path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12v-2h-4.014c-9 0-11.986 4-12 9c0 1 0 3 2 5h3z"/>',
     sport: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4.76 3.45L15 16H9l-1.76-5.55zM12 7V3m3 13l2.5 3m-.74-8.55l3.74-1.45m-11.44 7.05L6.5 19m.74-8.55L3.5 9"/>'
   };
   function pinIcon(cat, when) {
