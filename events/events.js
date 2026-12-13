@@ -16,15 +16,22 @@
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   // A rule can list breaks the organiser has announced: "paused": [{"from": "2026-12-18", "to": "2027-01-11"}] (both days included).
   function pausedOn(r, day) { return (r.paused || []).some(function (p) { return day >= p.from && day <= p.to; }); }
-  // Every session in the next 8 days that has not finished yet, soonest first.
+  // A fortnightly rule has "every": 2 and "from": the date of one session; the weeks in between are off.
+  function inPhase(r, day) {
+    if (!r.every) return true;
+    var a = r.from.split("-"), b = day.split("-");
+    var weeks = Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 6048e5);
+    return ((weeks % r.every) + r.every) % r.every === 0;
+  }
+  // The next week of sessions (two weeks for a fortnightly rule) that have not finished yet, soonest first.
   function occurrences(rules) {
     var out = [];
     rules.forEach(function (r) {
       var a = hm(r.time), b = r.end ? hm(r.end) : [a[0] + 1, a[1]];
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 7 * (r.every || 1) + 1; i++) {
         var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, a[0], a[1]);
         var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, b[0], b[1]);
-        if (d.getDay() === r.weekday && end >= now && !pausedOn(r, iso(d))) out.push(d);
+        if (d.getDay() === r.weekday && end >= now && inPhase(r, iso(d)) && !pausedOn(r, iso(d))) out.push(d);
       }
     });
     return out.sort(function (x, y) { return x - y; });
@@ -158,14 +165,14 @@
       "END:VTIMEZONE"];
     var made = new Date();
     info.rules.forEach(function (r, i) {
-      var first = occurrences([{ weekday: r.wd, time: r.t, end: r.end }])[0];
+      var first = occurrences([{ weekday: r.wd, time: r.t, end: r.end, every: r.every, from: r.start }])[0];
       if (!first) return;
       var b = r.end ? hm(r.end) : [first.getHours() + 1, first.getMinutes()];
       var end = new Date(first.getFullYear(), first.getMonth(), first.getDate(), b[0], b[1]);
       lines.push("BEGIN:VEVENT", "UID:" + info.url.replace(/\W+/g, "-") + "-" + i + "@wegogym.club",
         "DTSTAMP:" + made.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
         "DTSTART;TZID=Europe/London:" + stamp(first), "DTEND;TZID=Europe/London:" + stamp(end),
-        "RRULE:FREQ=WEEKLY;BYDAY=" + r.d, "SUMMARY:" + esc(info.title), "LOCATION:" + esc(info.loc),
+        "RRULE:FREQ=WEEKLY;" + (r.every ? "INTERVAL=" + r.every + ";" : "") + "BYDAY=" + r.d, "SUMMARY:" + esc(info.title), "LOCATION:" + esc(info.loc),
         "DESCRIPTION:" + esc("Free. Check with the organiser before you go: " + info.url), "URL:" + info.url, "END:VEVENT");
     });
     lines.push("END:VCALENDAR");
@@ -382,10 +389,10 @@
   function onDay(card) {
     if (chosen.when === "all") return true;
     if (chosen.when.indexOf("date:") === 0) {
-      // A chosen date: any event that runs weekly on that weekday shows up.
+      // A chosen date: any event that runs on that weekday shows up (in its week, for a fortnightly rule).
       // Announced breaks ("paused") are skipped. A one-off rule has a "date" and matches only that day.
       var day = chosen.when.slice(5), p = day.split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
-      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && !pausedOn(r, day); });
+      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && inPhase(r, day) && !pausedOn(r, day); });
     }
     return (card._occ || []).some(function (d) {
       var n = dayDiff(d), wd = d.getDay();
