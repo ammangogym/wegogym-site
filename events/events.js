@@ -129,7 +129,7 @@
       p2.textContent = "Please confirm with " + (hostEl ? hostEl.textContent.trim() : "the organiser") + " that it runs on the day you plan to go.";
       dlg.appendChild(p2);
       var btns = document.createElement("div"); btns.className = "ev-holcheck-btns";
-      if (cta) { var go = document.createElement("a"); go.href = cta.href; go.target = "_blank"; go.rel = "noopener"; go.className = "ev-holcheck-go"; go.textContent = "Check with the organiser"; btns.appendChild(go); }
+      if (cta) { var go = document.createElement("a"); go.href = cta.href; go.target = "_blank"; go.rel = "noopener"; go.className = "ev-holcheck-go"; go.textContent = "Check with the organiser"; if (cta.dataset.age) go.dataset.age = cta.dataset.age; btns.appendChild(go); }
       var ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Got it";
       ok.addEventListener("click", function () { dlg.close(); });
       btns.appendChild(ok); dlg.appendChild(btns);
@@ -139,6 +139,31 @@
       ok.focus();
     }
   }
+
+  // Event page: an event with an age limit asks the visitor to confirm it before sending them to the organiser.
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[data-age]");
+    if (!a || !window.HTMLDialogElement) return;
+    ev.preventDefault();
+    var open = document.querySelector("dialog[open]"); if (open) open.close();
+    var dlg = document.createElement("dialog"), age = a.dataset.age;
+    dlg.className = "ev-holcheck";
+    dlg.setAttribute("aria-labelledby", "ev-age-h");
+    var h = document.createElement("h2"); h.id = "ev-age-h"; h.textContent = "This event is for ages " + age + "+";
+    var p = document.createElement("p"); p.textContent = "The organiser runs it for people aged " + age + " and over. Please confirm this before you go on.";
+    var btns = document.createElement("div"); btns.className = "ev-holcheck-btns";
+    var go = document.createElement("a"); go.href = a.href; go.target = "_blank"; go.rel = "noopener"; go.className = "ev-holcheck-go";
+    go.textContent = "I'm " + age + " or over, continue";
+    go.addEventListener("click", function () { dlg.close(); });
+    var no = document.createElement("button"); no.type = "button"; no.textContent = "Go back";
+    no.addEventListener("click", function () { dlg.close(); });
+    btns.appendChild(go); btns.appendChild(no);
+    dlg.appendChild(h); dlg.appendChild(p); dlg.appendChild(btns);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    no.focus();
+  });
 
   // Share
   var share = document.querySelector("[data-share]");
