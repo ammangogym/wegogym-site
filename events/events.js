@@ -228,15 +228,28 @@
 
   // Map view: Leaflet loads only when someone first opens it, and pins whatever cards the filters leave showing.
   // Nearby events group into a bubble with a count; zooming in splits them into pins with a category icon.
-  var mapBox = document.querySelector(".ev-mapview"), viewBox = document.querySelector(".ev-view"), pick = document.querySelector(".ev-mappick"), map, pins, picked;
+  var mapBox = document.querySelector(".ev-mapview"), viewBox = document.querySelector(".ev-view"), pick = document.querySelector(".ev-mappick"), map, pins, picked, pop, popT;
+  // With a mouse, event links on the map open in a new tab so the map stays put; on touch they open in place
+  var mouse = matchMedia("(hover: hover)").matches;
+  function cardLink(card) {
+    var a = card.querySelector("a").cloneNode(true);
+    if (mouse) { a.target = "_blank"; a.rel = "noopener"; }
+    return a;
+  }
   // Tapping a pin shows that event as a card under the map, and marks the pin
   function choose(marker, card) {
     if (picked && picked.getElement()) picked.getElement().classList.remove("is-picked");
     picked = marker; pick.innerHTML = "";
     if (!card) { pick.hidden = true; return; }
     marker.getElement().classList.add("is-picked");
-    pick.appendChild(card.querySelector("a").cloneNode(true)); pick.hidden = false;
+    pick.appendChild(cardLink(card)); pick.hidden = false;
   }
+  // The small window over a pin: opens on hover with a mouse, on tap with touch
+  function peek(ll, card) {
+    clearTimeout(popT);
+    pop.setLatLng(ll).setContent(cardLink(card)).openOn(map);
+  }
+  function unpeek() { clearTimeout(popT); popT = setTimeout(function () { map.closePopup(pop); }, 250); }
   // Category icons: Tabler Icons (MIT, tabler.io/icons), except yoga
   var CAT_ICON = {
     running: '<circle cx="13" cy="4" r="1"/><path d="M4 17l5 1l.75-1.5M15 21v-4l-4-3l1-6M7 12V9l5-1l3 3l3 1"/>',
@@ -253,14 +266,18 @@
   }
   function drawMap() {
     if (!map || mapBox.hidden) return;
-    pins.clearLayers(); choose(null);
+    pins.clearLayers(); choose(null); map.closePopup();
     var pts = [];
     grid.querySelectorAll(".ev-card:not([hidden])").forEach(function (c) {
       var ll = [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")];
       if (!ll[0]) return;
       var bd = c.querySelector(".ev-next-badge");
       var m = L.marker(ll, { icon: pinIcon(c.getAttribute("data-cat"), bd && !bd.hidden ? bd.textContent : ""), title: c.querySelector(".ev-card-title").textContent });
-      m.on("click", function () { choose(m, c); });
+      m.on("click", function () {
+        choose(m, c);
+        if (mouse) window.open(c.querySelector("a").href, "_blank", "noopener"); else peek(ll, c);
+      });
+      if (mouse) { m.on("mouseover", function () { peek(ll, c); }); m.on("mouseout", unpeek); }
       pins.addLayer(m);
       pts.push(ll);
     });
@@ -286,6 +303,10 @@
           else map.panBy([e.deltaX, e.deltaY], { animate: false });
         }, { passive: false });
         map.on("click", function () { choose(null); });
+        pop = L.popup({ className: "ev-mpop", closeButton: false, autoPan: !mouse, minWidth: 250, maxWidth: 250, offset: [0, -8] });
+        // Moving the mouse from the pin onto the window keeps it open, so its link can be clicked
+        mapBox.addEventListener("mouseover", function (e) { if (e.target.closest(".ev-mpop")) clearTimeout(popT); });
+        mapBox.addEventListener("mouseout", function (e) { if (mouse && e.target.closest(".ev-mpop")) unpeek(); });
         // Two levels of bubbles, then single pins: the whole-London view, one level in, then every event on its own.
         // "split" is the zoom where bubbles stop, set from how all of London fits this screen.
         var all = Array.prototype.map.call(grid.querySelectorAll(".ev-card"), function (c) { return [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")]; });
@@ -379,7 +400,7 @@
     var shown = 0;
     grid.querySelectorAll(".ev-card").forEach(function (card) {
       var q = searchBox ? searchBox.value.trim().toLowerCase() : "";
-      var show = onDay(card) && q.split(/\s+/).every(function (w) { return (card.getAttribute("data-q") || "").indexOf(w) >= 0; }) && (chosen.cat === "all" || card.getAttribute("data-cat") === chosen.cat) &&
+      var show = onDay(card) && q.split(/\s+/).every(function (w) { return (card.getAttribute("data-q") || "").indexOf(w) >= 0; }) && (chosen.cat === "all" || (card.getAttribute("data-cats") || "").split(" ").indexOf(chosen.cat) >= 0) &&
         (chosen.region === "all" || card.getAttribute("data-region") === chosen.region) &&
         (chosen.by === "all" || card.getAttribute("data-by") === chosen.by);
       card.hidden = !show;
