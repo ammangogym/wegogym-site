@@ -100,3 +100,25 @@
 .page-waitlist .wl .pt-event-letter .letter input[id$="-price"].gap[class] { min-width: .6em; }
 .pt-event-letter .letter .letter-note[hidden] { display: none; }
 .pt-combined .pt-planner { margin-top: clamp(32px, 5vw, 56px); }
+
+/* Your team (optional): written as letters like the events, shown as Organisers on the event page */
+.pt-team { margin-top: clamp(36px, 5vw, 56px); }
+.pt-team-title { font-family: "Avant Garde Bold", "Century Gothic", sans-serif; font-size: 1.6rem; letter-spacing: -.01em; margin-bottom: 6px; }
+.pt-team-title .letter-soft { font-size: 1rem; }
+.pt-team > .wl-hint { margin-bottom: 20px; max-width: 60ch; }
+.pt-person-photo { display: flex; align-items: center; gap: 14px; }
+.pt-person-photo .btn { cursor: pointer; }
+.pt-person-pic { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; }
+.pt-person-pic[hidden] { display: none; }
+.pt-team-person { padding-top: 12px; }
+.pt-team-person .pt-person-pic { width: 56px; height: 56px; margin-bottom: 6px; }
+
+/* Event photos: small 4:5 thumbnails in the sentence, each with a remove button */
+.pt-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pt-thumbs { display: contents; }
+.pt-thumb { position: relative; width: 64px; aspect-ratio: 4 / 5; flex: none; }
+.pt-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block; }
+.pt-thumb-x { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); font-size: 1rem; line-height: 1; cursor: pointer; }
+.pt-photos .btn { cursor: pointer; }
+.pt-photos .btn[hidden] { display: none; }
+.pt-preview-pic { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; max-height: 320px; }

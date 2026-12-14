@@ -746,6 +746,18 @@
   // An application can be corrected until it is approved or declined.
   function ptEditable(a) { return a.status === "new" || a.status === "contacted"; }
 
+  // Pictures in the private partnership-photos bucket (0116): placeholders now, signed links after.
+  function ptPic(path, cls) { return h("img", { class: cls, alt: "", "data-pt-path": path }); }
+  async function signPtPics(root) {
+    var imgs = Array.prototype.slice.call(root.querySelectorAll("img[data-pt-path]"));
+    if (!imgs.length) return;
+    try {
+      var signed = await http("/storage/v1/object/sign/partnership-photos", { method: "POST",
+        json: { expiresIn: 3600, paths: imgs.map(function (i) { return i.getAttribute("data-pt-path"); }) } });
+      (signed || []).forEach(function (s, n) { if (s && s.signedURL && imgs[n]) imgs[n].src = CONFIG.url + "/storage/v1" + s.signedURL; });
+    } catch (e) { imgs.forEach(function (i) { i.alt = "Photo could not be loaded"; }); }
+  }
+
   function renderPartnership() {
     var a = (state.partnerships || []).filter(function (x) { return x.id === state.openPtId; })[0];
     if (!a) { closePtDrawer(); return; }
@@ -795,10 +807,26 @@
         ["Price", e.price_type === "ticketed" ? "£" + (e.price_pence / 100).toFixed(2) + " per ticket" : "Free (RSVP)"],
         ["Most people", e.capacity ? String(e.capacity) : ""],
         ["Where they book now", e.existing_listing_url],
-        ["Different on certain days", ptDayDetails(e.day_details)]
+        ["Different on certain days", ptDayDetails(e.day_details)],
+        ["Photos", e.photos && e.photos.length ? h("div", { class: "wgg-pt-pics" }, e.photos.map(function (x) { return ptPic(x, "wgg-pt-pic"); })) : ""]
       ])]));
     });
     body.appendChild(section("Events (" + events.length + ")", evs));
+
+    // The leadership team, shown as Organisers on the event page once approved (0116).
+    if (a.team && a.team.length) {
+      body.appendChild(section("Team (" + a.team.length + ")", a.team.map(function (m) {
+        return h("div", { class: "wgg-pt-person" }, [
+          m.photo ? ptPic(m.photo, "wgg-pt-face") : null,
+          h("div", {}, [
+            h("div", { class: "wgg-event-title", text: m.name + (m.role ? ", " + m.role : "") }),
+            dl([["About them", m.bio], ["Instagram", m.instagram ? "@" + m.instagram : ""], ["TikTok", m.tiktok ? "@" + m.tiktok : ""],
+              ["LinkedIn", m.linkedin ? h("a", { href: m.linkedin, target: "_blank", rel: "noopener", text: m.linkedin }) : ""]])
+          ])
+        ]);
+      })));
+    }
+    signPtPics(body);
 
     var note = h("textarea", { id: "pt-note", rows: "4", maxlength: "4000", placeholder: "Note for yourself (optional)" });
     note.value = a.admin_note || "";

@@ -27,6 +27,8 @@
   var CONNECT_KEY = "wgg-pt-connect";
 
   var MAX_EVENTS = 10;
+  var MAX_EVENT_PHOTOS = 3;
+  var MAX_PHOTOS_TOTAL = 12;     // across all events, as the partnerships function allows
   var MAX_FIRST_DATE_DAYS = 548;   // how far ahead the first date may be
   var MIN_PENCE = 100;             // £1 minimum ticket
   var MAX_PENCE = 100000;          // £1,000 maximum ticket
@@ -283,6 +285,33 @@
     var cap = gap(input(p + "-cap", "number", { min: "1", max: "100000", step: "1", inputmode: "numeric" }), "no limit", "How many people can come. Leave it empty if there is no limit.");
     var url = gap(input(p + "-url", "text", { maxlength: "300", autocomplete: "off", spellcheck: "false" }), "https://", "Where people book now, optional: your current page or ticket link");
 
+    // Photos of the event: up to MAX_EVENT_PHOTOS, cropped 4:5 like the event pages. The first is the main picture.
+    var photos = [], thumbs = h("span", { class: "pt-thumbs" });
+    var pfile = h("input", { type: "file", id: p + "-photos", accept: "image/*", multiple: true, class: "visually-hidden" });
+    var pbtn = h("label", { class: "btn btn-secondary br-small", for: p + "-photos", text: "Add photos" });
+    function drawThumbs() {
+      thumbs.textContent = "";
+      photos.forEach(function (b64, i) {
+        thumbs.appendChild(h("span", { class: "pt-thumb" }, [
+          h("img", { src: jpegUrl(b64), alt: "Photo " + (i + 1) + (i === 0 ? ", the main picture" : "") }),
+          h("button", { type: "button", class: "pt-thumb-x", "aria-label": "Remove photo " + (i + 1), text: "\u00d7",
+            onclick: function () { photos.splice(i, 1); drawThumbs(); pbtn.focus(); } })
+        ]));
+      });
+      pbtn.hidden = photos.length >= MAX_EVENT_PHOTOS;
+      pbtn.textContent = photos.length ? "Add more" : "Add photos";
+    }
+    pfile.addEventListener("change", async function () {
+      setError(pfile, "");
+      var files = Array.prototype.slice.call(pfile.files || []).slice(0, MAX_EVENT_PHOTOS - photos.length);
+      for (var i = 0; i < files.length; i++) {
+        try { photos.push(await cropJpeg(files[i], 800, 1000, 390000)); }
+        catch (x) { setError(pfile, "One picture could not be opened. Try a JPEG or PNG."); }
+      }
+      pfile.value = "";
+      drawThumbs();
+    });
+
     var remove = h("button", { type: "button", class: "btn btn-ghost br-small", onclick: function () {
       card.remove(); renumber(); $("pt-add").focus();
     } }, ["Remove this event"]);
@@ -299,15 +328,107 @@
       daysBox,
       h("div", { class: "letter" }, [
         h("p", {}, ["It's ", pricing, priceBox, ". Spaces: ", cap, ".", priceTip]),
-        h("p", {}, ["People book it now at ", url, soft(" (optional)"), "."])
+        h("p", {}, ["People book it now at ", url, soft(" (optional)"), "."]),
+        h("p", { class: "pt-photos" }, ["Here's what it looks like: ", thumbs, pfile, pbtn,
+          soft(" (up to " + MAX_EVENT_PHOTOS + ", the first is the main one)")])
       ]),
       diffWrap,
       diffBox
     ]);
-    card._f = { pricing: pricing, perDay: perDay, diffOn: function () { return !diffBox.hidden; }, title: title, cat: cat, area: area, desc: desc, recurrence: recurrence, days: dayBoxes, date: date, catOther: catOther, start: start, end: end, price: price, cap: cap, url: url, p: p };
+    card._f = { photos: photos, pricing: pricing, perDay: perDay, diffOn: function () { return !diffBox.hidden; }, title: title, cat: cat, area: area, desc: desc, recurrence: recurrence, days: dayBoxes, date: date, catOther: catOther, start: start, end: end, price: price, cap: cap, url: url, p: p };
     list.appendChild(card);
     renumber();
     if (focus) title.focus();
+  }
+
+  // ===== Pictures: cropped to w x h in the browser and sent as base64 JPEG (no data: prefix) =====
+  // The partnerships function refuses a picture over its cap, so the quality steps down until it fits.
+  async function cropJpeg(file, w, h2, maxBytes) {
+    var bmp = await createImageBitmap(file), r = w / h2;
+    var sw = Math.min(bmp.width, bmp.height * r), sh = sw / r;
+    var c = h("canvas", { width: String(w), height: String(h2) });
+    c.getContext("2d").drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, w, h2);
+    for (var q = 0.82; q > 0.3; q -= 0.12) {
+      var url = c.toDataURL("image/jpeg", q), b64 = url.slice(url.indexOf(",") + 1);
+      if (b64.length * 3 / 4 <= maxBytes) return b64;
+    }
+    throw new Error("too big");
+  }
+  function jpegUrl(b64) { return "data:image/jpeg;base64," + b64; }
+
+  // ===== Your team (optional): the people shown under "Organisers" on the event page =====
+  var MAX_TEAM = 6, PHOTO_PX = 400;
+  function addPerson() {
+    var list = $("pt-team");
+    if (list.children.length >= MAX_TEAM) return;
+    var p = "tm" + (++state.uid);
+    function gap(el, prompt, label) { el.classList.add("gap"); el.setAttribute("placeholder", prompt); el.setAttribute("aria-label", label); return el; }
+    var name = gap(input(p + "-name", "text", { maxlength: "80", autocomplete: "off" }), "their name", "Team member's name");
+    var role = gap(input(p + "-role", "text", { maxlength: "60", autocomplete: "off" }), "founder, run leader, coach", "Their role, optional");
+    var bio = h("textarea", { id: p + "-bio", rows: "2", maxlength: "400", class: "gap gap-area",
+      placeholder: "a few lines about them: what they do, why they started", "aria-label": "About them, optional, up to 400 characters" });
+    var ig = gap(input(p + "-ig", "text", { maxlength: "100", autocomplete: "off", spellcheck: "false", autocapitalize: "none" }), "theirname", "Their Instagram name, optional");
+    var tt = gap(input(p + "-tt", "text", { maxlength: "100", autocomplete: "off", spellcheck: "false", autocapitalize: "none" }), "theirname", "Their TikTok name, optional");
+    var li = gap(input(p + "-li", "text", { maxlength: "200", autocomplete: "off", spellcheck: "false", inputmode: "url" }), "linkedin.com/in/…", "Their LinkedIn page, optional");
+
+    // Photo: cropped to a square in the browser and sent as a small JPEG.
+    var pic = h("img", { class: "pt-person-pic", alt: "", hidden: true });
+    var file = h("input", { type: "file", id: p + "-photo", accept: "image/*", class: "visually-hidden" });
+    var picBtn = h("label", { class: "btn btn-secondary br-small", for: p + "-photo", text: "Add a photo" });
+    var card;
+    file.addEventListener("change", async function () {
+      setError(file, "");
+      var f = file.files && file.files[0];
+      if (!f) return;
+      try {
+        card._photo = await cropJpeg(f, PHOTO_PX, PHOTO_PX, 190000);
+        pic.src = jpegUrl(card._photo); pic.hidden = false; picBtn.textContent = "Change photo";
+      } catch (x) { setError(file, "That picture could not be opened. Try a JPEG or PNG."); }
+    });
+
+    var remove = h("button", { type: "button", class: "btn btn-ghost br-small", onclick: function () {
+      card.remove(); $("pt-team-add").hidden = false; $("pt-team-add").focus();
+    } }, ["Remove"]);
+    card = h("fieldset", { class: "pt-event pt-event-letter pt-person" }, [
+      h("legend", { text: "Team member" }),
+      h("div", { class: "pt-event-bar" }, [remove]),
+      h("div", { class: "letter" }, [
+        h("p", {}, ["This is ", name, ", our ", role, "."]),
+        h("p", { class: "pt-person-photo" }, [pic, file, picBtn, h("span", { class: "letter-soft", text: " (optional)" })]),
+        h("p", {}, ["About them: ", bio]),
+        h("p", {}, ["Find them on Instagram ", h("span", { class: "gap-handle" }, ["@", ig]), ", TikTok ", h("span", { class: "gap-handle" }, ["@", tt]),
+          " or LinkedIn at ", li, "."])
+      ])
+    ]);
+    card._f = { name: name, role: role, bio: bio, ig: ig, tt: tt, li: li, file: file };
+    list.appendChild(card);
+    $("pt-team-add").hidden = list.children.length >= MAX_TEAM;
+    name.focus();
+  }
+
+  // The filled-in team members, or null (with the problems marked) when something needs fixing.
+  function checkTeam() {
+    var bad = null, team = [];
+    function fail(el, msg) { setError(el, msg); if (!bad) bad = el; }
+    Array.prototype.forEach.call($("pt-team").children, function (card) {
+      var f = card._f, m = { name: value(f.name), role: value(f.role), bio: value(f.bio) };
+      var ig = value(f.ig), tt = value(f.tt), li = value(f.li);
+      if (!m.name && !m.role && !m.bio && !ig && !tt && !li && !card._photo) return; // left empty: skip it
+      if (!m.name) fail(f.name, "Enter their name, or remove this team member");
+      if (ig) { m.instagram = instagramHandle(ig); if (!m.instagram) fail(f.ig, "Enter an Instagram name, like @theirname"); }
+      if (tt) {
+        var t = tt.replace(/^https?:\/\/(www\.)?tiktok\.com\//i, "").replace(/[\/?#].*$/, "").replace(/^@/, "");
+        if (/^[A-Za-z0-9._]{2,24}$/.test(t)) m.tiktok = "@" + t; else fail(f.tt, "Enter a TikTok name, like @theirname");
+      }
+      if (li) {
+        if (/^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s\/?#]+\/?$/i.test(li)) m.linkedin = /^https?:/i.test(li) ? li : "https://" + li;
+        else fail(f.li, "Enter their LinkedIn page, like linkedin.com/in/theirname");
+      }
+      if (card._photo) m.photo = card._photo;
+      team.push(m);
+    });
+    if (bad) { bad.focus(); return null; }
+    return team;
   }
 
   // ===== Day-by-day calendar beside the events =====
@@ -409,6 +530,7 @@
       schedule: schedule, firstDate: f.date.value, startTime: f.start.value, endTime: f.end.value,
       priceType: priceType
     };
+    if (f.photos.length) e.photos = f.photos.slice();
     if (schedule === "recurring") {
       e.recurrence = f.recurrence.value;
       if (e.recurrence !== "monthly") {
@@ -473,6 +595,11 @@
       if (!e.endTime) delete e.endTime;
       events.push(e);
     });
+    var nPhotos = events.reduce(function (n, e) { return n + (e.photos ? e.photos.length : 0); }, 0);
+    if (nPhotos > MAX_PHOTOS_TOTAL) {
+      var last = Array.prototype.filter.call($("pt-events").children, function (c) { return c._f.photos.length; }).pop();
+      fail(last.querySelector('input[type="file"]'), "You can send up to " + MAX_PHOTOS_TOTAL + " photos across all your events. Remove " + (nPhotos - MAX_PHOTOS_TOTAL) + ".");
+    }
     if (bad) { bad.focus(); return null; }
     return events;
   }
@@ -535,11 +662,27 @@
         if (x.discountPercent) bits.push(x.discountPercent + "% off" + (e.pricePence ? " (" + pounds(Math.round(e.pricePence * (100 - x.discountPercent) / 100)) + ")" : ""));
         row(d, "On " + DAYS[x.weekday - 1][2] + "s", bits.join(", "));
       });
+      if (e.photos) row(d, "Photos", e.photos.length + (e.photos.length > 1 ? " photos" : " photo"));
       if (e.capacity) row(d, "Most people", String(e.capacity));
       if (e.existingListingUrl) row(d, "Current page", e.existingListingUrl);
       box.appendChild(d);
     });
     box.appendChild(h("button", { type: "button", class: "btn btn-ghost br-small pt-edit", onclick: function () { show("events"); } }, ["Change your events"]));
+
+    var team = state.team || [];
+    if (team.length) {
+      box.appendChild(h("h3", { text: "Your team" }));
+      team.forEach(function (m) {
+        var d = h("dl");
+        row(d, "Name", m.name + (m.role ? ", " + m.role : ""));
+        if (m.photo) row(d, "Photo", "Added");
+        if (m.bio) row(d, "About them", m.bio);
+        var socials = [m.instagram && "Instagram " + m.instagram, m.tiktok && "TikTok " + m.tiktok, m.linkedin].filter(Boolean);
+        if (socials.length) row(d, "Socials", socials.join(", "));
+        box.appendChild(d);
+      });
+      box.appendChild(h("button", { type: "button", class: "btn btn-ghost br-small pt-edit", onclick: function () { show("events"); } }, ["Change your team"]));
+    }
 
     // A preview of each event as people will see it once it is approved.
     var preview = $("pt-preview");
@@ -549,6 +692,7 @@
         ? recs[e.recurrence] + (e.weekdays ? " on " + dayList(e.weekdays) : "") + ", from " + niceDate(e.firstDate)
         : niceDate(e.firstDate);
       preview.appendChild(h("article", { class: "lp-card" }, [
+        e.photos ? h("img", { class: "pt-preview-pic", alt: "", src: jpegUrl(e.photos[0]) }) : null,
         h("div", { class: "lp-band" }, [
           h("span", { class: "lp-eyebrow", text: e.category === "other" ? e.categoryOther : cats[e.category] }),
           h("span", { class: "lp-tag", text: e.priceType === "ticketed" ? pounds(e.pricePence) : "Free" })
@@ -562,6 +706,18 @@
         ])
       ]));
     });
+    // The team as people will see it after tapping Organisers on the event page.
+    if (team.length) {
+      preview.appendChild(h("article", { class: "lp-card pt-team-preview" }, [
+        h("div", { class: "lp-body" }, [h("h4", { class: "lp-title", text: "Organisers" })].concat(team.map(function (m) {
+          return h("div", { class: "pt-team-person" }, [
+            m.photo ? h("img", { class: "pt-person-pic", alt: "", src: jpegUrl(m.photo) }) : null,
+            h("p", { class: "lp-meta" }, [h("b", { text: m.name }), m.role ? " · " + m.role : ""]),
+            m.bio ? h("p", { class: "lp-text", text: m.bio }) : null
+          ]);
+        })))
+      ]));
+    }
   }
 
   // ===== Account: created first, confirmed with a 6-digit code =====
@@ -669,6 +825,7 @@
     if (y.organisationName) body.organisationName = y.organisationName;
     if (y.website) body.website = y.website;
     if (y.instagram) body.instagram = instagramHandle(y.instagram) || y.instagram;
+    if (state.team && state.team.length) body.team = state.team;
     var res = null;
     try {
       res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -906,9 +1063,10 @@
       e.preventDefault();
       var you = checkYou();
       var events = checkEvents();
-      if (!you) { alertMsg("Some answers need fixing. They are marked below."); return; }
-      if (!events) { alertMsg("Some answers need fixing. They are marked below."); return; }
+      var team = checkTeam();
+      if (!you || !events || !team) { alertMsg("Some answers need fixing. They are marked below."); return; }
       state.events = events;
+      state.team = team;
       renderSummary();
       show("review");
     });
@@ -917,6 +1075,7 @@
       b.addEventListener("click", function () { show(STEPS[Math.max(0, STEPS.indexOf(state.step) - 1)]); });
     });
     $("pt-add").addEventListener("click", function () { addEvent(true); });
+    $("pt-team-add").addEventListener("click", addPerson);
     // The calendar follows the form: a new date jumps to that day, any other change redraws.
     ["input", "change"].forEach(function (type) {
       $("pt-events").addEventListener(type, function (e) {

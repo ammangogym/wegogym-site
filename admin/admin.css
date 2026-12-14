@@ -235,3 +235,9 @@ input.wgg-code { width: 100%; padding: 10px 12px; border: 2px solid var(--line);
 .wgg-edit-field label { font-weight: 600; font-size: .9rem; }
 .wgg-edit-field input, .wgg-edit-field select, .wgg-edit-field textarea { width: 100%; padding: 9px 11px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); }
 .wgg-edit-field input:focus, .wgg-edit-field select:focus, .wgg-edit-field textarea:focus { border-color: var(--ink); outline: none; }
+
+/* Partnership pictures (0116): event photos are 4:5, team photos square */
+.wgg-pt-pics { display: flex; flex-wrap: wrap; gap: 8px; }
+.wgg-pt-pic { width: 96px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; background: #eee; }
+.wgg-pt-person { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.wgg-pt-face { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; background: #eee; }
