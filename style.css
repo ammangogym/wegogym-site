@@ -168,3 +168,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
   .panel-link, .header-cta { transition: none; }
   .panel-link:hover, .panel-link:active, .header-cta:hover, .header-cta:active { transform: none; }
 }
+
+/* ===== Homepage footer links live inside the last panel ===== */
+.panel-footer { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; font-size: .85rem; opacity: .85; }
+.panel-footer a { color: inherit; }
+
+/* ===== Homepage header stays at the top while you scroll, so the logo and buttons are always in reach ===== */
+.page-home .site-header { position: fixed; }
