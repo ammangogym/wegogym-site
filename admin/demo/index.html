@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Demo | WeGoGym Admin</title></head>
+<body style="margin:0"><div id="root"><p id="wgg-gate" style="font:16px/1.5 system-ui,sans-serif;padding:48px 24px;text-align:center">Loading…</p></div>
+<script>
+// The demo is encrypted (demo.enc). Its key comes only from the admin_demo_key RPC, which answers
+// an admin signed in with an authenticator code. The session is the one /admin/ keeps in localStorage.
+(async function () {
+  var URL_ = "https://yxgwywppajvxfmmjudaq.supabase.co", KEY = "sb_publishable_HoGxqewsV4DLLKpUCmtS-g_Ad-3D5o-", SK = "wgg-admin-session";
+  var gate = document.getElementById("wgg-gate");
+  function out(msg) { gate.textContent = msg + " "; var a = document.createElement("a"); a.href = "/admin/"; a.textContent = "Go to the admin log-in"; gate.appendChild(a); }
+  var s; try { s = JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { s = null; }
+  if (!s || !s.access_token) return out("Sign in as an admin first.");
+  async function refresh() {
+    var r = await fetch(URL_ + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    if (!r.ok) return false;
+    var d = await r.json();
+    s = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + Number(d.expires_in || 3600), email: (d.user && d.user.email) || s.email };
+    try { localStorage.setItem(SK, JSON.stringify(s)); } catch (e) { /* fine */ }
+    return true;
+  }
+  function getKey() { return fetch(URL_ + "/rest/v1/rpc/admin_demo_key", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + s.access_token, "Content-Type": "application/json" }, body: "{}" }); }
+  try {
+    if (s.expires_at * 1000 - 60000 < Date.now() && !(await refresh())) return out("Your admin session has ended.");
+    var r = await getKey();
+    if (r.status === 401 && (await refresh())) r = await getKey();
+    if (!r.ok) return out(r.status === 401 ? "Your admin session has ended." : "This page is for admins only.");
+    var raw = Uint8Array.from(atob(await r.json()), function (c) { return c.charCodeAt(0); });
+    var key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    var buf = new Uint8Array(await (await fetch("/admin/demo/demo.enc", { cache: "no-cache" })).arrayBuffer());
+    var demo = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12))));
+    var style = document.createElement("style"); style.textContent = demo.css; document.head.appendChild(style);
+    gate.remove();
+    var js = document.createElement("script"); js.type = "module"; js.src = URL.createObjectURL(new Blob([demo.js], { type: "text/javascript" }));
+    document.body.appendChild(js);
+  } catch (e) { out("The demo did not load."); }
+})();
+</script></body></html>
