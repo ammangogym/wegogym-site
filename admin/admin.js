@@ -255,7 +255,7 @@
       state.busy = false;
       await mfaGate();
     } catch (err) { alertMsg(messageFor(err)); }
-    finally { state.busy = false; btn.disabled = false; btn.textContent = "Log in"; }
+    finally { state.busy = false; btn.disabled = false; btn.textContent = "Enter"; }
   }
 
   async function logOut() {

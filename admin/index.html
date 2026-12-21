@@ -33,13 +33,11 @@
   <!-- LOGIN -->
   <main class="wgg-login" id="view-login" hidden>
     <h1>Admin log in</h1>
-    <p class="wgg-muted">For WeGoGym staff only. Use an account that has the admin role.</p>
+    <p class="wgg-muted">You're not supposed to be here...</p>
     <form id="login-form" novalidate>
-      <label for="li-email">Email address</label>
-      <input type="email" id="li-email" autocomplete="username" inputmode="email" maxlength="254" required>
-      <label for="li-password">Password</label>
-      <input type="password" id="li-password" autocomplete="current-password" maxlength="72" required>
-      <button type="submit" class="wgg-btn wgg-btn-primary">Log in</button>
+      <input type="email" id="li-email" aria-label="Email address" autocomplete="username" inputmode="email" maxlength="254" required>
+      <input type="password" id="li-password" aria-label="Password" autocomplete="current-password" maxlength="72" required>
+      <button type="submit" class="wgg-btn wgg-btn-primary">Enter</button>
       <a href="/reset/">Forgotten your password?</a>
     </form>
   </main>
