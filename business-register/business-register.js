@@ -36,6 +36,7 @@
   var PHOTO_MAX_BYTES = 5 * 1024 * 1024; // the bucket's own limit (migration 0011)
   var PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
   var PHOTO_LONG_EDGE = 2400;
+  var MAX_PHOTOS = 10; // per venue; the database refuses more (migration 0125)
 
   // Every country a facility can register from (Israel deliberately excluded, Palestine
   // included): [ISO code, name, ISO 4217 currency, time zone]. The time zone is the
@@ -465,6 +466,7 @@
   var COPY = {
     WGG40: "Some details were not accepted. Check this step and try again.",
     WGG42: "We are not open in that country yet",
+    WGG96: "You can add up to " + MAX_PHOTOS + " photos. Remove one to add another.",
     WGG64: "You need to be 18 or over to register a business",
     RL001: "Too many attempts in a short time. Wait an hour and try again.",
     WGG21: "This account cannot change that listing. Log out, then log in with the account that created it.",
@@ -2298,6 +2300,13 @@
       var files = Array.prototype.slice.call(e.target.files || []);
       e.target.value = "";
       if (!files.length) return;
+      var room = MAX_PHOTOS - state.photos.length - pendingPhotos.length;
+      if (files.length > room) {
+        showAlert("You can add up to " + MAX_PHOTOS + " photos. " +
+          (room > 0 ? "Choose " + room + " or fewer." : "Remove one to add another."));
+        return;
+      }
+      showAlert("");
       if (!state.venue || !state.venue.id) {
         pendingPhotos = pendingPhotos.concat(files.filter(function (f) { return PHOTO_TYPES.indexOf(f.type) >= 0; }));
         if (pendingPhotos.length < files.length) showAlert("Only JPEG, PNG or WebP photos can be added");

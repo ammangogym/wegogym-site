@@ -27,7 +27,7 @@
   var CONNECT_KEY = "wgg-pt-connect";
 
   var MAX_EVENTS = 10;
-  var MAX_EVENT_PHOTOS = 3;
+  var MAX_EVENT_PHOTOS = 6;
   var MAX_PHOTOS_TOTAL = 12;     // across all events, as the partnerships function allows
   var MAX_FIRST_DATE_DAYS = 548;   // how far ahead the first date may be
   var MIN_PENCE = 100;             // £1 minimum ticket
