@@ -6,658 +6,402 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#FFF5D1">
   <title>All free fitness events in London | WeGoGym</title>
-  <meta name="description" content="Every free run, outdoor class and wellbeing walk we list across London. Filter by day, type, area and who runs it.">
+  <meta name="description" content="Every free run, outdoor class and wellbeing walk we list across London. Filter by day, type and area.">
   <meta property="og:title" content="All free fitness events in London | WeGoGym">
-  <meta property="og:description" content="Every free run, outdoor class and wellbeing walk we list across London. Filter by day, type, area and who runs it.">
+  <meta property="og:description" content="Every free run, outdoor class and wellbeing walk we list across London. Filter by day, type and area.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WeGoGym">
   <meta property="og:image" content="https://wegogym.club/events/img/hero-bushy-parkrun.jpg">
   <meta property="og:url" content="https://wegogym.club/events/all/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://wegogym.club/events/all/">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/events/events.css?v=23">
-  <link rel="stylesheet" href="/theme.css?v=4">
-  <link rel="stylesheet" href="/spacing.css?v=1">
-  <link rel="stylesheet" href="/polish.css?v=3">
+  <link rel="preload" href="/fonts/avant-garde-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&text=WeGoGym&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/events/events.css?v=25">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
-<body class="ev-body ev-list ev-allpage">
+<body class="ev-body ev-all">
   <a class="ev-skip" href="#main">Skip to events</a>
   <header class="ev-header">
     <a class="ev-logo" href="/">WeGoGym</a>
     <nav class="ev-nav" aria-label="Main">
-      <a href="/events/">Events</a>
-      <a class="ev-nav-cta" href="/waitlist/">Join the waitlist</a>
+      <a class="ev-btn ev-btn-small" href="/waitlist/">Join the waitlist</a>
     </nav>
   </header>
   <main id="main">
-    <a class="ev-back" href="/events/">&lsaquo; Events</a>
-    <h1 class="ev-page-title">All events <span class="ev-count" data-count>64</span></h1>
-    <div class="ev-filters" hidden>
-      <input type="search" class="ev-search" id="ev-search" placeholder="Search events, hosts, places" aria-label="Search events" autocomplete="off">
+    <h1>All events <span class="ev-count" data-count>64</span></h1>
+    <div class="ev-bar">
+      <input type="search" class="ev-search" id="ev-search" placeholder="Search events, hosts, places" aria-label="Search events, hosts, places" autocomplete="off">
+      <div class="ev-dds">
       <div class="ev-dd" data-dd="when">
-        <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-when"><span class="ev-dd-name">When</span> <span class="ev-dd-value">Any day</span></button>
+        <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-when"><span class="ev-dd-name">When</span><span class="ev-dd-value">Any day</span></button>
         <div class="ev-dd-panel" id="dd-when" hidden>
-          <div class="ev-filter-row" role="group" aria-label="When" data-group="when">
-            <button type="button" class="ev-chip is-on" data-filter="all" aria-pressed="true">Any day</button><button type="button" class="ev-chip" data-filter="today" aria-pressed="false">Today</button><button type="button" class="ev-chip" data-filter="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" class="ev-chip" data-filter="weekend" aria-pressed="false">This weekend</button>
-          </div>
-          <label class="ev-date">Or pick a date <input type="date" id="ev-date" aria-label="Pick a specific date"></label>
+          <div class="ev-chips" role="group" aria-label="When"><button type="button" class="ev-chip" data-filter="all" aria-pressed="true">Any day</button><button type="button" class="ev-chip" data-filter="today" aria-pressed="false">Today</button><button type="button" class="ev-chip" data-filter="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" class="ev-chip" data-filter="weekend" aria-pressed="false">This weekend</button></div><label class="ev-date">Or pick a date <input type="date" id="ev-date"></label>
         </div>
       </div>
       <div class="ev-dd" data-dd="cat">
-        <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-cat"><span class="ev-dd-name">Type</span> <span class="ev-dd-value">Any type</span></button>
+        <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-cat"><span class="ev-dd-name">Type</span><span class="ev-dd-value">Any type</span></button>
         <div class="ev-dd-panel" id="dd-cat" hidden>
-          <div class="ev-filter-row" role="group" aria-label="Type" data-group="cat">
-            <button type="button" class="ev-chip is-on" data-filter="all" aria-pressed="true">Any type</button><button type="button" class="ev-chip" data-filter="fitness" aria-pressed="false">Fitness</button><button type="button" class="ev-chip" data-filter="pilates" aria-pressed="false">Pilates</button><button type="button" class="ev-chip" data-filter="running" aria-pressed="false">Running</button><button type="button" class="ev-chip" data-filter="skating" aria-pressed="false">Skating</button><button type="button" class="ev-chip" data-filter="sport" aria-pressed="false">Sport</button><button type="button" class="ev-chip" data-filter="strength" aria-pressed="false">Strength</button><button type="button" class="ev-chip" data-filter="walking" aria-pressed="false">Walking</button><button type="button" class="ev-chip" data-filter="wellness" aria-pressed="false">Wellness</button><button type="button" class="ev-chip" data-filter="yoga" aria-pressed="false">Yoga</button>
-          </div>
+          <div class="ev-chips" role="group" aria-label="Type"><button type="button" class="ev-chip" data-filter="all" aria-pressed="true">Any type</button><button type="button" class="ev-chip" data-filter="fitness" aria-pressed="false">Fitness</button><button type="button" class="ev-chip" data-filter="pilates" aria-pressed="false">Pilates</button><button type="button" class="ev-chip" data-filter="running" aria-pressed="false">Running</button><button type="button" class="ev-chip" data-filter="skating" aria-pressed="false">Skating</button><button type="button" class="ev-chip" data-filter="sport" aria-pressed="false">Sport</button><button type="button" class="ev-chip" data-filter="strength" aria-pressed="false">Strength</button><button type="button" class="ev-chip" data-filter="walking" aria-pressed="false">Walking</button><button type="button" class="ev-chip" data-filter="wellness" aria-pressed="false">Wellness</button><button type="button" class="ev-chip" data-filter="yoga" aria-pressed="false">Yoga</button></div>
         </div>
       </div>
       <div class="ev-dd" data-dd="region">
-        <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-region"><span class="ev-dd-name">Area</span> <span class="ev-dd-value">All London</span></button>
+        <button type="button" class="ev-dd-btn" aria-expanded="false" aria-controls="dd-region"><span class="ev-dd-name">Area</span><span class="ev-dd-value">All London</span></button>
         <div class="ev-dd-panel" id="dd-region" hidden>
-          <div class="ev-filter-row" role="group" aria-label="Area" data-group="region">
-            <button type="button" class="ev-chip is-on" data-filter="all" aria-pressed="true">All London</button><button type="button" class="ev-chip" data-filter="central" aria-pressed="false">Central</button><button type="button" class="ev-chip" data-filter="north" aria-pressed="false">North</button><button type="button" class="ev-chip" data-filter="east" aria-pressed="false">East</button><button type="button" class="ev-chip" data-filter="south" aria-pressed="false">South</button><button type="button" class="ev-chip" data-filter="west" aria-pressed="false">West</button>
-          </div>
+          <div class="ev-chips" role="group" aria-label="Area"><button type="button" class="ev-chip" data-filter="all" aria-pressed="true">All London</button><button type="button" class="ev-chip" data-filter="central" aria-pressed="false">Central</button><button type="button" class="ev-chip" data-filter="north" aria-pressed="false">North</button><button type="button" class="ev-chip" data-filter="east" aria-pressed="false">East</button><button type="button" class="ev-chip" data-filter="south" aria-pressed="false">South</button><button type="button" class="ev-chip" data-filter="west" aria-pressed="false">West</button></div>
         </div>
       </div>
-      <button type="button" class="ev-dd-clear" hidden>Clear</button>
+      </div>
+      <button type="button" class="ev-clear" hidden>Clear</button>
+      <div class="ev-view" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>
     </div>
-    <div class="ev-view" role="group" aria-label="View" hidden><button type="button" class="ev-chip is-on" data-view="list" aria-pressed="true">List</button><button type="button" class="ev-chip" data-view="map" aria-pressed="false">Map</button></div>
     <p class="ev-hostfilter" hidden>Showing events by <strong></strong>. <a href="/events/all/">See all events</a></p>
     <p class="ev-empty" role="status" hidden>Nothing matches. Try another search, day, area or type.</p>
-    <div class="ev-mapview" hidden></div>
-    <div class="ev-mappick" aria-live="polite" hidden></div>
-    <ul class="ev-grid">
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="aberfeldy-socials" data-by="organiser" data-lines="physical social" data-q="aberfeldy run club aberfeldy socials poplar, e14 aberfeldy square running a free, guided sunday morning run around e14 for all abilities, finishing with coffee." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.5124058" data-lng="-0.0050221">
-        <a href="/events/aberfeldy-run-club/">
-          <span class="ev-card-img"><img src="/events/img/aberfeldy-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#74765f">AS</span><span>Aberfeldy Socials</span></span>
-          <span class="ev-card-title">Aberfeldy Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Sunday, 10:00am</span></span>
-          <span class="ev-card-where">Free &middot; Poplar, E14</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="the-acai-girls" data-by="organiser" data-lines="physical social" data-q="the acai girls run club the acai girls fulham, sw6 the acai girls fulham running a free 5k from the acai girls cafe in fulham every friday at 7am, open to all abilities." data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;07:00&quot;}]" data-lat="51.477109" data-lng="-0.2017439">
-        <a href="/events/acai-girls-run-club/">
-          <span class="ev-card-img"><img src="/events/img/acai-girls-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-the-acai-girls.png" alt="" loading="lazy"></span><span>The Acai Girls</span></span>
-          <span class="ev-card-title">The Acai Girls Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Friday, 7:00am</span></span>
-          <span class="ev-card-where">Free &middot; Fulham, SW6</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="canary-wharf-run-club" data-by="organiser" data-lines="physical social" data-q="canary wharf run club sunday run canary wharf run club canary wharf, e14 capeesh, pan peninsula running free 5k and 10k social runs around canary wharf and the docks every sunday morning." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;09:20&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.4999053" data-lng="-0.0172738">
-        <a href="/events/canary-wharf-run-club-sunday/">
-          <span class="ev-card-img"><img src="/events/img/canary-wharf-run-club-sunday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-canary-wharf-run-club.jpg" alt="" loading="lazy"></span><span>Canary Wharf Run Club</span></span>
-          <span class="ev-card-title">Canary Wharf Run Club Sunday Run</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Sunday</span></span>
-          <span class="ev-card-where">Free &middot; Canary Wharf, E14</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="central" data-host="cheapside-business-alliance" data-by="organiser" data-lines="physical social" data-q="cheapside run club cheapside business alliance st paul&#x27;s, ec4 pure sports medicine st paul&#x27;s, 1st floor running a 5k through the city for all abilities, every wednesday after work." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.51386" data-lng="-0.09505">
-        <a href="/events/cheapside-run-club/">
-          <span class="ev-card-img"><img src="/events/img/cheapside-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#3965ac">CB</span><span>Cheapside Business Alliance</span></span>
-          <span class="ev-card-title">Cheapside Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 6:00pm</span></span>
-          <span class="ev-card-where">Free &middot; St Paul&#x27;s, EC4</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="deposits" data-by="organiser" data-lines="physical social" data-q="deposits community run club deposits shoreditch, e1 boxpark shoreditch running a free 10k city run from boxpark shoreditch every wednesday evening." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.523508" data-lng="-0.0764473">
-        <a href="/events/deposits-community-run-club/">
-          <span class="ev-card-img"><img src="/events/img/deposits-community-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#514c38">D</span><span>Deposits</span></span>
-          <span class="ev-card-title">Deposits Community Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 6:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Shoreditch, E1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="central" data-host="founders-running-club" data-by="organiser" data-lines="physical social" data-q="founders running club london founders running club regent&#x27;s park, nw1 regent&#x27;s park, inner circle south gate by york bridge running a free, easy saturday run in regent&#x27;s park for founders, tech and creative people, with coffee afterwards." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:30&quot;}]" data-lat="51.526375" data-lng="-0.154059">
-        <a href="/events/founders-running-club-regents-park/">
-          <span class="ev-card-img"><img src="/events/img/founders-running-club-regents-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-founders-running-club.jpg" alt="" loading="lazy"></span><span>Founders Running Club</span></span>
-          <span class="ev-card-title">Founders Running Club London</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:30am</span></span>
-          <span class="ev-card-where">Free &middot; Regent&#x27;s Park, NW1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="north" data-host="hollow-rocks" data-by="organiser" data-lines="physical social" data-q="hollow rocks free run club hollow rocks islington, n1 hollow rocks running a free, sociable 5k (or 3k) run club from hollow rocks on essex road every wednesday evening." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:30&quot;}]" data-lat="51.536937" data-lng="-0.1013081">
-        <a href="/events/hollow-rocks-run-club/">
-          <span class="ev-card-img"><img src="/events/img/hollow-rocks-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#766f64">HR</span><span>Hollow Rocks</span></span>
-          <span class="ev-card-title">Hollow Rocks Free Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 6:30pm</span></span>
-          <span class="ev-card-where">Free &middot; Islington, N1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="north" data-host="islington-running-and-social" data-by="organiser" data-lines="physical social" data-q="thursday 5k run &amp; pub social islington running and social group highbury, n5 outside the horatia pub running a free, easy-paced 5k around highbury fields every thursday evening, then the pub." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;19:00&quot;}]" data-lat="51.5517" data-lng="-0.1112">
-        <a href="/events/islington-running-social-thursday/">
-          <span class="ev-card-img"><img src="/events/img/islington-running-social-thursday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#5c5b53">IR</span><span>Islington Running and Social Group</span></span>
-          <span class="ev-card-title">Thursday 5k Run &amp; Pub Social</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 7:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Highbury, N5</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="lane-eight-run-club" data-by="organiser" data-lines="physical social" data-q="lane eight thursday morning run lane eight run club lavender hill, sw11 lane eight coffee, lavender hill running a free, relaxed 6km social run from lane eight coffee on lavender hill every thursday morning." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:15&quot;}]" data-lat="51.4652939" data-lng="-0.1565678">
-        <a href="/events/lane-eight-lavender-hill-run/">
-          <span class="ev-card-img"><img src="/events/img/lane-eight-lavender-hill-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-lane-eight-run-club.jpg" alt="" loading="lazy"></span><span>Lane Eight Run Club</span></span>
-          <span class="ev-card-title">Lane Eight Thursday Morning Run</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 7:15am</span></span>
-          <span class="ev-card-where">Free &middot; Lavender Hill, SW11</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="london-city-runners" data-by="organiser" data-lines="physical" data-q="river run london city runners bermondsey, se1 the marquis of wellington running free group runs along the thames, three times a week, from bermondsey." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:15&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;18:15&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:30&quot;}]" data-lat="51.49912" data-lng="-0.07368">
-        <a href="/events/london-city-runners-river-run/">
-          <span class="ev-card-img"><img src="/events/img/london-city-runners-river-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-lcr.png" alt="" loading="lazy"></span><span>London City Runners</span></span>
-          <span class="ev-card-title">River Run</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday, Thursday and Sunday</span></span>
-          <span class="ev-card-where">Free &middot; Bermondsey, SE1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="london-social-runners" data-by="organiser" data-lines="social" data-q="saturday run &amp; brunch london social runners kensington, w8 kensington gardens, just inside kings arms gate running one easy lap of hyde park, then brunch." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.50275" data-lng="-0.18807">
-        <a href="/events/london-social-runners-saturday/">
-          <span class="ev-card-img"><img src="/events/img/london-social-runners-saturday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/lsr-cover.jpg" alt="" loading="lazy"></span><span>London Social Runners</span></span>
-          <span class="ev-card-title">Saturday Run &amp; Brunch</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 10:00am</span></span>
-          <span class="ev-card-where">Free &middot; Kensington, W8</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="central" data-host="london-social-runners" data-by="organiser" data-lines="physical social" data-q="wednesday run &amp; social london social runners south bank, se1 national theatre, river side main entrance running a 7.5k riverside loop over tower bridge, then a drink." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;19:00&quot;}]" data-lat="51.5069" data-lng="-0.11275">
-        <a href="/events/london-social-runners-wednesday/">
-          <span class="ev-card-img"><img src="/events/img/london-social-runners-wednesday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/lsr-cover.jpg" alt="" loading="lazy"></span><span>London Social Runners</span></span>
-          <span class="ev-card-title">Wednesday Run &amp; Social</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 7:00pm</span></span>
-          <span class="ev-card-where">Free &middot; South Bank, SE1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="north" data-host="on-form-ldn" data-by="organiser" data-lines="physical social" data-q="on form ldn hampstead heath run club on form ldn parliament hill, nw5 parliament hill fields, hampstead heath running a free, friendly saturday morning group run around hampstead heath, with coffee afterwards." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;08:00&quot;}]" data-lat="51.5608294" data-lng="-0.1629416">
-        <a href="/events/on-form-ldn-hampstead-heath-run/">
-          <span class="ev-card-img"><img src="/events/img/on-form-ldn-hampstead-heath-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-on-form-ldn.jpg" alt="" loading="lazy"></span><span>On Form LDN</span></span>
-          <span class="ev-card-title">On Form LDN Hampstead Heath Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 8:00am</span></span>
-          <span class="ev-card-where">Free &middot; Parliament Hill, NW5</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="central" data-host="on-form-ldn" data-by="organiser" data-lines="physical social" data-q="on form ldn king&#x27;s cross run club on form ldn king&#x27;s cross, n1c granary square running a free, relaxed 6km social run from granary square every wednesday morning." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;07:30&quot;}]" data-lat="51.535858" data-lng="-0.1255613">
-        <a href="/events/on-form-ldn-kings-cross-run/">
-          <span class="ev-card-img"><img src="/events/img/on-form-ldn-kings-cross-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-on-form-ldn.jpg" alt="" loading="lazy"></span><span>On Form LDN</span></span>
-          <span class="ev-card-title">On Form LDN King&#x27;s Cross Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 7:30am</span></span>
-          <span class="ev-card-where">Free &middot; King&#x27;s Cross, N1C</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="brockwell-parkrun" data-by="organiser" data-lines="physical" data-q="brockwell parkrun brockwell parkrun herne hill brockwell park running a free weekly timed 5k in brockwell park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.45053" data-lng="-0.10609">
-        <a href="/events/parkrun-brockwell/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-brockwell.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Brockwell parkrun</span></span>
-          <span class="ev-card-title">Brockwell parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Herne Hill</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="burgess-parkrun" data-by="organiser" data-lines="physical" data-q="burgess parkrun burgess parkrun camberwell burgess park running a free weekly timed 5k in burgess park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.48161" data-lng="-0.08994">
-        <a href="/events/parkrun-burgess/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-burgess-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Burgess parkrun</span></span>
-          <span class="ev-card-title">Burgess parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Camberwell</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="bushy-parkrun" data-by="organiser" data-lines="physical" data-q="bushy parkrun bushy parkrun teddington bushy park running a free weekly timed 5k in bushy park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.41684" data-lng="-0.33703">
-        <a href="/events/parkrun-bushy/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-bushy-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Bushy parkrun</span></span>
-          <span class="ev-card-title">Bushy parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Teddington</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="crystal-palace-parkrun" data-by="organiser" data-lines="physical" data-q="crystal palace parkrun crystal palace parkrun crystal palace crystal palace park running a free weekly timed 5k in crystal palace park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.42139" data-lng="-0.07004">
-        <a href="/events/parkrun-crystalpalace/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-crystalpalace.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Crystal Palace parkrun</span></span>
-          <span class="ev-card-title">Crystal Palace parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Crystal Palace</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="dulwich-parkrun" data-by="organiser" data-lines="physical" data-q="dulwich parkrun dulwich parkrun dulwich dulwich park running a free weekly timed 5k in dulwich park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.44548" data-lng="-0.0779">
-        <a href="/events/parkrun-dulwich/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-dulwich-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Dulwich parkrun</span></span>
-          <span class="ev-card-title">Dulwich parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Dulwich</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="north" data-host="finsbury-parkrun" data-by="organiser" data-lines="physical" data-q="finsbury parkrun finsbury parkrun finsbury park finsbury park running a free weekly timed 5k in finsbury park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.56483" data-lng="-0.10641">
-        <a href="/events/parkrun-finsbury/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-finsbury.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Finsbury parkrun</span></span>
-          <span class="ev-card-title">Finsbury parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Finsbury Park</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="fulham-palace-parkrun" data-by="organiser" data-lines="physical" data-q="fulham palace parkrun fulham palace parkrun fulham bishop&#x27;s park running a free weekly timed 5k in bishop&#x27;s park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.47117" data-lng="-0.21798">
-        <a href="/events/parkrun-fulhampalace/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-fulhampalace-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Fulham Palace parkrun</span></span>
-          <span class="ev-card-title">Fulham Palace parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Fulham</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="greenwich-parkrun" data-by="organiser" data-lines="physical" data-q="greenwich parkrun greenwich parkrun eltham avery hill park running a free weekly timed 5k in avery hill park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.44827" data-lng="0.07632">
-        <a href="/events/parkrun-greenwich/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-greenwich.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Greenwich parkrun</span></span>
-          <span class="ev-card-title">Greenwich parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Eltham</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="gunnersbury-parkrun" data-by="organiser" data-lines="physical" data-q="gunnersbury parkrun gunnersbury parkrun acton gunnersbury park running a free weekly timed 5k in gunnersbury park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.49636" data-lng="-0.29012">
-        <a href="/events/parkrun-gunnersbury/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-gunnersbury.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Gunnersbury parkrun</span></span>
-          <span class="ev-card-title">Gunnersbury parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Acton</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="hackney-marshes-parkrun" data-by="organiser" data-lines="physical" data-q="hackney marshes parkrun hackney marshes parkrun hackney hackney marshes running a free weekly timed 5k in hackney marshes." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.5565" data-lng="-0.02906">
-        <a href="/events/parkrun-hackneymarshes/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-hackneymarshes-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Hackney Marshes parkrun</span></span>
-          <span class="ev-card-title">Hackney Marshes parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Hackney</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="north" data-host="hampstead-heath-parkrun" data-by="organiser" data-lines="physical" data-q="hampstead heath parkrun hampstead heath parkrun hampstead hampstead heath running a free weekly timed 5k in hampstead heath." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.56415" data-lng="-0.16714">
-        <a href="/events/parkrun-hampsteadheath/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-hampsteadheath.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Hampstead Heath parkrun</span></span>
-          <span class="ev-card-title">Hampstead Heath parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Hampstead</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="north" data-host="highbury-fields-parkrun" data-by="organiser" data-lines="physical" data-q="highbury fields parkrun highbury fields parkrun highbury highbury fields running a free weekly timed 5k in highbury fields." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.55129" data-lng="-0.1001">
-        <a href="/events/parkrun-highburyfields/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-highburyfields.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Highbury Fields parkrun</span></span>
-          <span class="ev-card-title">Highbury Fields parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Highbury</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="mile-end-parkrun" data-by="organiser" data-lines="physical" data-q="mile end parkrun mile end parkrun mile end mile end park running a free weekly timed 5k in mile end park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.53121" data-lng="-0.0417">
-        <a href="/events/parkrun-mileend/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-mileend.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Mile End parkrun</span></span>
-          <span class="ev-card-title">Mile End parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Mile End</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="peckham-rye-parkrun" data-by="organiser" data-lines="physical" data-q="peckham rye parkrun peckham rye parkrun peckham peckham rye park running a free weekly timed 5k in peckham rye park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.45645" data-lng="-0.06008">
-        <a href="/events/parkrun-peckhamrye/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-peckhamrye-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Peckham Rye parkrun</span></span>
-          <span class="ev-card-title">Peckham Rye parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Peckham</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="richmond-park-parkrun" data-by="organiser" data-lines="physical" data-q="richmond park parkrun richmond park parkrun richmond richmond park running a free weekly timed 5k in richmond park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.43851" data-lng="-0.27474">
-        <a href="/events/parkrun-richmond/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-richmond.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Richmond Park parkrun</span></span>
-          <span class="ev-card-title">Richmond Park parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Richmond</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="southwark-parkrun" data-by="organiser" data-lines="physical" data-q="southwark parkrun southwark parkrun bermondsey southwark park running a free weekly timed 5k in southwark park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.49519" data-lng="-0.05627">
-        <a href="/events/parkrun-southwark/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-southwark.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Southwark parkrun</span></span>
-          <span class="ev-card-title">Southwark parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Bermondsey</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="victoria-dock-parkrun" data-by="organiser" data-lines="physical" data-q="victoria dock parkrun victoria dock parkrun royal docks royal victoria dock running a free weekly timed 5k in royal victoria dock." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.50662" data-lng="0.02842">
-        <a href="/events/parkrun-victoriadock/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-victoriadock.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Victoria Dock parkrun</span></span>
-          <span class="ev-card-title">Victoria Dock parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Royal Docks</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="west" data-host="wormwood-scrubs-parkrun" data-by="organiser" data-lines="physical" data-q="wormwood scrubs parkrun wormwood scrubs parkrun white city wormwood scrubs running a free weekly timed 5k in wormwood scrubs." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.52137" data-lng="-0.24054">
-        <a href="/events/parkrun-wormwoodscrubs/">
-          <span class="ev-card-img"><img src="/events/img/parkrun-wormwoodscrubs.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-parkrun.jpg" alt="" loading="lazy"></span><span>Wormwood Scrubs parkrun</span></span>
-          <span class="ev-card-title">Wormwood Scrubs parkrun</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; White City</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="south" data-host="puresport" data-by="organiser" data-lines="physical social" data-q="puresport clapham run club puresport clapham, sw4 puresport clapham meeting point running a free social 5k around clapham common every thursday morning." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:00&quot;}]" data-lat="51.46349" data-lng="-0.141388">
-        <a href="/events/puresport-clapham/">
-          <span class="ev-card-img"><img src="/events/img/puresport-clapham-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#434e42">P</span><span>Puresport</span></span>
-          <span class="ev-card-title">Puresport Clapham Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 7:00am</span></span>
-          <span class="ev-card-where">Free &middot; Clapham, SW4</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="puresport" data-by="organiser" data-lines="physical social" data-q="puresport hackney run club puresport london fields, e8 puresport hackney clubhouse running free 5k club runs from puresport&#x27;s london fields clubhouse, twice a week." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:30&quot;}]" data-lat="51.540989" data-lng="-0.057661">
-        <a href="/events/puresport-hackney/">
-          <span class="ev-card-img"><img src="/events/img/puresport-hackney-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#3e3f41">P</span><span>Puresport</span></span>
-          <span class="ev-card-title">Puresport Hackney Run Club</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday and Saturday</span></span>
-          <span class="ev-card-where">Free &middot; London Fields, E8</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="central" data-host="runluv" data-by="organiser" data-lines="physical social" data-q="runluv monday social run runluv cannon street, ec4 koshari street, cannon street running london&#x27;s easy-going free social run through the city every monday evening, with music." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:15&quot;}]" data-lat="51.5119264" data-lng="-0.0920646">
-        <a href="/events/runluv-monday-social-run/">
-          <span class="ev-card-img"><img src="/events/img/runluv-monday-social-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-runluv.jpg" alt="" loading="lazy"></span><span>runluv</span></span>
-          <span class="ev-card-title">runluv Monday Social Run</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, 6:15pm</span></span>
-          <span class="ev-card-where">Free &middot; Cannon Street, EC4</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="running" data-cats="running" data-region="east" data-host="stuk-cic" data-by="organiser" data-lines="physical social" data-q="the women&#x27;s run club: hackney stuk cic hoxton, n1 outside britannia leisure centre, shoreditch park running a free monday evening run club for women who say they&#x27;re not runners, from walking to a confident 5k." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.5345749" data-lng="-0.0860529">
-        <a href="/events/stuk-womens-run-club-hackney/">
-          <span class="ev-card-img"><img src="/events/img/stuk-womens-run-club-hackney-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-stuk-cic.jpg" alt="" loading="lazy"></span><span>STUK CIC</span></span>
-          <span class="ev-card-title">The Women&#x27;s Run Club: Hackney</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, 6:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Hoxton, N1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="west" data-host="brent-council-walking-for-health" data-by="organiser" data-lines="social" data-q="wellbeing walk: roundwood park brent council walking for health harlesden, nw10 outside the cafe, roundwood park walking a friendly one-hour walk, with a 30-minute option." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;10:30&quot;,&quot;end&quot;:&quot;11:30&quot;}]" data-lat="51.54042" data-lng="-0.23832">
-        <a href="/events/brent-roundwood-park-walk/">
-          <span class="ev-card-img"><img src="/events/img/brent-roundwood-park-walk-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-brent-council-walking-for-health.png" alt="" loading="lazy"></span><span>Brent Council Walking for Health</span></span>
-          <span class="ev-card-title">Wellbeing Walk: Roundwood Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 10:30am to 11:30am</span></span>
-          <span class="ev-card-where">Free &middot; Harlesden, NW10</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="yoga" data-cats="yoga wellness" data-region="west" data-host="rbkc-libraries" data-by="organiser" data-lines="physical" data-q="free vinyasa yoga at brompton library kensington and chelsea libraries earl&#x27;s court, sw5 brompton library yoga a free, energising vinyasa flow class at brompton library every monday evening, all levels." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:15&quot;}]" data-lat="51.4901245" data-lng="-0.1882916">
-        <a href="/events/brompton-library-yoga/">
-          <span class="ev-card-img"><img src="/events/img/brompton-library-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#75644b">KA</span><span>Kensington and Chelsea Libraries</span></span>
-          <span class="ev-card-title">Free Vinyasa Yoga at Brompton Library</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, 6:15pm</span></span>
-          <span class="ev-card-where">Free &middot; Earl&#x27;s Court, SW5</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="yoga" data-cats="yoga wellness" data-region="west" data-host="rbkc-libraries" data-by="organiser" data-lines="physical" data-q="free hatha vinyasa yoga at chelsea library kensington and chelsea libraries chelsea, sw3 chelsea library, walker room yoga a free, relaxing 75-minute hatha vinyasa class at chelsea library every monday evening." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.4874407" data-lng="-0.1682152">
-        <a href="/events/chelsea-library-yoga/">
-          <span class="ev-card-img"><img src="/events/img/chelsea-library-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#6a7576">KA</span><span>Kensington and Chelsea Libraries</span></span>
-          <span class="ev-card-title">Free Hatha Vinyasa Yoga at Chelsea Library</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, 6:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Chelsea, SW3</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="wellness" data-cats="wellness" data-region="west" data-host="taichi-neko" data-by="organiser" data-lines="physical" data-q="free tai chi in gunnersbury park taichi neko gunnersbury park, w3 gunnersbury park, heritage parkland (by the humanitarian memorial statue, opposite the round pond) wellness a free beginner-friendly tai chi class in gunnersbury park every other saturday morning. no booking, just turn up." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;,&quot;every&quot;:2,&quot;from&quot;:&quot;2027-01-09&quot;,&quot;paused&quot;:[{&quot;from&quot;:&quot;2026-12-13&quot;,&quot;to&quot;:&quot;2027-01-08&quot;}]}]" data-lat="51.499138" data-lng="-0.287529">
-        <a href="/events/gunnersbury-park-tai-chi/">
-          <span class="ev-card-img"><img src="/events/img/gunnersbury-park-tai-chi-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-taichi-neko.png" alt="" loading="lazy"></span><span>Taichi Neko</span></span>
-          <span class="ev-card-title">Free Tai Chi in Gunnersbury Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every other Saturday, 10:00am</span></span>
-          <span class="ev-card-where">Free &middot; Gunnersbury Park, W3</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness yoga pilates strength" data-region="central" data-host="gymshark" data-by="organiser" data-lines="physical" data-q="free gymshark classes, regent street gymshark regent street, w1 gymshark regent street, sweat room (ground floor) fitness free coached strength, conditioning, yoga and pilates classes every day at gymshark&#x27;s regent street store." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:2,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:3,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:5,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:15&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.5124" data-lng="-0.1403">
-        <a href="/events/gymshark-regent-street/">
-          <span class="ev-card-img"><img src="/events/img/gymshark-regent-street-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-gymshark.png" alt="" loading="lazy"></span><span>Gymshark</span></span>
-          <span class="ev-card-title">Free Gymshark classes, Regent Street</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every day</span></span>
-          <span class="ev-card-where">Free &middot; Regent Street, W1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="east" data-host="npayof" data-by="organiser" data-lines="physical social" data-q="free weekly zumba in hackney national parents and youth open forum clapton, e5 clapton park methodist church fitness a free, energising zumba class in clapton every wednesday lunchtime." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;13:00&quot;}]" data-lat="51.5552664" data-lng="-0.0457981">
-        <a href="/events/hackney-free-zumba/">
-          <span class="ev-card-img"><img src="/events/img/hackney-free-zumba-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-npayof.png" alt="" loading="lazy"></span><span>National Parents and Youth Open Forum</span></span>
-          <span class="ev-card-title">Free Weekly Zumba in Hackney</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 1:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Clapton, E5</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="central" data-host="olga-fit-flow" data-by="organiser" data-lines="physical social" data-q="saturday workout &amp; coffee in hyde park yoga and fitness wellness club hyde park, w2 serpentine lido cafe, hyde park fitness a free, coach-led full-body workout by the serpentine every saturday morning, then coffee." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.504494" data-lng="-0.169996">
-        <a href="/events/hyde-park-saturday-workout/">
-          <span class="ev-card-img"><img src="/events/img/hyde-park-saturday-workout-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#575a40">YA</span><span>Yoga and Fitness Wellness Club</span></span>
-          <span class="ev-card-title">Saturday Workout &amp; Coffee in Hyde Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 10:00am</span></span>
-          <span class="ev-card-where">Free &middot; Hyde Park, W2</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="wellness" data-cats="wellness" data-region="east" data-host="waltham-forest-libraries" data-by="organiser" data-lines="physical" data-q="free tai chi for over-60s at lea bridge library waltham forest libraries and age uk waltham forest leyton, e10 lea bridge library (café space at the back) wellness a free, gentle tai chi and seated exercise class for people aged 60 and over, every wednesday at lea bridge library." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;11:45&quot;,&quot;end&quot;:&quot;12:30&quot;}]" data-lat="51.5708146" data-lng="-0.023563">
-        <a href="/events/lea-bridge-library-tai-chi/">
-          <span class="ev-card-img"><img src="/events/img/lea-bridge-library-tai-chi-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#64784e">WF</span><span>Waltham Forest Libraries and Age UK Waltham Forest</span></span>
-          <span class="ev-card-title">Free Tai Chi for Over-60s at Lea Bridge Library</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Wednesday, 11:45am</span></span>
-          <span class="ev-card-where">Free &middot; Leyton, E10</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="wellness" data-cats="wellness" data-region="south" data-host="easystepuk" data-by="organiser" data-lines="physical" data-q="free tai chi in lewisham easystepuk lewisham, se13 lewisham school, zhulin hidden village (second floor) wellness a free, beginner-friendly tai chi class in lewisham every tuesday morning." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.4629513" data-lng="-0.0107565">
-        <a href="/events/lewisham-free-tai-chi/">
-          <span class="ev-card-img"><img src="/events/img/lewisham-free-tai-chi-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-easystepuk.png" alt="" loading="lazy"></span><span>EasyStepUK</span></span>
-          <span class="ev-card-title">Free Tai Chi in Lewisham</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday, 11:00am</span></span>
-          <span class="ev-card-where">Free &middot; Lewisham, SE13</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="skating" data-cats="skating" data-region="central" data-host="london-street-skates" data-by="organiser" data-lines="physical social" data-q="friday night skate &amp; sunday stroll london street skates hyde park corner, w1 hyde park corner (wellington arch on fridays, by the statue of achilles on sundays) skating free marshalled street skates through central london, every friday night and sunday afternoon." data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;19:45&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;13:45&quot;}]" data-lat="51.503" data-lng="-0.1515">
-        <a href="/events/london-street-skates/">
-          <span class="ev-card-img"><img src="/events/img/london-street-skates-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#7a705a">LS</span><span>London Street Skates</span></span>
-          <span class="ev-card-title">Friday Night Skate &amp; Sunday Stroll</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Friday and Sunday</span></span>
-          <span class="ev-card-where">Free &middot; Hyde Park Corner, W1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="east" data-host="our-parks" data-by="organiser" data-lines="physical" data-q="our parks at victory park our parks stratford, e20 victory park outdoor gym fitness free coached outdoor classes five days a week in east village." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;19:00&quot;},{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:30&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;18:30&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;08:30&quot;}]" data-lat="51.54699" data-lng="-0.00952">
-        <a href="/events/our-parks-victory-park/">
-          <span class="ev-card-img"><img src="/events/img/our-parks-victory-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-ourparks.png" alt="" loading="lazy"></span><span>Our Parks</span></span>
-          <span class="ev-card-title">Our Parks at Victory Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, Tuesday, Thursday, Saturday and Sunday</span></span>
-          <span class="ev-card-where">Free &middot; Stratford, E20</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="sport" data-cats="sport" data-region="central" data-host="regents-park-sunday-football" data-by="organiser" data-lines="physical social" data-q="free sunday football in regent&#x27;s park regent&#x27;s park sunday casual football regent&#x27;s park, nw1 regent&#x27;s park, near the espresso bar on the broad walk sport a relaxed but well-organised free football game in regent&#x27;s park every sunday, all abilities and genders." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;13:00&quot;}]" data-lat="51.5318" data-lng="-0.1488">
-        <a href="/events/regents-park-sunday-football/">
-          <span class="ev-card-img"><img src="/events/img/regents-park-sunday-football-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#417e76">RP</span><span>Regent&#x27;s Park Sunday Casual Football</span></span>
-          <span class="ev-card-title">Free Sunday Football in Regent&#x27;s Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Sunday, 1:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Regent&#x27;s Park, NW1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="sport" data-cats="sport" data-region="east" data-host="social-east-london-touch-rugby" data-by="organiser" data-lines="physical social" data-q="sunday social touch rugby social east london touch rugby victoria park, e9 victoria park sport free social touch rugby in victoria park every sunday afternoon, all levels welcome." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;14:00&quot;}]" data-lat="51.535786" data-lng="-0.039977">
-        <a href="/events/social-east-london-touch-rugby/">
-          <span class="ev-card-img"><img src="/events/img/social-east-london-touch-rugby-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#4d747a">SE</span><span>Social East London Touch Rugby</span></span>
-          <span class="ev-card-title">Sunday Social Touch Rugby</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Sunday, 2:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Victoria Park, E9</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="north" data-host="steel-warriors" data-by="organiser" data-lines="physical" data-q="steel warriors calisthenics: finsbury park steel warriors finsbury park, n4 steel warriors finsbury park outdoor gym fitness free coached calisthenics three evenings a week at the finsbury park outdoor gym." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:5,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.5738098" data-lng="-0.1031383">
-        <a href="/events/steel-warriors-finsbury-park/">
-          <span class="ev-card-img"><img src="/events/img/steel-warriors-finsbury-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-steel-warriors.png" alt="" loading="lazy"></span><span>Steel Warriors</span></span>
-          <span class="ev-card-title">Steel Warriors Calisthenics: Finsbury Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, Wednesday and Friday</span></span>
-          <span class="ev-card-where">Free &middot; Finsbury Park, N4</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="south" data-host="steel-warriors" data-by="organiser" data-lines="physical" data-q="steel warriors calisthenics: ruskin park steel warriors denmark hill, se5 steel warriors ruskin park outdoor gym fitness free coached calisthenics in ruskin park on monday evenings and saturday mornings." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.4652516" data-lng="-0.0947802">
-        <a href="/events/steel-warriors-ruskin-park/">
-          <span class="ev-card-img"><img src="/events/img/steel-warriors-ruskin-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-steel-warriors.png" alt="" loading="lazy"></span><span>Steel Warriors</span></span>
-          <span class="ev-card-title">Steel Warriors Calisthenics: Ruskin Park</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday and Saturday</span></span>
-          <span class="ev-card-where">Free &middot; Denmark Hill, SE5</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="east" data-host="steel-warriors" data-by="organiser" data-lines="physical social" data-q="steel warriors calisthenics: stratford steel warriors stratford, e15 steel warriors stratford outdoor gym fitness free coached calisthenics three times a week at the carpenters estate gym by stratford." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;12:30&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;14:00&quot;}]" data-lat="51.5392298" data-lng="-0.004571">
-        <a href="/events/steel-warriors-stratford/">
-          <span class="ev-card-img"><img src="/events/img/steel-warriors-stratford-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-steel-warriors.png" alt="" loading="lazy"></span><span>Steel Warriors</span></span>
-          <span class="ev-card-title">Steel Warriors Calisthenics: Stratford</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday, Saturday and Sunday</span></span>
-          <span class="ev-card-where">Free &middot; Stratford, E15</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="yoga" data-cats="yoga wellness" data-region="south" data-host="surya-hot-yoga" data-by="organiser" data-lines="physical" data-q="free community yoga at surya surya hot yoga wimbledon, sw19 surya hot yoga, red studios yoga a free, non-heated restorative yin yoga class in wimbledon every friday at 5pm." data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;17:00&quot;}]" data-lat="51.4165991" data-lng="-0.2138156">
-        <a href="/events/surya-free-community-yoga/">
-          <span class="ev-card-img"><img src="/events/img/surya-free-community-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#7d7172">SH</span><span>Surya Hot Yoga</span></span>
-          <span class="ev-card-title">Free Community Yoga at Surya</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Friday, 5:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Wimbledon, SW19</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="yoga" data-cats="yoga wellness" data-region="central" data-host="tara-yoga-centre" data-by="organiser" data-lines="social" data-q="free hatha yoga tara yoga centre old street, ec1 tara yoga centre, export house yoga free one-hour hatha yoga classes twice a week, a short walk from old street." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;17:15&quot;,&quot;paused&quot;:[{&quot;from&quot;:&quot;2026-12-18&quot;,&quot;to&quot;:&quot;2027-01-11&quot;}]},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;17:15&quot;,&quot;paused&quot;:[{&quot;from&quot;:&quot;2026-12-18&quot;,&quot;to&quot;:&quot;2027-01-11&quot;}]}]" data-lat="51.527066" data-lng="-0.094729">
-        <a href="/events/tara-free-hatha-yoga/">
-          <span class="ev-card-img"><img src="/events/img/tara-free-hatha-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-tara-yoga-centre.png" alt="" loading="lazy"></span><span>Tara Yoga Centre</span></span>
-          <span class="ev-card-title">Free Hatha Yoga</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday and Thursday</span></span>
-          <span class="ev-card-where">Free &middot; Old Street, EC1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="sport" data-cats="sport" data-region="south" data-host="terrible-football" data-by="organiser" data-lines="physical social" data-q="terrible football: clapham common terrible football london clapham, sw4 clapham common sport free, relaxed weekend football on clapham common for any ability." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:30&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.4578" data-lng="-0.1462">
-        <a href="/events/terrible-football-clapham/">
-          <span class="ev-card-img"><img src="/events/img/terrible-football-clapham-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#677467">TF</span><span>Terrible Football London</span></span>
-          <span class="ev-card-title">Terrible Football: Clapham Common</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday and Sunday</span></span>
-          <span class="ev-card-where">Free &middot; Clapham, SW4</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="fitness" data-cats="fitness" data-region="central" data-host="urban-tribe" data-by="organiser" data-lines="physical social" data-q="urban tribe sunday bootcamp urban tribe marble arch, w2 speakers&#x27; corner, behind the small cafe, hyde park fitness a free moving bootcamp through hyde park every sunday: easy runs, hiit stations and a yoga cool-down." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.51111" data-lng="-0.159346">
-        <a href="/events/urban-tribe-hyde-park-bootcamp/">
-          <span class="ev-card-img"><img src="/events/img/urban-tribe-hyde-park-bootcamp-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#74763a">UT</span><span>Urban Tribe</span></span>
-          <span class="ev-card-title">Urban Tribe Sunday Bootcamp</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Sunday, 11:00am</span></span>
-          <span class="ev-card-where">Free &middot; Marble Arch, W2</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="sport" data-cats="sport" data-region="south" data-host="very-social-touch-rugby" data-by="organiser" data-lines="physical social" data-q="saturday social touch rugby very social touch rugby clapham south, sw4 clapham common, near clapham south station sport free, friendly touch rugby on clapham common every saturday morning, all levels welcome." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.461784" data-lng="-0.138388">
-        <a href="/events/very-social-touch-rugby-clapham/">
-          <span class="ev-card-img"><img src="/events/img/very-social-touch-rugby-clapham-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs ev-initials" style="--accent-ev:#71765e">VS</span><span>Very Social Touch Rugby</span></span>
-          <span class="ev-card-title">Saturday Social Touch Rugby</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Saturday, 11:00am</span></span>
-          <span class="ev-card-where">Free &middot; Clapham South, SW4</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-q="wellbeing walk: bethnal green library walk tower hamlets bethnal green, e2 bethnal green library walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;11:30&quot;,&quot;end&quot;:&quot;13:00&quot;}]" data-lat="51.52649" data-lng="-0.05374">
-        <a href="/events/walk-tower-hamlets-bethnal-green-library/">
-          <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-bethnal-green-library-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-walk-tower-hamlets.png" alt="" loading="lazy"></span><span>Walk Tower Hamlets</span></span>
-          <span class="ev-card-title">Wellbeing Walk: Bethnal Green Library</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 11:30am to 1:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Bethnal Green, E2</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-q="wellbeing walk: harford centre walk tower hamlets stepney, e1 harford centre walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;11:30&quot;,&quot;end&quot;:&quot;13:00&quot;}]" data-lat="51.51829" data-lng="-0.03819">
-        <a href="/events/walk-tower-hamlets-harford/">
-          <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-harford-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-walk-tower-hamlets.png" alt="" loading="lazy"></span><span>Walk Tower Hamlets</span></span>
-          <span class="ev-card-title">Wellbeing Walk: Harford Centre</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday, 11:30am to 1:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Stepney, E1</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-q="wellbeing walk: limehouse walk tower hamlets limehouse, e14 the limehouse practice walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;13:30&quot;,&quot;end&quot;:&quot;15:00&quot;}]" data-lat="51.50983" data-lng="-0.02881">
-        <a href="/events/walk-tower-hamlets-limehouse/">
-          <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-limehouse-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-walk-tower-hamlets.png" alt="" loading="lazy"></span><span>Walk Tower Hamlets</span></span>
-          <span class="ev-card-title">Wellbeing Walk: Limehouse</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 1:30pm to 3:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Limehouse, E14</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-q="wellbeing walk: st stephen&#x27;s walk tower hamlets bow, e3 st stephen&#x27;s health centre walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;10:00&quot;,&quot;end&quot;:&quot;11:30&quot;}]" data-lat="51.53221" data-lng="-0.03109">
-        <a href="/events/walk-tower-hamlets-st-stephens/">
-          <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-st-stephens-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-walk-tower-hamlets.png" alt="" loading="lazy"></span><span>Walk Tower Hamlets</span></span>
-          <span class="ev-card-title">Wellbeing Walk: St Stephen&#x27;s</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Tuesday, 10:00am to 11:30am</span></span>
-          <span class="ev-card-where">Free &middot; Bow, E3</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-q="wellbeing walk: watts grove walk tower hamlets bromley-by-bow, e3 outside lighthouse baptist church walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;10:00&quot;,&quot;end&quot;:&quot;11:30&quot;}]" data-lat="51.52089" data-lng="-0.01909">
-        <a href="/events/walk-tower-hamlets-watts-grove/">
-          <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-watts-grove-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-walk-tower-hamlets.png" alt="" loading="lazy"></span><span>Walk Tower Hamlets</span></span>
-          <span class="ev-card-title">Wellbeing Walk: Watts Grove</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Thursday, 10:00am to 11:30am</span></span>
-          <span class="ev-card-where">Free &middot; Bromley-by-Bow, E3</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-by="organiser" data-lines="social" data-q="wellbeing walk: zacchaeus project walk tower hamlets bethnal green, e2 bethnal green methodist church walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;10:30&quot;,&quot;end&quot;:&quot;12:00&quot;}]" data-lat="51.53233" data-lng="-0.05081">
-        <a href="/events/walk-tower-hamlets-zacchaeus/">
-          <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-zacchaeus-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-walk-tower-hamlets.png" alt="" loading="lazy"></span><span>Walk Tower Hamlets</span></span>
-          <span class="ev-card-title">Wellbeing Walk: Zacchaeus Project</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Monday, 10:30am to 12:00pm</span></span>
-          <span class="ev-card-where">Free &middot; Bethnal Green, E2</span>
-        </a>
-      </li>
-      <li class="ev-card" data-cat="sport" data-cats="sport" data-region="west" data-host="west-london-cycling" data-by="organiser" data-lines="physical social" data-q="free sunday group ride west london cycling hillingdon, ub10 hillingdon station sport a free group road ride out of hillingdon station every sunday morning." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.5538" data-lng="-0.4499">
-        <a href="/events/west-london-cycling-sunday-ride/">
-          <span class="ev-card-img"><img src="/events/img/west-london-cycling-sunday-ride-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"><span class="ev-card-date ev-next-badge" hidden></span></span>
-          <span class="ev-card-host"><span class="ev-av-xs"><img src="/events/img/logo-west-london-cycling.png" alt="" loading="lazy"></span><span>West London Cycling</span></span>
-          <span class="ev-card-title">Free Sunday Group Ride</span>
-          <span class="ev-card-meta"><span class="ev-next-short">Every Sunday, 9:00am</span></span>
-          <span class="ev-card-where">Free &middot; Hillingdon, UB10</span>
-        </a>
-      </li>
+    <div class="ev-days"></div>
+    <div class="ev-split" hidden>
+      <section class="ev-side" aria-label="Events on this map">
+        <p class="ev-side-head"><strong data-side-count aria-live="polite"></strong><span>Soonest first</span></p>
+        <ul class="ev-side-list" tabindex="0" aria-label="Events on this map, soonest first"></ul>
+        <div class="ev-side-empty" hidden><p>No events in this part of the map.</p><button type="button" class="ev-btn ev-btn-quiet ev-btn-small" data-fit>Show all events</button></div>
+      </section>
+      <div class="ev-mapview">Loading the map&hellip;</div>
+    </div>
+    <ul class="ev-rows" data-source>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="aberfeldy-socials" data-lines="physical social" data-q="aberfeldy run club aberfeldy socials poplar, e14 aberfeldy square running a free, guided sunday morning run around e14 for all abilities, finishing with coffee." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.5124058" data-lng="-0.0050221" data-photo="/events/img/aberfeldy-run-club.jpg?v=16"><a href="/events/aberfeldy-run-club/">
+        <span class="ev-row-time ev-next-short">Every Sunday, 10:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Aberfeldy Run Club</span><span class="ev-card-host">Aberfeldy Socials</span><span class="ev-card-where">Poplar, E14</span></span>
+        <span class="ev-card-img"><img src="/events/img/aberfeldy-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="the-acai-girls" data-lines="physical social" data-q="the acai girls run club the acai girls fulham, sw6 the acai girls fulham running a free 5k from the acai girls cafe in fulham every friday at 7am, open to all abilities." data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;07:00&quot;}]" data-lat="51.477109" data-lng="-0.2017439" data-photo="/events/img/acai-girls-run-club.jpg?v=16"><a href="/events/acai-girls-run-club/">
+        <span class="ev-row-time ev-next-short">Every Friday, 7:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">The Acai Girls Run Club</span><span class="ev-card-host">The Acai Girls</span><span class="ev-card-where">Fulham, SW6</span></span>
+        <span class="ev-card-img"><img src="/events/img/acai-girls-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="west" data-host="brent-council-walking-for-health" data-lines="social" data-q="wellbeing walk: roundwood park brent council walking for health harlesden, nw10 outside the cafe, roundwood park walking a friendly one-hour walk, with a 30-minute option." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;10:30&quot;,&quot;end&quot;:&quot;11:30&quot;}]" data-lat="51.54042" data-lng="-0.23832" data-photo="/events/img/brent-roundwood-park-walk.jpg?v=16"><a href="/events/brent-roundwood-park-walk/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 10:30am to 11:30am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: Roundwood Park</span><span class="ev-card-host">Brent Council Walking for Health</span><span class="ev-card-where">Harlesden, NW10</span></span>
+        <span class="ev-card-img"><img src="/events/img/brent-roundwood-park-walk-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="yoga" data-cats="yoga wellness" data-region="west" data-host="rbkc-libraries" data-lines="physical" data-q="free vinyasa yoga at brompton library kensington and chelsea libraries earl&#x27;s court, sw5 brompton library yoga a free, energising vinyasa flow class at brompton library every monday evening, all levels." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:15&quot;}]" data-lat="51.4901245" data-lng="-0.1882916" data-photo="/events/img/brompton-library-yoga.jpg?v=16"><a href="/events/brompton-library-yoga/">
+        <span class="ev-row-time ev-next-short">Every Monday, 6:15pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Vinyasa Yoga at Brompton Library</span><span class="ev-card-host">Kensington and Chelsea Libraries</span><span class="ev-card-where">Earl&#x27;s Court, SW5</span></span>
+        <span class="ev-card-img"><img src="/events/img/brompton-library-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="canary-wharf-run-club" data-lines="physical social" data-q="canary wharf run club sunday run canary wharf run club canary wharf, e14 capeesh, pan peninsula running free 5k and 10k social runs around canary wharf and the docks every sunday morning." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;09:20&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.4999053" data-lng="-0.0172738" data-photo="/events/img/canary-wharf-run-club-sunday.jpg?v=16"><a href="/events/canary-wharf-run-club-sunday/">
+        <span class="ev-row-time ev-next-short">Every Sunday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Canary Wharf Run Club Sunday Run</span><span class="ev-card-host">Canary Wharf Run Club</span><span class="ev-card-where">Canary Wharf, E14</span></span>
+        <span class="ev-card-img"><img src="/events/img/canary-wharf-run-club-sunday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="central" data-host="cheapside-business-alliance" data-lines="physical social" data-q="cheapside run club cheapside business alliance st paul&#x27;s, ec4 pure sports medicine st paul&#x27;s, 1st floor running a 5k through the city for all abilities, every wednesday after work." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.51386" data-lng="-0.09505" data-photo="/events/img/cheapside-run-club.jpg?v=16"><a href="/events/cheapside-run-club/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 6:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Cheapside Run Club</span><span class="ev-card-host">Cheapside Business Alliance</span><span class="ev-card-where">St Paul&#x27;s, EC4</span></span>
+        <span class="ev-card-img"><img src="/events/img/cheapside-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="yoga" data-cats="yoga wellness" data-region="west" data-host="rbkc-libraries" data-lines="physical" data-q="free hatha vinyasa yoga at chelsea library kensington and chelsea libraries chelsea, sw3 chelsea library, walker room yoga a free, relaxing 75-minute hatha vinyasa class at chelsea library every monday evening." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.4874407" data-lng="-0.1682152" data-photo="/events/img/chelsea-library-yoga.jpg?v=16"><a href="/events/chelsea-library-yoga/">
+        <span class="ev-row-time ev-next-short">Every Monday, 6:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Hatha Vinyasa Yoga at Chelsea Library</span><span class="ev-card-host">Kensington and Chelsea Libraries</span><span class="ev-card-where">Chelsea, SW3</span></span>
+        <span class="ev-card-img"><img src="/events/img/chelsea-library-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="deposits" data-lines="physical social" data-q="deposits community run club deposits shoreditch, e1 boxpark shoreditch running a free 10k city run from boxpark shoreditch every wednesday evening." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.523508" data-lng="-0.0764473" data-photo="/events/img/deposits-community-run-club.jpg?v=16"><a href="/events/deposits-community-run-club/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 6:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Deposits Community Run Club</span><span class="ev-card-host">Deposits</span><span class="ev-card-where">Shoreditch, E1</span></span>
+        <span class="ev-card-img"><img src="/events/img/deposits-community-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="central" data-host="founders-running-club" data-lines="physical social" data-q="founders running club london founders running club regent&#x27;s park, nw1 regent&#x27;s park, inner circle south gate by york bridge running a free, easy saturday run in regent&#x27;s park for founders, tech and creative people, with coffee afterwards." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:30&quot;}]" data-lat="51.526375" data-lng="-0.154059" data-photo="/events/img/founders-running-club-regents-park.jpg?v=16"><a href="/events/founders-running-club-regents-park/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:30am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Founders Running Club London</span><span class="ev-card-host">Founders Running Club</span><span class="ev-card-where">Regent&#x27;s Park, NW1</span></span>
+        <span class="ev-card-img"><img src="/events/img/founders-running-club-regents-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="wellness" data-cats="wellness" data-region="west" data-host="taichi-neko" data-lines="physical" data-q="free tai chi in gunnersbury park taichi neko gunnersbury park, w3 gunnersbury park, heritage parkland (by the humanitarian memorial statue, opposite the round pond) wellness a free beginner-friendly tai chi class in gunnersbury park every other saturday morning. no booking, just turn up." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;,&quot;every&quot;:2,&quot;from&quot;:&quot;2027-01-09&quot;,&quot;paused&quot;:[{&quot;from&quot;:&quot;2026-12-13&quot;,&quot;to&quot;:&quot;2027-01-08&quot;}]}]" data-lat="51.499138" data-lng="-0.287529" data-photo="/events/img/gunnersbury-park-tai-chi.jpg?v=16"><a href="/events/gunnersbury-park-tai-chi/">
+        <span class="ev-row-time ev-next-short">Every other Saturday, 10:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Tai Chi in Gunnersbury Park</span><span class="ev-card-host">Taichi Neko</span><span class="ev-card-where">Gunnersbury Park, W3</span></span>
+        <span class="ev-card-img"><img src="/events/img/gunnersbury-park-tai-chi-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness yoga pilates strength" data-region="central" data-host="gymshark" data-lines="physical" data-q="free gymshark classes, regent street gymshark regent street, w1 gymshark regent street, sweat room (ground floor) fitness free coached strength, conditioning, yoga and pilates classes every day at gymshark&#x27;s regent street store." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:2,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:3,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:5,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:15&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.5124" data-lng="-0.1403" data-photo="/events/img/gymshark-regent-street.jpg?v=16"><a href="/events/gymshark-regent-street/">
+        <span class="ev-row-time ev-next-short">Every day</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Gymshark classes, Regent Street</span><span class="ev-card-host">Gymshark</span><span class="ev-card-where">Regent Street, W1</span></span>
+        <span class="ev-card-img"><img src="/events/img/gymshark-regent-street-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="east" data-host="npayof" data-lines="physical social" data-q="free weekly zumba in hackney national parents and youth open forum clapton, e5 clapton park methodist church fitness a free, energising zumba class in clapton every wednesday lunchtime." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;13:00&quot;}]" data-lat="51.5552664" data-lng="-0.0457981" data-photo="/events/img/hackney-free-zumba.jpg?v=16"><a href="/events/hackney-free-zumba/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 1:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Weekly Zumba in Hackney</span><span class="ev-card-host">National Parents and Youth Open Forum</span><span class="ev-card-where">Clapton, E5</span></span>
+        <span class="ev-card-img"><img src="/events/img/hackney-free-zumba-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="north" data-host="hollow-rocks" data-lines="physical social" data-q="hollow rocks free run club hollow rocks islington, n1 hollow rocks running a free, sociable 5k (or 3k) run club from hollow rocks on essex road every wednesday evening." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:30&quot;}]" data-lat="51.536937" data-lng="-0.1013081" data-photo="/events/img/hollow-rocks-run-club.jpg?v=16"><a href="/events/hollow-rocks-run-club/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 6:30pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Hollow Rocks Free Run Club</span><span class="ev-card-host">Hollow Rocks</span><span class="ev-card-where">Islington, N1</span></span>
+        <span class="ev-card-img"><img src="/events/img/hollow-rocks-run-club-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="central" data-host="olga-fit-flow" data-lines="physical social" data-q="saturday workout &amp; coffee in hyde park yoga and fitness wellness club hyde park, w2 serpentine lido cafe, hyde park fitness a free, coach-led full-body workout by the serpentine every saturday morning, then coffee." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.504494" data-lng="-0.169996" data-photo="/events/img/hyde-park-saturday-workout.jpg?v=16"><a href="/events/hyde-park-saturday-workout/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 10:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Saturday Workout &amp; Coffee in Hyde Park</span><span class="ev-card-host">Yoga and Fitness Wellness Club</span><span class="ev-card-where">Hyde Park, W2</span></span>
+        <span class="ev-card-img"><img src="/events/img/hyde-park-saturday-workout-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="north" data-host="islington-running-and-social" data-lines="physical social" data-q="thursday 5k run &amp; pub social islington running and social group highbury, n5 outside the horatia pub running a free, easy-paced 5k around highbury fields every thursday evening, then the pub." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;19:00&quot;}]" data-lat="51.5517" data-lng="-0.1112" data-photo="/events/img/islington-running-social-thursday.jpg?v=16"><a href="/events/islington-running-social-thursday/">
+        <span class="ev-row-time ev-next-short">Every Thursday, 7:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Thursday 5k Run &amp; Pub Social</span><span class="ev-card-host">Islington Running and Social Group</span><span class="ev-card-where">Highbury, N5</span></span>
+        <span class="ev-card-img"><img src="/events/img/islington-running-social-thursday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="lane-eight-run-club" data-lines="physical social" data-q="lane eight thursday morning run lane eight run club lavender hill, sw11 lane eight coffee, lavender hill running a free, relaxed 6km social run from lane eight coffee on lavender hill every thursday morning." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:15&quot;}]" data-lat="51.4652939" data-lng="-0.1565678" data-photo="/events/img/lane-eight-lavender-hill-run.jpg?v=16"><a href="/events/lane-eight-lavender-hill-run/">
+        <span class="ev-row-time ev-next-short">Every Thursday, 7:15am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Lane Eight Thursday Morning Run</span><span class="ev-card-host">Lane Eight Run Club</span><span class="ev-card-where">Lavender Hill, SW11</span></span>
+        <span class="ev-card-img"><img src="/events/img/lane-eight-lavender-hill-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="wellness" data-cats="wellness" data-region="east" data-host="waltham-forest-libraries" data-lines="physical" data-q="free tai chi for over-60s at lea bridge library waltham forest libraries and age uk waltham forest leyton, e10 lea bridge library (café space at the back) wellness a free, gentle tai chi and seated exercise class for people aged 60 and over, every wednesday at lea bridge library." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;11:45&quot;,&quot;end&quot;:&quot;12:30&quot;}]" data-lat="51.5708146" data-lng="-0.023563" data-photo="/events/img/lea-bridge-library-tai-chi.jpg?v=16"><a href="/events/lea-bridge-library-tai-chi/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 11:45am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Tai Chi for Over-60s at Lea Bridge Library</span><span class="ev-card-host">Waltham Forest Libraries and Age UK Waltham Forest</span><span class="ev-card-where">Leyton, E10</span></span>
+        <span class="ev-card-img"><img src="/events/img/lea-bridge-library-tai-chi-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="wellness" data-cats="wellness" data-region="south" data-host="easystepuk" data-lines="physical" data-q="free tai chi in lewisham easystepuk lewisham, se13 lewisham school, zhulin hidden village (second floor) wellness a free, beginner-friendly tai chi class in lewisham every tuesday morning." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.4629513" data-lng="-0.0107565" data-photo="/events/img/lewisham-free-tai-chi.jpg?v=16"><a href="/events/lewisham-free-tai-chi/">
+        <span class="ev-row-time ev-next-short">Every Tuesday, 11:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Tai Chi in Lewisham</span><span class="ev-card-host">EasyStepUK</span><span class="ev-card-where">Lewisham, SE13</span></span>
+        <span class="ev-card-img"><img src="/events/img/lewisham-free-tai-chi-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="london-city-runners" data-lines="physical" data-q="river run london city runners bermondsey, se1 the marquis of wellington running free group runs along the thames, three times a week, from bermondsey." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:15&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;18:15&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;10:30&quot;}]" data-lat="51.49912" data-lng="-0.07368" data-photo="/events/img/london-city-runners-river-run.jpg?v=16"><a href="/events/london-city-runners-river-run/">
+        <span class="ev-row-time ev-next-short">Every Tuesday, Thursday and Sunday</span>
+        <span class="ev-row-text"><span class="ev-card-title">River Run</span><span class="ev-card-host">London City Runners</span><span class="ev-card-where">Bermondsey, SE1</span></span>
+        <span class="ev-card-img"><img src="/events/img/london-city-runners-river-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="london-social-runners" data-lines="social" data-q="saturday run &amp; brunch london social runners kensington, w8 kensington gardens, just inside kings arms gate running one easy lap of hyde park, then brunch." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.50275" data-lng="-0.18807" data-photo="/events/img/london-social-runners-saturday.jpg?v=16"><a href="/events/london-social-runners-saturday/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 10:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Saturday Run &amp; Brunch</span><span class="ev-card-host">London Social Runners</span><span class="ev-card-where">Kensington, W8</span></span>
+        <span class="ev-card-img"><img src="/events/img/london-social-runners-saturday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="central" data-host="london-social-runners" data-lines="physical social" data-q="wednesday run &amp; social london social runners south bank, se1 national theatre, river side main entrance running a 7.5k riverside loop over tower bridge, then a drink." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;19:00&quot;}]" data-lat="51.5069" data-lng="-0.11275" data-photo="/events/img/london-social-runners-wednesday.jpg?v=16"><a href="/events/london-social-runners-wednesday/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 7:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wednesday Run &amp; Social</span><span class="ev-card-host">London Social Runners</span><span class="ev-card-where">South Bank, SE1</span></span>
+        <span class="ev-card-img"><img src="/events/img/london-social-runners-wednesday-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="skating" data-cats="skating" data-region="central" data-host="london-street-skates" data-lines="physical social" data-q="friday night skate &amp; sunday stroll london street skates hyde park corner, w1 hyde park corner (wellington arch on fridays, by the statue of achilles on sundays) skating free marshalled street skates through central london, every friday night and sunday afternoon." data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;19:45&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;13:45&quot;}]" data-lat="51.503" data-lng="-0.1515" data-photo="/events/img/london-street-skates.jpg?v=16"><a href="/events/london-street-skates/">
+        <span class="ev-row-time ev-next-short">Every Friday and Sunday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Friday Night Skate &amp; Sunday Stroll</span><span class="ev-card-host">London Street Skates</span><span class="ev-card-where">Hyde Park Corner, W1</span></span>
+        <span class="ev-card-img"><img src="/events/img/london-street-skates-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="north" data-host="on-form-ldn" data-lines="physical social" data-q="on form ldn hampstead heath run club on form ldn parliament hill, nw5 parliament hill fields, hampstead heath running a free, friendly saturday morning group run around hampstead heath, with coffee afterwards." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;08:00&quot;}]" data-lat="51.5608294" data-lng="-0.1629416" data-photo="/events/img/on-form-ldn-hampstead-heath-run.jpg?v=16"><a href="/events/on-form-ldn-hampstead-heath-run/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 8:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">On Form LDN Hampstead Heath Run Club</span><span class="ev-card-host">On Form LDN</span><span class="ev-card-where">Parliament Hill, NW5</span></span>
+        <span class="ev-card-img"><img src="/events/img/on-form-ldn-hampstead-heath-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="central" data-host="on-form-ldn" data-lines="physical social" data-q="on form ldn king&#x27;s cross run club on form ldn king&#x27;s cross, n1c granary square running a free, relaxed 6km social run from granary square every wednesday morning." data-rules="[{&quot;weekday&quot;:3,&quot;time&quot;:&quot;07:30&quot;}]" data-lat="51.535858" data-lng="-0.1255613" data-photo="/events/img/on-form-ldn-kings-cross-run.jpg?v=16"><a href="/events/on-form-ldn-kings-cross-run/">
+        <span class="ev-row-time ev-next-short">Every Wednesday, 7:30am</span>
+        <span class="ev-row-text"><span class="ev-card-title">On Form LDN King&#x27;s Cross Run Club</span><span class="ev-card-host">On Form LDN</span><span class="ev-card-where">King&#x27;s Cross, N1C</span></span>
+        <span class="ev-card-img"><img src="/events/img/on-form-ldn-kings-cross-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="east" data-host="our-parks" data-lines="physical" data-q="our parks at victory park our parks stratford, e20 victory park outdoor gym fitness free coached outdoor classes five days a week in east village." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;19:00&quot;},{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:30&quot;},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;18:30&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;08:30&quot;}]" data-lat="51.54699" data-lng="-0.00952" data-photo="/events/img/our-parks-victory-park.jpg?v=16"><a href="/events/our-parks-victory-park/">
+        <span class="ev-row-time ev-next-short">Every Monday, Tuesday, Thursday, Saturday and Sunday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Our Parks at Victory Park</span><span class="ev-card-host">Our Parks</span><span class="ev-card-where">Stratford, E20</span></span>
+        <span class="ev-card-img"><img src="/events/img/our-parks-victory-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="brockwell-parkrun" data-lines="physical" data-q="brockwell parkrun brockwell parkrun herne hill brockwell park running a free weekly timed 5k in brockwell park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.45053" data-lng="-0.10609" data-photo="/events/img/parkrun-brockwell.jpg?v=16"><a href="/events/parkrun-brockwell/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Brockwell parkrun</span><span class="ev-card-host">Brockwell parkrun</span><span class="ev-card-where">Herne Hill</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-brockwell.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="burgess-parkrun" data-lines="physical" data-q="burgess parkrun burgess parkrun camberwell burgess park running a free weekly timed 5k in burgess park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.48161" data-lng="-0.08994" data-photo="/events/img/parkrun-burgess.jpg?v=16"><a href="/events/parkrun-burgess/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Burgess parkrun</span><span class="ev-card-host">Burgess parkrun</span><span class="ev-card-where">Camberwell</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-burgess-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="bushy-parkrun" data-lines="physical" data-q="bushy parkrun bushy parkrun teddington bushy park running a free weekly timed 5k in bushy park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.41684" data-lng="-0.33703" data-photo="/events/img/parkrun-bushy.jpg?v=16"><a href="/events/parkrun-bushy/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Bushy parkrun</span><span class="ev-card-host">Bushy parkrun</span><span class="ev-card-where">Teddington</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-bushy-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="crystal-palace-parkrun" data-lines="physical" data-q="crystal palace parkrun crystal palace parkrun crystal palace crystal palace park running a free weekly timed 5k in crystal palace park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.42139" data-lng="-0.07004" data-photo="/events/img/parkrun-crystalpalace.jpg?v=16"><a href="/events/parkrun-crystalpalace/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Crystal Palace parkrun</span><span class="ev-card-host">Crystal Palace parkrun</span><span class="ev-card-where">Crystal Palace</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-crystalpalace.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="dulwich-parkrun" data-lines="physical" data-q="dulwich parkrun dulwich parkrun dulwich dulwich park running a free weekly timed 5k in dulwich park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.44548" data-lng="-0.0779" data-photo="/events/img/parkrun-dulwich.jpg?v=16"><a href="/events/parkrun-dulwich/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Dulwich parkrun</span><span class="ev-card-host">Dulwich parkrun</span><span class="ev-card-where">Dulwich</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-dulwich-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="north" data-host="finsbury-parkrun" data-lines="physical" data-q="finsbury parkrun finsbury parkrun finsbury park finsbury park running a free weekly timed 5k in finsbury park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.56483" data-lng="-0.10641" data-photo="/events/img/parkrun-finsbury.jpg?v=16"><a href="/events/parkrun-finsbury/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Finsbury parkrun</span><span class="ev-card-host">Finsbury parkrun</span><span class="ev-card-where">Finsbury Park</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-finsbury.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="fulham-palace-parkrun" data-lines="physical" data-q="fulham palace parkrun fulham palace parkrun fulham bishop&#x27;s park running a free weekly timed 5k in bishop&#x27;s park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.47117" data-lng="-0.21798" data-photo="/events/img/parkrun-fulhampalace.jpg?v=16"><a href="/events/parkrun-fulhampalace/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Fulham Palace parkrun</span><span class="ev-card-host">Fulham Palace parkrun</span><span class="ev-card-where">Fulham</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-fulhampalace-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="greenwich-parkrun" data-lines="physical" data-q="greenwich parkrun greenwich parkrun eltham avery hill park running a free weekly timed 5k in avery hill park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.44827" data-lng="0.07632" data-photo="/events/img/parkrun-greenwich.jpg?v=16"><a href="/events/parkrun-greenwich/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Greenwich parkrun</span><span class="ev-card-host">Greenwich parkrun</span><span class="ev-card-where">Eltham</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-greenwich.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="gunnersbury-parkrun" data-lines="physical" data-q="gunnersbury parkrun gunnersbury parkrun acton gunnersbury park running a free weekly timed 5k in gunnersbury park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.49636" data-lng="-0.29012" data-photo="/events/img/parkrun-gunnersbury.jpg?v=16"><a href="/events/parkrun-gunnersbury/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Gunnersbury parkrun</span><span class="ev-card-host">Gunnersbury parkrun</span><span class="ev-card-where">Acton</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-gunnersbury.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="hackney-marshes-parkrun" data-lines="physical" data-q="hackney marshes parkrun hackney marshes parkrun hackney hackney marshes running a free weekly timed 5k in hackney marshes." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.5565" data-lng="-0.02906" data-photo="/events/img/parkrun-hackneymarshes.jpg?v=16"><a href="/events/parkrun-hackneymarshes/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Hackney Marshes parkrun</span><span class="ev-card-host">Hackney Marshes parkrun</span><span class="ev-card-where">Hackney</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-hackneymarshes-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="north" data-host="hampstead-heath-parkrun" data-lines="physical" data-q="hampstead heath parkrun hampstead heath parkrun hampstead hampstead heath running a free weekly timed 5k in hampstead heath." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.56415" data-lng="-0.16714" data-photo="/events/img/parkrun-hampsteadheath.jpg?v=16"><a href="/events/parkrun-hampsteadheath/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Hampstead Heath parkrun</span><span class="ev-card-host">Hampstead Heath parkrun</span><span class="ev-card-where">Hampstead</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-hampsteadheath.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="north" data-host="highbury-fields-parkrun" data-lines="physical" data-q="highbury fields parkrun highbury fields parkrun highbury highbury fields running a free weekly timed 5k in highbury fields." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.55129" data-lng="-0.1001" data-photo="/events/img/parkrun-highburyfields.jpg?v=16"><a href="/events/parkrun-highburyfields/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Highbury Fields parkrun</span><span class="ev-card-host">Highbury Fields parkrun</span><span class="ev-card-where">Highbury</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-highburyfields.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="mile-end-parkrun" data-lines="physical" data-q="mile end parkrun mile end parkrun mile end mile end park running a free weekly timed 5k in mile end park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.53121" data-lng="-0.0417" data-photo="/events/img/parkrun-mileend.jpg?v=16"><a href="/events/parkrun-mileend/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Mile End parkrun</span><span class="ev-card-host">Mile End parkrun</span><span class="ev-card-where">Mile End</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-mileend.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="peckham-rye-parkrun" data-lines="physical" data-q="peckham rye parkrun peckham rye parkrun peckham peckham rye park running a free weekly timed 5k in peckham rye park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.45645" data-lng="-0.06008" data-photo="/events/img/parkrun-peckhamrye.jpg?v=16"><a href="/events/parkrun-peckhamrye/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Peckham Rye parkrun</span><span class="ev-card-host">Peckham Rye parkrun</span><span class="ev-card-where">Peckham</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-peckhamrye-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="richmond-park-parkrun" data-lines="physical" data-q="richmond park parkrun richmond park parkrun richmond richmond park running a free weekly timed 5k in richmond park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.43851" data-lng="-0.27474" data-photo="/events/img/parkrun-richmond.jpg?v=16"><a href="/events/parkrun-richmond/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Richmond Park parkrun</span><span class="ev-card-host">Richmond Park parkrun</span><span class="ev-card-where">Richmond</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-richmond.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="southwark-parkrun" data-lines="physical" data-q="southwark parkrun southwark parkrun bermondsey southwark park running a free weekly timed 5k in southwark park." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.49519" data-lng="-0.05627" data-photo="/events/img/parkrun-southwark.jpg?v=16"><a href="/events/parkrun-southwark/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Southwark parkrun</span><span class="ev-card-host">Southwark parkrun</span><span class="ev-card-where">Bermondsey</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-southwark.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="victoria-dock-parkrun" data-lines="physical" data-q="victoria dock parkrun victoria dock parkrun royal docks royal victoria dock running a free weekly timed 5k in royal victoria dock." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.50662" data-lng="0.02842" data-photo="/events/img/parkrun-victoriadock.jpg?v=16"><a href="/events/parkrun-victoriadock/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Victoria Dock parkrun</span><span class="ev-card-host">Victoria Dock parkrun</span><span class="ev-card-where">Royal Docks</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-victoriadock.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="west" data-host="wormwood-scrubs-parkrun" data-lines="physical" data-q="wormwood scrubs parkrun wormwood scrubs parkrun white city wormwood scrubs running a free weekly timed 5k in wormwood scrubs." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.52137" data-lng="-0.24054" data-photo="/events/img/parkrun-wormwoodscrubs.jpg?v=16"><a href="/events/parkrun-wormwoodscrubs/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wormwood Scrubs parkrun</span><span class="ev-card-host">Wormwood Scrubs parkrun</span><span class="ev-card-where">White City</span></span>
+        <span class="ev-card-img"><img src="/events/img/parkrun-wormwoodscrubs.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="south" data-host="puresport" data-lines="physical social" data-q="puresport clapham run club puresport clapham, sw4 puresport clapham meeting point running a free social 5k around clapham common every thursday morning." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;07:00&quot;}]" data-lat="51.46349" data-lng="-0.141388" data-photo="/events/img/puresport-clapham.jpg?v=16"><a href="/events/puresport-clapham/">
+        <span class="ev-row-time ev-next-short">Every Thursday, 7:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Puresport Clapham Run Club</span><span class="ev-card-host">Puresport</span><span class="ev-card-where">Clapham, SW4</span></span>
+        <span class="ev-card-img"><img src="/events/img/puresport-clapham-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="puresport" data-lines="physical social" data-q="puresport hackney run club puresport london fields, e8 puresport hackney clubhouse running free 5k club runs from puresport&#x27;s london fields clubhouse, twice a week." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;07:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:30&quot;}]" data-lat="51.540989" data-lng="-0.057661" data-photo="/events/img/puresport-hackney.jpg?v=16"><a href="/events/puresport-hackney/">
+        <span class="ev-row-time ev-next-short">Every Tuesday and Saturday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Puresport Hackney Run Club</span><span class="ev-card-host">Puresport</span><span class="ev-card-where">London Fields, E8</span></span>
+        <span class="ev-card-img"><img src="/events/img/puresport-hackney-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="sport" data-cats="sport" data-region="central" data-host="regents-park-sunday-football" data-lines="physical social" data-q="free sunday football in regent&#x27;s park regent&#x27;s park sunday casual football regent&#x27;s park, nw1 regent&#x27;s park, near the espresso bar on the broad walk sport a relaxed but well-organised free football game in regent&#x27;s park every sunday, all abilities and genders." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;13:00&quot;}]" data-lat="51.5318" data-lng="-0.1488" data-photo="/events/img/regents-park-sunday-football.jpg?v=16"><a href="/events/regents-park-sunday-football/">
+        <span class="ev-row-time ev-next-short">Every Sunday, 1:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Sunday Football in Regent&#x27;s Park</span><span class="ev-card-host">Regent&#x27;s Park Sunday Casual Football</span><span class="ev-card-where">Regent&#x27;s Park, NW1</span></span>
+        <span class="ev-card-img"><img src="/events/img/regents-park-sunday-football-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="central" data-host="runluv" data-lines="physical social" data-q="runluv monday social run runluv cannon street, ec4 koshari street, cannon street running london&#x27;s easy-going free social run through the city every monday evening, with music." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:15&quot;}]" data-lat="51.5119264" data-lng="-0.0920646" data-photo="/events/img/runluv-monday-social-run.jpg?v=16"><a href="/events/runluv-monday-social-run/">
+        <span class="ev-row-time ev-next-short">Every Monday, 6:15pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">runluv Monday Social Run</span><span class="ev-card-host">runluv</span><span class="ev-card-where">Cannon Street, EC4</span></span>
+        <span class="ev-card-img"><img src="/events/img/runluv-monday-social-run-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="sport" data-cats="sport" data-region="east" data-host="social-east-london-touch-rugby" data-lines="physical social" data-q="sunday social touch rugby social east london touch rugby victoria park, e9 victoria park sport free social touch rugby in victoria park every sunday afternoon, all levels welcome." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;14:00&quot;}]" data-lat="51.535786" data-lng="-0.039977" data-photo="/events/img/social-east-london-touch-rugby.jpg?v=16"><a href="/events/social-east-london-touch-rugby/">
+        <span class="ev-row-time ev-next-short">Every Sunday, 2:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Sunday Social Touch Rugby</span><span class="ev-card-host">Social East London Touch Rugby</span><span class="ev-card-where">Victoria Park, E9</span></span>
+        <span class="ev-card-img"><img src="/events/img/social-east-london-touch-rugby-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="north" data-host="steel-warriors" data-lines="physical" data-q="steel warriors calisthenics: finsbury park steel warriors finsbury park, n4 steel warriors finsbury park outdoor gym fitness free coached calisthenics three evenings a week at the finsbury park outdoor gym." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:3,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:5,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.5738098" data-lng="-0.1031383" data-photo="/events/img/steel-warriors-finsbury-park.jpg?v=16"><a href="/events/steel-warriors-finsbury-park/">
+        <span class="ev-row-time ev-next-short">Every Monday, Wednesday and Friday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Steel Warriors Calisthenics: Finsbury Park</span><span class="ev-card-host">Steel Warriors</span><span class="ev-card-where">Finsbury Park, N4</span></span>
+        <span class="ev-card-img"><img src="/events/img/steel-warriors-finsbury-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="south" data-host="steel-warriors" data-lines="physical" data-q="steel warriors calisthenics: ruskin park steel warriors denmark hill, se5 steel warriors ruskin park outdoor gym fitness free coached calisthenics in ruskin park on monday evenings and saturday mornings." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;09:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:00&quot;}]" data-lat="51.4652516" data-lng="-0.0947802" data-photo="/events/img/steel-warriors-ruskin-park.jpg?v=16"><a href="/events/steel-warriors-ruskin-park/">
+        <span class="ev-row-time ev-next-short">Every Monday and Saturday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Steel Warriors Calisthenics: Ruskin Park</span><span class="ev-card-host">Steel Warriors</span><span class="ev-card-where">Denmark Hill, SE5</span></span>
+        <span class="ev-card-img"><img src="/events/img/steel-warriors-ruskin-park-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="east" data-host="steel-warriors" data-lines="physical social" data-q="steel warriors calisthenics: stratford steel warriors stratford, e15 steel warriors stratford outdoor gym fitness free coached calisthenics three times a week at the carpenters estate gym by stratford." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;18:00&quot;},{&quot;weekday&quot;:6,&quot;time&quot;:&quot;12:30&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;14:00&quot;}]" data-lat="51.5392298" data-lng="-0.004571" data-photo="/events/img/steel-warriors-stratford.jpg?v=16"><a href="/events/steel-warriors-stratford/">
+        <span class="ev-row-time ev-next-short">Every Tuesday, Saturday and Sunday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Steel Warriors Calisthenics: Stratford</span><span class="ev-card-host">Steel Warriors</span><span class="ev-card-where">Stratford, E15</span></span>
+        <span class="ev-card-img"><img src="/events/img/steel-warriors-stratford-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="running" data-cats="running" data-region="east" data-host="stuk-cic" data-lines="physical social" data-q="the women&#x27;s run club: hackney stuk cic hoxton, n1 outside britannia leisure centre, shoreditch park running a free monday evening run club for women who say they&#x27;re not runners, from walking to a confident 5k." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;18:00&quot;}]" data-lat="51.5345749" data-lng="-0.0860529" data-photo="/events/img/stuk-womens-run-club-hackney.jpg?v=16"><a href="/events/stuk-womens-run-club-hackney/">
+        <span class="ev-row-time ev-next-short">Every Monday, 6:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">The Women&#x27;s Run Club: Hackney</span><span class="ev-card-host">STUK CIC</span><span class="ev-card-where">Hoxton, N1</span></span>
+        <span class="ev-card-img"><img src="/events/img/stuk-womens-run-club-hackney-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="yoga" data-cats="yoga wellness" data-region="south" data-host="surya-hot-yoga" data-lines="physical" data-q="free community yoga at surya surya hot yoga wimbledon, sw19 surya hot yoga, red studios yoga a free, non-heated restorative yin yoga class in wimbledon every friday at 5pm." data-rules="[{&quot;weekday&quot;:5,&quot;time&quot;:&quot;17:00&quot;}]" data-lat="51.4165991" data-lng="-0.2138156" data-photo="/events/img/surya-free-community-yoga.jpg?v=16"><a href="/events/surya-free-community-yoga/">
+        <span class="ev-row-time ev-next-short">Every Friday, 5:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Community Yoga at Surya</span><span class="ev-card-host">Surya Hot Yoga</span><span class="ev-card-where">Wimbledon, SW19</span></span>
+        <span class="ev-card-img"><img src="/events/img/surya-free-community-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="yoga" data-cats="yoga wellness" data-region="central" data-host="tara-yoga-centre" data-lines="social" data-q="free hatha yoga tara yoga centre old street, ec1 tara yoga centre, export house yoga free one-hour hatha yoga classes twice a week, a short walk from old street." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;17:15&quot;,&quot;paused&quot;:[{&quot;from&quot;:&quot;2026-12-18&quot;,&quot;to&quot;:&quot;2027-01-11&quot;}]},{&quot;weekday&quot;:4,&quot;time&quot;:&quot;17:15&quot;,&quot;paused&quot;:[{&quot;from&quot;:&quot;2026-12-18&quot;,&quot;to&quot;:&quot;2027-01-11&quot;}]}]" data-lat="51.527066" data-lng="-0.094729" data-photo="/events/img/tara-free-hatha-yoga.jpg?v=16"><a href="/events/tara-free-hatha-yoga/">
+        <span class="ev-row-time ev-next-short">Every Tuesday and Thursday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Hatha Yoga</span><span class="ev-card-host">Tara Yoga Centre</span><span class="ev-card-where">Old Street, EC1</span></span>
+        <span class="ev-card-img"><img src="/events/img/tara-free-hatha-yoga-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="sport" data-cats="sport" data-region="south" data-host="terrible-football" data-lines="physical social" data-q="terrible football: clapham common terrible football london clapham, sw4 clapham common sport free, relaxed weekend football on clapham common for any ability." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;10:30&quot;},{&quot;weekday&quot;:0,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.4578" data-lng="-0.1462" data-photo="/events/img/terrible-football-clapham.jpg?v=16"><a href="/events/terrible-football-clapham/">
+        <span class="ev-row-time ev-next-short">Every Saturday and Sunday</span>
+        <span class="ev-row-text"><span class="ev-card-title">Terrible Football: Clapham Common</span><span class="ev-card-host">Terrible Football London</span><span class="ev-card-where">Clapham, SW4</span></span>
+        <span class="ev-card-img"><img src="/events/img/terrible-football-clapham-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="fitness" data-cats="fitness" data-region="central" data-host="urban-tribe" data-lines="physical social" data-q="urban tribe sunday bootcamp urban tribe marble arch, w2 speakers&#x27; corner, behind the small cafe, hyde park fitness a free moving bootcamp through hyde park every sunday: easy runs, hiit stations and a yoga cool-down." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.51111" data-lng="-0.159346" data-photo="/events/img/urban-tribe-hyde-park-bootcamp.jpg?v=16"><a href="/events/urban-tribe-hyde-park-bootcamp/">
+        <span class="ev-row-time ev-next-short">Every Sunday, 11:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Urban Tribe Sunday Bootcamp</span><span class="ev-card-host">Urban Tribe</span><span class="ev-card-where">Marble Arch, W2</span></span>
+        <span class="ev-card-img"><img src="/events/img/urban-tribe-hyde-park-bootcamp-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="sport" data-cats="sport" data-region="south" data-host="very-social-touch-rugby" data-lines="physical social" data-q="saturday social touch rugby very social touch rugby clapham south, sw4 clapham common, near clapham south station sport free, friendly touch rugby on clapham common every saturday morning, all levels welcome." data-rules="[{&quot;weekday&quot;:6,&quot;time&quot;:&quot;11:00&quot;}]" data-lat="51.461784" data-lng="-0.138388" data-photo="/events/img/very-social-touch-rugby-clapham.jpg?v=16"><a href="/events/very-social-touch-rugby-clapham/">
+        <span class="ev-row-time ev-next-short">Every Saturday, 11:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Saturday Social Touch Rugby</span><span class="ev-card-host">Very Social Touch Rugby</span><span class="ev-card-where">Clapham South, SW4</span></span>
+        <span class="ev-card-img"><img src="/events/img/very-social-touch-rugby-clapham-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-lines="social" data-q="wellbeing walk: bethnal green library walk tower hamlets bethnal green, e2 bethnal green library walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;11:30&quot;,&quot;end&quot;:&quot;13:00&quot;}]" data-lat="51.52649" data-lng="-0.05374" data-photo="/events/img/walk-tower-hamlets-bethnal-green-library.jpg?v=16"><a href="/events/walk-tower-hamlets-bethnal-green-library/">
+        <span class="ev-row-time ev-next-short">Every Thursday, 11:30am to 1:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: Bethnal Green Library</span><span class="ev-card-host">Walk Tower Hamlets</span><span class="ev-card-where">Bethnal Green, E2</span></span>
+        <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-bethnal-green-library-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-lines="social" data-q="wellbeing walk: harford centre walk tower hamlets stepney, e1 harford centre walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;11:30&quot;,&quot;end&quot;:&quot;13:00&quot;}]" data-lat="51.51829" data-lng="-0.03819" data-photo="/events/img/walk-tower-hamlets-harford.jpg?v=16"><a href="/events/walk-tower-hamlets-harford/">
+        <span class="ev-row-time ev-next-short">Every Tuesday, 11:30am to 1:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: Harford Centre</span><span class="ev-card-host">Walk Tower Hamlets</span><span class="ev-card-where">Stepney, E1</span></span>
+        <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-harford-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-lines="social" data-q="wellbeing walk: limehouse walk tower hamlets limehouse, e14 the limehouse practice walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;13:30&quot;,&quot;end&quot;:&quot;15:00&quot;}]" data-lat="51.50983" data-lng="-0.02881" data-photo="/events/img/walk-tower-hamlets-limehouse.jpg?v=16"><a href="/events/walk-tower-hamlets-limehouse/">
+        <span class="ev-row-time ev-next-short">Every Thursday, 1:30pm to 3:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: Limehouse</span><span class="ev-card-host">Walk Tower Hamlets</span><span class="ev-card-where">Limehouse, E14</span></span>
+        <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-limehouse-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-lines="social" data-q="wellbeing walk: st stephen&#x27;s walk tower hamlets bow, e3 st stephen&#x27;s health centre walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:2,&quot;time&quot;:&quot;10:00&quot;,&quot;end&quot;:&quot;11:30&quot;}]" data-lat="51.53221" data-lng="-0.03109" data-photo="/events/img/walk-tower-hamlets-st-stephens.jpg?v=16"><a href="/events/walk-tower-hamlets-st-stephens/">
+        <span class="ev-row-time ev-next-short">Every Tuesday, 10:00am to 11:30am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: St Stephen&#x27;s</span><span class="ev-card-host">Walk Tower Hamlets</span><span class="ev-card-where">Bow, E3</span></span>
+        <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-st-stephens-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-lines="social" data-q="wellbeing walk: watts grove walk tower hamlets bromley-by-bow, e3 outside lighthouse baptist church walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:4,&quot;time&quot;:&quot;10:00&quot;,&quot;end&quot;:&quot;11:30&quot;}]" data-lat="51.52089" data-lng="-0.01909" data-photo="/events/img/walk-tower-hamlets-watts-grove.jpg?v=16"><a href="/events/walk-tower-hamlets-watts-grove/">
+        <span class="ev-row-time ev-next-short">Every Thursday, 10:00am to 11:30am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: Watts Grove</span><span class="ev-card-host">Walk Tower Hamlets</span><span class="ev-card-where">Bromley-by-Bow, E3</span></span>
+        <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-watts-grove-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="walking" data-cats="walking wellness" data-region="east" data-host="walk-tower-hamlets" data-lines="social" data-q="wellbeing walk: zacchaeus project walk tower hamlets bethnal green, e2 bethnal green methodist church walking a free, sociable walk of about 60 to 90 minutes." data-rules="[{&quot;weekday&quot;:1,&quot;time&quot;:&quot;10:30&quot;,&quot;end&quot;:&quot;12:00&quot;}]" data-lat="51.53233" data-lng="-0.05081" data-photo="/events/img/walk-tower-hamlets-zacchaeus.jpg?v=16"><a href="/events/walk-tower-hamlets-zacchaeus/">
+        <span class="ev-row-time ev-next-short">Every Monday, 10:30am to 12:00pm</span>
+        <span class="ev-row-text"><span class="ev-card-title">Wellbeing Walk: Zacchaeus Project</span><span class="ev-card-host">Walk Tower Hamlets</span><span class="ev-card-where">Bethnal Green, E2</span></span>
+        <span class="ev-card-img"><img src="/events/img/walk-tower-hamlets-zacchaeus-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
+      <li class="ev-card ev-row" data-cat="sport" data-cats="sport" data-region="west" data-host="west-london-cycling" data-lines="physical social" data-q="free sunday group ride west london cycling hillingdon, ub10 hillingdon station sport a free group road ride out of hillingdon station every sunday morning." data-rules="[{&quot;weekday&quot;:0,&quot;time&quot;:&quot;09:00&quot;}]" data-lat="51.5538" data-lng="-0.4499" data-photo="/events/img/west-london-cycling-sunday-ride.jpg?v=16"><a href="/events/west-london-cycling-sunday-ride/">
+        <span class="ev-row-time ev-next-short">Every Sunday, 9:00am</span>
+        <span class="ev-row-text"><span class="ev-card-title">Free Sunday Group Ride</span><span class="ev-card-host">West London Cycling</span><span class="ev-card-where">Hillingdon, UB10</span></span>
+        <span class="ev-card-img"><img src="/events/img/west-london-cycling-sunday-ride-480.jpg?v=16" alt="" width="480" height="600" loading="lazy" decoding="async"></span>
+      </a></li>
     </ul>
   </main>
-
+  <section class="ev-hostband"><div>
+    <h2>Host your own event</h2>
+    <a class="ev-btn" href="/partnerships/">Start</a>
+  </div></section>
   <footer class="ev-footer">
     <a href="mailto:hello@wegogym.club">hello@wegogym.club</a>
     <a href="/privacy/">Privacy Policy</a>
     <a href="/terms/">Terms of Use</a>
     <span>&copy; 2026 WeGoGym</span>
   </footer>
-  <script src="/events/events.js?v=32" defer></script>
+  <script src="/events/events.js?v=33" defer></script>
   <script data-goatcounter="https://wegogym.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-// WeGoGym events: next dates in London time, soonest-first sorting, the day / type / area / who-runs-it / host filters,
-// the scrolling rows on the home page, the filtered all-events page, Add to calendar and Share. Without JavaScript every page still reads correctly.
+// WeGoGym events: next dates in London time, the week strip and its day list, the scrolling rows, the filtered all-events page
+// with its map, Add to calendar and Share. Without JavaScript every page still reads correctly.
 (function () {
   "use strict";
   function londonNow() {
@@ -62,11 +62,9 @@
     card.setAttribute("data-next", d.getTime());
     var short = card.querySelector(".ev-next-short");
     if (short) short.textContent = dayLabel(d) + ", " + timeLabel(d);
-    var badge = card.querySelector(".ev-next-badge");
-    if (badge && dayDiff(d) <= 1) { badge.textContent = dayLabel(d); badge.hidden = false; }
   });
 
-  // Event page: date box, sticky bar
+  // Event page: next date, booking bar
   var next = document.querySelector(".ev-next");
   if (next) {
     var occ = occurrences(rulesOf(next));
@@ -76,9 +74,6 @@
       var schedule = next.textContent;
       next.textContent = (dayDiff(d) <= 1 ? dayLabel(d) + ", " : "") + d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " at " + timeLabel(d);
       if (repeat) repeat.textContent = schedule.replace(/^Every/, "Repeats every");
-      var m = document.querySelector("[data-cal-m]"), dd = document.querySelector("[data-cal-d]");
-      if (m) m.textContent = d.toLocaleDateString("en-GB", { month: "short" });
-      if (dd) dd.textContent = d.getDate();
       var bar = document.querySelector(".ev-next-cta");
       if (bar) bar.textContent = "Next: " + dayLabel(d) + ", " + timeLabel(d);
     } else {
@@ -220,68 +215,184 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   });
 
-  // Sort any grid or rail soonest first
-  function sortList(list) {
-    Array.prototype.slice.call(list.children)
-      .sort(function (a, b) { return (+a.getAttribute("data-next") || 9e15) - (+b.getAttribute("data-next") || 9e15); })
-      .forEach(function (li) { list.appendChild(li); });
+  // ---- Page layout ----
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function soonest(a, b) { return (a._occ && a._occ[0] || 9e15) - (b._occ && b._occ[0] || 9e15); }
+  function fromIso(day) { var p = day.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayName(d) { return dayDiff(d) === 0 ? "Today" : dayDiff(d) === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "long" }); }
+  function longDay(d) { return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); }
+  function plural(n) { return n + (n === 1 ? " event" : " events"); }
+  var quick = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+  // Event page: the booking bar steps in once the main button has scrolled away (on a phone it is always there)
+  var bar = $(".ev-bookbar"), mainBtn = $(".ev-top .ev-cta-btn");
+  if (bar && window.IntersectionObserver) new IntersectionObserver(function (es) {
+    bar.hidden = es[0].isIntersecting;
+  }).observe(mainBtn);
+  $$(".ev-tiles").forEach(function (list) { $$(".ev-card", list).sort(soonest).forEach(function (li) { list.appendChild(li); }); });
+
+  var source = $("[data-source]");
+  if (!source) return;
+  var cards = $$(".ev-card", source).sort(soonest);
+
+  // A copy of an event's row for one session: "when" is the text in its time slot, "day" goes on the link when the visitor picked that day
+  function rowFor(card, when, day) {
+    var li = card.cloneNode(true);
+    li._card = card;
+    $(".ev-row-time", li).textContent = when;
+    if (day) $("a", li).href += "?date=" + day;
+    return li;
   }
-  var more = document.querySelector(".ev-grid-more");
-  if (more) sortList(more);
-  var grid = document.querySelector(".ev-list .ev-grid");
-  // The home page has no grid: its "All events" row holds every card, so rebuild each row from that
-  var source = grid || document.querySelector('[data-rail-list][data-line="all"]');
-  if (source) {
-    // Rebuild every row from the whole list, so each really is soonest first
-    var cards = Array.prototype.slice.call(source.children);
-    document.querySelectorAll("[data-rail-wrap]").forEach(function (wrap) {
-      var rail = wrap.querySelector("[data-rail-list]");
-      var line = rail.getAttribute("data-line");
-      var limit = +rail.getAttribute("data-limit") || 0;
-      var picked = cards.filter(function (c) {
-        return c.getAttribute("data-next") && (line === "next" || (c.getAttribute("data-lines") || "").split(" ").indexOf(line) > -1);
-      }).sort(function (x, y) { return x.getAttribute("data-next") - y.getAttribute("data-next"); });
-      if (limit) picked = picked.slice(0, limit);
-      if (picked.length) {
-        rail.innerHTML = "";
-        picked.forEach(function (c, i) {
-          var n = c.cloneNode(true); n.classList.add("ev-card-rail");
-          n.querySelectorAll("img").forEach(function (im) { if (line === "next" && i < 4) im.removeAttribute("loading"); });
-          rail.appendChild(n);
-        });
-      }
-      wrap.querySelectorAll("[data-rail]").forEach(function (btn) {
-        btn.addEventListener("click", function () { rail.scrollBy({ left: +btn.getAttribute("data-rail") * rail.clientWidth * .8, behavior: "smooth" }); });
+
+  // ---------- Events page ----------
+  var strip = $(".ev-strip");
+  if (strip) {
+    var panel = $(".ev-daypanel"), week = [];
+    for (var i = 0; i < 7; i++) {
+      var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      week.push({ day: day, sessions: [] });
+    }
+    cards.forEach(function (c) {
+      week.forEach(function (w, n) {
+        var d = (c._occ || []).filter(function (x) { return dayDiff(x) === n; })[0];
+        if (d) w.sessions.push({ card: c, at: d });
       });
     });
-  }
-  if (!grid) return;
-  sortList(grid);
+    // Paused events have no session in these seven days, so they are not counted
+    $("[data-week-count]").textContent = cards.filter(function (c) { return week.some(function (w) { return w.sessions.some(function (s) { return s.card === c; }); }); }).length;
+    week.forEach(function (w) { w.sessions.sort(function (a, b) { return a.at - b.at; }); });
+    var showDay = function (w) {
+      $$("button", strip).forEach(function (b, n) { b.setAttribute("aria-pressed", week[n] === w ? "true" : "false"); });
+      panel.innerHTML = "";
+      var key = iso(w.day), picked = dayDiff(w.day) ? key : "", n = w.sessions.length;
+      var head = el("div", "ev-head"), all = el("a", "", n > 1 ? "See all " + n : "See all events");
+      head.appendChild(el("h2", "", (dayDiff(w.day) < 2 ? dayName(w.day) + ", " : "") + longDay(w.day)));
+      all.href = "/events/all/?day=" + key;
+      head.appendChild(all); panel.appendChild(head);
+      if (!n) { panel.appendChild(el("p", "", "Nothing listed for this day. Try another one.")); return; }
+      // Lead with the next session to start; one already under way goes in the list
+      var lead = w.sessions.filter(function (s) { return s.at >= now; })[0] || w.sessions[0];
+      var box = el("div", "ev-dayset-lead"), a = el("a", "ev-leadcard"), src = $("a", lead.card), img = el("img");
+      a.href = src.getAttribute("href") + (picked ? "?date=" + picked : "");
+      img.src = lead.card.dataset.photo; img.alt = ""; a.appendChild(img);
+      a.appendChild(el("span", "ev-row-time", timeLabel(lead.at)));
+      a.appendChild(el("h3", "", $(".ev-card-title", src).textContent));
+      a.appendChild(el("span", "ev-card-host", $(".ev-card-host", src).textContent));
+      a.appendChild(el("span", "ev-card-where", $(".ev-card-where", src).textContent));
+      box.appendChild(a);
+      var ul = el("ul", "ev-rows");
+      w.sessions.filter(function (s) { return s !== lead; }).forEach(function (s) { ul.appendChild(rowFor(s.card, timeLabel(s.at), picked)); });
+      if (ul.children.length) box.appendChild(ul);
+      panel.appendChild(box);
+      // The list scrolls inside its own height; its scrollbar sits in the margin and shows only while it is moving
+      ul.style.marginRight = ul.clientWidth - ul.offsetWidth + "px";
+      var idle;
+      ul.addEventListener("scroll", function () {
+        ul.classList.add("is-scrolling"); clearTimeout(idle);
+        idle = setTimeout(function () { ul.classList.remove("is-scrolling"); }, 900);
+      }, { passive: true });
+    };
+    week.forEach(function (w) {
+      var b = el("button"), n = w.sessions.length, c = el("em");
+      b.type = "button";
+      b.setAttribute("aria-label", (dayDiff(w.day) === 0 ? "Today, " : "") + longDay(w.day) + ", " + plural(n));
+      b.appendChild(el("span", "", dayDiff(w.day) === 0 ? "Today" : w.day.toLocaleDateString("en-GB", { weekday: "short" })));
+      b.appendChild(el("b", "", w.day.getDate()));
+      c.style.fontStyle = "normal"; c.textContent = n; c.appendChild(el("i", "", n === 1 ? " event" : " events")).style.fontStyle = "normal";
+      b.appendChild(c);
+      b.addEventListener("click", function () { showDay(w); });
+      strip.appendChild(b);
+    });
+    showDay(week.filter(function (w) { return w.sessions.length; })[0] || week[0]);
 
-  // Map view: Leaflet loads only when someone first opens it, and pins whatever cards the filters leave showing.
-  // Nearby events group into a bubble with a count; zooming in splits them into pins with a category icon.
-  var mapBox = document.querySelector(".ev-mapview"), viewBox = document.querySelector(".ev-view"), pick = document.querySelector(".ev-mappick"), map, pins, picked, pop, popT;
-  // With a mouse, event links on the map open in a new tab so the map stays put; on touch they open in place
-  var mouse = matchMedia("(hover: hover)").matches;
-  function cardLink(card) {
-    var a = card.querySelector("a").cloneNode(true);
-    if (mouse) { a.target = "_blank"; a.rel = "noopener"; }
-    return a;
+    // The two rows skip anything already on the page above them
+    var used = $$(".ev-daypanel a[href*='/events/']").map(function (a) { return a.pathname; });
+    $$("[data-rail-list]").forEach(function (rail) {
+      var n = 0;
+      $$(".ev-card", rail).sort(soonest).forEach(function (li) {
+        var path = $("a", li).pathname;
+        if (n >= 10 || used.indexOf(path) > -1 || !(li._occ || []).length) { li.remove(); return; }
+        used.push(path); n++; rail.appendChild(li);
+      });
+      // An arrow shows only on a side that has more to scroll to
+      var arrows = $$("[data-rail]", rail.parentNode);
+      var update = function () {
+        var left = rail.scrollLeft, most = rail.scrollWidth - rail.clientWidth;
+        arrows.forEach(function (btn) {
+          var more = btn.dataset.rail < 0 ? left > 4 : left < most - 4;
+          if (!more && document.activeElement === btn) rail.focus({ preventScroll: true });
+          btn.hidden = !more;
+        });
+      };
+      arrows.forEach(function (btn) {
+        btn.addEventListener("click", function () { rail.scrollBy({ left: +btn.dataset.rail * rail.clientWidth * .8, behavior: quick }); });
+      });
+      rail.addEventListener("scroll", update, { passive: true });
+      new ResizeObserver(update).observe(rail);
+    });
+    return;
   }
-  // Tapping a pin shows that event as a card under the map, and marks the pin
-  function choose(marker, card) {
-    if (picked && picked.getElement()) picked.getElement().classList.remove("is-picked");
-    picked = marker; pick.innerHTML = "";
-    if (!card) { pick.hidden = true; return; }
-    marker.getElement().classList.add("is-picked");
-    pick.appendChild(cardLink(card)); pick.hidden = false;
+
+  // ---------- All events: one state, drawn as a list of days or as a map with its list ----------
+  var params = new URLSearchParams(location.search);
+  var state = { view: "list", q: "", when: "all", cat: "all", region: "all", host: "" };   // when: all, today, tomorrow, weekend or 2026-12-26
+  var found = [];                                                                          // [{ card, dates }], soonest first
+  var isDate = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); };
+  var daysBox = $(".ev-days"), split = $(".ev-split"), dateInput = $("#ev-date"), search = $("#ev-search"), clear = $(".ev-clear");
+  dateInput.min = iso(today0);
+
+  function datesFor(card) {
+    var occ = card._occ || [], w = state.when;
+    if (isDate(w)) {
+      var wd = fromIso(w).getDay();
+      return rulesOf(card).filter(function (r) { return r.weekday === wd && inPhase(r, w) && !pausedOn(r, w); }).map(function (r) {
+        var d = fromIso(w), t = hm(r.time); d.setHours(t[0], t[1]); return d;
+      }).sort(function (a, b) { return a - b; });
+    }
+    if (w === "today") return occ.filter(function (d) { return dayDiff(d) === 0; });
+    if (w === "tomorrow") return occ.filter(function (d) { return dayDiff(d) === 1; });
+    if (w === "weekend") { var toSun = (7 - today0.getDay()) % 7; return occ.filter(function (d) { return d.getDay() % 6 === 0 && dayDiff(d) <= toSun; }); }
+    var week = occ.filter(function (d) { return dayDiff(d) < 7; });
+    return week.length ? week : occ.slice(0, 1);
   }
-  // The small window over a pin: opens on hover with a mouse, on tap with touch
-  function peek(ll, card) {
-    clearTimeout(popT);
-    pop.setLatLng(ll).setContent(cardLink(card)).openOn(map);
+  function find() {
+    var words = state.q.trim().toLowerCase().split(/\s+/);
+    found = cards.filter(function (c) {
+      var s = c.dataset;
+      return words.every(function (w) { return s.q.indexOf(w) > -1; }) && (state.cat === "all" || s.cats.split(" ").indexOf(state.cat) > -1) &&
+        (state.region === "all" || s.region === state.region) && (!state.host || s.host === state.host);
+    }).map(function (c) { return { card: c, dates: datesFor(c) }; })
+      .filter(function (f) { return f.dates.length || state.when === "all"; })   // an event on an announced break still shows under Any day
+      .sort(function (a, b) { return (a.dates[0] || 9e15) - (b.dates[0] || 9e15); });
   }
-  function unpeek() { clearTimeout(popT); popT = setTimeout(function () { map.closePopup(pop); }, 250); }
+
+  function dayGroup(big, title, small, rows) {
+    var s = el("section", "ev-day-group"), h = el("h2"), ul = el("ul", "ev-rows");
+    if (big) h.appendChild(el("b", "", big));
+    h.appendChild(el("span", "", title)); h.appendChild(el("small", "", small));
+    rows.forEach(function (r) { ul.appendChild(r); });
+    s.appendChild(h); s.appendChild(ul); daysBox.appendChild(s);
+  }
+  function drawList() {
+    var by = {}, resting = [], day = isDate(state.when) ? state.when : "";
+    found.forEach(function (f) {
+      if (!f.dates.length) resting.push(rowFor(f.card, "Paused"));
+      f.dates.forEach(function (d) { (by[iso(d)] = by[iso(d)] || []).push({ at: d, card: f.card }); });
+    });
+    daysBox.innerHTML = "";
+    Object.keys(by).sort().forEach(function (k) {
+      var d = fromIso(k), list = by[k].sort(function (a, b) { return a.at - b.at; });
+      dayGroup(d.getDate(), dayName(d), (dayDiff(d) < 2 ? d.toLocaleDateString("en-GB", { weekday: "long" }) + ", " : dayDiff(d) > 6 ? d.toLocaleDateString("en-GB", { month: "long" }) + ", " : "") + plural(new Set(list.map(function (s) { return s.card; })).size),
+        list.map(function (s) { return rowFor(s.card, timeLabel(s.at), day); }));
+    });
+    if (resting.length) dayGroup("", "On a break", "The organiser has paused these", resting);
+  }
+
+  // ---------- Map ----------
+  var mapBox = $(".ev-mapview"), side = $(".ev-side"), sideList = $(".ev-side-list"), sideEmpty = $(".ev-side-empty");
+  var wide = matchMedia("(min-width: 900px)"), map, pins, pop, popT, picked = null, lit = null, loading = false, splitZoom, quietUntil = 0;
   // Category icons: Tabler Icons (MIT, tabler.io/icons), except yoga
   var CAT_ICON = {
     running: '<circle cx="13" cy="4" r="1"/><path d="M4 17l5 1l.75-1.5M15 21v-4l-4-3l1-6M7 12V9l5-1l3 3l3 1"/>',
@@ -293,71 +404,100 @@
     wellness: '<path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12v-2h-4.014c-9 0-11.986 4-12 9c0 1 0 3 2 5h3z"/>',
     sport: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4.76 3.45L15 16H9l-1.76-5.55zM12 7V3m3 13l2.5 3m-.74-8.55l3.74-1.45m-11.44 7.05L6.5 19m.74-8.55L3.5 9"/>'
   };
-  function pinIcon(cat, when) {
-    return L.divIcon({ className: "ev-mpin", iconSize: [36, 36], popupAnchor: [0, -14],
-      html: '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICON[cat] || '<circle cx="12" cy="12" r="3"/>') + "</svg>" + (when ? '<span class="ev-mpin-when">' + when + "</span>" : "") });
+  function pinText(f) {
+    var d = f.dates[0];
+    if (!d) return "Paused";
+    return isDate(state.when) || dayDiff(d) === 0 ? timeLabel(d) : d.toLocaleDateString("en-GB", { weekday: "short" });
   }
-  function drawMap() {
-    if (!map || mapBox.hidden) return;
-    pins.clearLayers(); choose(null); map.closePopup();
-    var pts = [];
-    grid.querySelectorAll(".ev-card:not([hidden])").forEach(function (c) {
-      var ll = [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")];
-      if (!ll[0]) return;
-      var bd = c.querySelector(".ev-next-badge");
-      var m = L.marker(ll, { icon: pinIcon(c.getAttribute("data-cat"), bd && !bd.hidden ? bd.textContent : ""), title: c.querySelector(".ev-card-title").textContent });
-      m.on("click", function () {
-        choose(m, c);
-        if (mouse) window.open(c.querySelector("a").href, "_blank", "noopener"); else peek(ll, c);
-      });
-      if (mouse) { m.on("mouseover", function () { peek(ll, c); }); m.on("mouseout", unpeek); }
-      pins.addLayer(m);
-      pts.push(ll);
-    });
-    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 15 }); else map.setView([51.507, -0.128], 11);
+  function rowText(f) { return f.dates[0] ? dayLabel(f.dates[0]) + ", " + timeLabel(f.dates[0]) : "Paused by the organiser"; }
+  // On a wide screen event links open in a new tab, so the map stays where you left it
+  function mapRow(f) {
+    var li = rowFor(f.card, rowText(f), isDate(state.when) ? state.when : "");
+    if (wide.matches) { $("a", li).target = "_blank"; $("a", li).rel = "noopener"; }
+    li._f = f;
+    return li;
   }
-  function load(tag, url, sri, done) {
-    var el = document.createElement(tag);
-    if (tag === "link") { el.rel = "stylesheet"; el.href = url; } else { el.src = url; el.onload = done; el.onerror = function () { mapBox.textContent = "The map could not load. Try again later."; }; }
-    el.integrity = "sha256-" + sri; el.crossOrigin = "";
-    document.head.appendChild(el);
+  // Light up an event's pin, or the bubble it is inside
+  function light(f) {
+    $$(".is-lit", mapBox).forEach(function (n) { n.classList.remove("is-lit"); });
+    lit = f;
+    var top = f && pins.getVisibleParent(f.marker), node = top && top.getElement();
+    if (node) node.classList.add("is-lit");
   }
-  function showMap() {
-    if (window.L && L.markerClusterGroup && L.maplibreGL) {
-      if (!map) {
-        // Trackpad: two-finger drag pans, pinch (a wheel event with ctrlKey) zooms. Touch screens pinch and drag as usual.
-        map = L.map(mapBox, { scrollWheelZoom: false, zoomSnap: 0, maxZoom: 18 });
-        // OpenFreeMap: free vector map, no key, commercial use allowed
-        L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/positron",
-          attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(map);
-        mapBox.addEventListener("wheel", function (e) {
-          e.preventDefault();
-          if (e.ctrlKey) map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() - e.deltaY * 0.02, { animate: false });
-          else map.panBy([e.deltaX, e.deltaY], { animate: false });
-        }, { passive: false });
-        map.on("click", function () { choose(null); });
-        pop = L.popup({ className: "ev-mpop", closeButton: false, autoPan: !mouse, minWidth: 250, maxWidth: 250, offset: [0, -8] });
-        // Moving the mouse from the pin onto the window keeps it open, so its link can be clicked
-        mapBox.addEventListener("mouseover", function (e) { if (e.target.closest(".ev-mpop")) clearTimeout(popT); });
-        mapBox.addEventListener("mouseout", function (e) { if (mouse && e.target.closest(".ev-mpop")) unpeek(); });
-        // Two levels of bubbles, then single pins: the whole-London view, one level in, then every event on its own.
-        // "split" is the zoom where bubbles stop, set from how all of London fits this screen.
-        var all = Array.prototype.map.call(grid.querySelectorAll(".ev-card"), function (c) { return [+c.getAttribute("data-lat"), +c.getAttribute("data-lng")]; });
-        var split = Math.floor(map.getBoundsZoom(all, false, L.point(40, 40))) + 3;
-        pins = L.markerClusterGroup({ showCoverageOnHover: false, zoomToBoundsOnClick: false,
-          maxClusterRadius: function (z) { return z < split ? 70 : 1; },
-          iconCreateFunction: function (cl) {
-            var n = cl.getChildCount(), size = n < 5 ? 40 : n < 15 ? 48 : 56;
-            return L.divIcon({ className: "ev-cluster", iconSize: [size, size], html: "<span>" + n + "</span>" });
-          } }).addTo(map);
-        pins.on("clusterclick", function (e) {
-          var box = e.layer.getBounds(), fit = Math.floor(map.getBoundsZoom(box, false, L.point(40, 40)));
-          var floor = map.getZoom() < split - 2 ? split - 2 : split;
-          map.setView(box.getCenter(), Math.min(17, Math.max(floor, fit)));
-        });
+  function pick(f, scroll) {
+    picked = f;
+    $$(".ev-row", sideList).forEach(function (li) {
+      var on = !!f && li._f === f;
+      li.classList.toggle("is-picked", on);
+      if (on && scroll) {
+        quietUntil = Date.now() + 700;
+        if (wide.matches) sideList.scrollTo({ top: li.offsetTop - sideList.offsetTop - 80, behavior: quick });
+        else sideList.scrollTo({ left: li.offsetLeft - (sideList.clientWidth - li.offsetWidth) / 2, behavior: quick });
       }
-      map.invalidateSize(); drawMap(); return;
+    });
+    light(f);
+  }
+  function peek(f) { clearTimeout(popT); pop.setLatLng(f.marker.getLatLng()).setContent($("a", mapRow(f))).openOn(map); }
+  function unpeek() { clearTimeout(popT); popT = setTimeout(function () { map.closePopup(pop); }, 250); }
+  function trayHeight() { return wide.matches ? 0 : side.offsetHeight; }
+
+  // The list is whatever the visible part of the map holds, soonest first: zoom in and it gets shorter
+  function drawSide() {
+    if (!map || state.view !== "map") return;
+    var s = map.getSize(), box = L.latLngBounds(map.containerPointToLatLng([0, 0]), map.containerPointToLatLng([s.x, s.y - trayHeight()]));
+    var here = found.filter(function (f) { return box.contains(f.marker.getLatLng()); });
+    var same = here.length === sideList.children.length && here.every(function (f, i) { return sideList.children[i]._f === f; });
+    $("[data-side-count]").textContent = plural(here.length) + " on this map";
+    if (!same) {
+      sideList.innerHTML = ""; sideList.scrollTo(0, 0);
+      here.forEach(function (f) { sideList.appendChild(mapRow(f)); });
     }
+    sideList.hidden = !here.length; sideEmpty.hidden = !!here.length || !found.length;
+    if (here.indexOf(picked) < 0) picked = null;
+    if (!wide.matches && !picked && here.length) pick(here[0], false); else pick(picked, !same);
+  }
+  function fit(all) {
+    if (!found.length) return;
+    if (!wide.matches && !all && found.length === cards.length) { map.setView([51.503, -0.1], 11.8, { animate: false }); return; }
+    map.fitBounds(found.map(function (f) { return f.marker.getLatLng(); }), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 40 + trayHeight()], maxZoom: 15, animate: false });
+  }
+  function drawPins() {
+    pins.clearLayers(); map.closePopup(); picked = null;
+    found.forEach(function (f) {
+      var s = f.card.dataset, name = $(".ev-card-title", f.card).textContent, m = f.marker = L.marker([+s.lat, +s.lng], { title: wide.matches ? "" : name, alt: name,
+        icon: L.divIcon({ className: "ev-mpin", iconSize: [0, 0], html: '<span class="ev-pin"><svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_ICON[s.cat] || "") + "</svg>" + pinText(f) + "</span>" }) });
+      m.on("add", function () { m.getElement().setAttribute("aria-label", name + ", " + rowText(f)); });
+      m.on("click", function () { pick(f, true); if (wide.matches) peek(f); });
+      m.on("mouseover", function () { if (wide.matches) { peek(f); hot(f); light(f); } });
+      m.on("mouseout", function () { if (wide.matches) { unpeek(); hot(null); light(picked); } });
+      pins.addLayer(m);
+    });
+    fit(); drawSide();
+  }
+  function hot(f) { $$(".ev-row", sideList).forEach(function (li) { li.classList.toggle("is-hot", !!f && li._f === f); }); }
+  sideList.addEventListener("mouseover", function (e) { var li = e.target.closest(".ev-row"); if (li && wide.matches && lit !== li._f) light(li._f); });
+  sideList.addEventListener("mouseleave", function () { if (wide.matches && map) light(picked); });
+  sideList.addEventListener("focusin", function (e) { var li = e.target.closest(".ev-row"); if (li) light(li._f); });
+  // Phone: the card you swipe to lights its pin
+  var swipeT;
+  sideList.addEventListener("scroll", function () {
+    if (wide.matches || Date.now() < quietUntil) return;
+    clearTimeout(swipeT);
+    swipeT = setTimeout(function () {
+      var mid = sideList.scrollLeft + sideList.clientWidth / 2, best = null, gap = 1e9;
+      $$(".ev-row", sideList).forEach(function (li) { var g = Math.abs(li.offsetLeft + li.offsetWidth / 2 - mid); if (g < gap) { gap = g; best = li; } });
+      if (best && best._f !== picked) pick(best._f, false);
+    }, 90);
+  }, { passive: true });
+  $("[data-fit]").addEventListener("click", function () { fit(true); });
+
+  function load(tag, url, sri, done) {
+    var n = document.createElement(tag);
+    if (tag === "link") { n.rel = "stylesheet"; n.href = url; } else { n.src = url; n.onload = done; n.onerror = function () { loading = false; mapBox.textContent = "The map could not load. Try again later."; }; }
+    n.integrity = "sha256-" + sri; n.crossOrigin = "";
+    document.head.appendChild(n);
+  }
+  function loadMap() {
     var U = "https://unpkg.com/";
     load("link", U + "leaflet@1.9.4/dist/leaflet.css", "p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=");
     load("link", U + "leaflet.markercluster@1.5.3/dist/MarkerCluster.css", "YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=");
@@ -367,168 +507,110 @@
      ["maplibre-gl@4.7.1/dist/maplibre-gl.js", "vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE="],
      ["@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js", "WezY0rMnedJPG9Jrh8iJDyfkpueFjZk70X5Nh45tJnc="],
      ["leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js", "Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg="]
-    ].reduceRight(function (next, f) { return function () { load("script", U + f[0], f[1], next); }; }, showMap)();
+    ].reduceRight(function (next, f) { return function () { load("script", U + f[0], f[1], next); }; }, draw)();
   }
-  if (viewBox && mapBox) {
-    viewBox.hidden = false;
-    var vbtns = viewBox.querySelectorAll("[data-view]");
-    vbtns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        var onMap = b.getAttribute("data-view") === "map";
-        vbtns.forEach(function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
-        mapBox.hidden = !onMap; grid.hidden = onMap; if (!onMap && pick) pick.hidden = true;
-        if (onMap) showMap();
-      });
+  function startMap() {
+    mapBox.textContent = "";
+    // Trackpad: two-finger drag pans, pinch (a wheel event with ctrlKey) zooms. Touch screens pinch and drag as usual.
+    map = L.map(mapBox, { scrollWheelZoom: false, zoomSnap: 0, maxZoom: 18, zoomControl: false });
+    L.control.zoom({ position: "topright" }).addTo(map);
+    L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/positron",
+      attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(map);
+    mapBox.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      if (e.ctrlKey) map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() - e.deltaY * 0.02, { animate: false });
+      else map.panBy([e.deltaX, e.deltaY], { animate: false });
+    }, { passive: false });
+    pop = L.popup({ className: "ev-mpop", closeButton: false, autoPan: false, minWidth: 280, maxWidth: 280, offset: [0, -10] });
+    mapBox.addEventListener("mouseover", function (e) { if (e.target.closest(".ev-mpop")) clearTimeout(popT); });
+    mapBox.addEventListener("mouseout", function (e) { if (e.target.closest(".ev-mpop")) unpeek(); });
+    var all = cards.map(function (c) { return [+c.dataset.lat, +c.dataset.lng]; });
+    splitZoom = Math.max(wide.matches ? 13 : 14, Math.floor(map.getBoundsZoom(all, false, L.point(40, 40))) + 3);
+    pins = L.markerClusterGroup({ showCoverageOnHover: false, zoomToBoundsOnClick: false,
+      maxClusterRadius: function (z) { return z < splitZoom ? (wide.matches ? 56 : 80) : 1; },
+      iconCreateFunction: function (cl) { var n = cl.getChildCount(), size = n < 5 ? 40 : n < 15 ? 48 : 56; return L.divIcon({ className: "ev-cluster", iconSize: [size, size], html: "<span>" + n + "</span>" }); } });
+    pins.on("clusterclick", function (e) {
+      var b = e.layer.getBounds(), z = Math.max(map.getZoom() + 1.5, map.getBoundsZoom(b, false, L.point(60, 60 + trayHeight())));
+      var c = map.project(b.getCenter(), z = Math.min(17, z)).add([0, trayHeight() / 2]);
+      map.setView(map.unproject(c, z), z);
     });
+    map.setView([51.507, -0.128], 11);
+    pins.addTo(map);
+    map.on("moveend", drawSide);
+    pins.on("animationend", function () { light(lit); });
+    map.on("click", function () { if (wide.matches) pick(null); });
+    wide.addEventListener("change", function () { map.invalidateSize(); drawPins(); });
+    new ResizeObserver(function () { map.invalidateSize(); }).observe(mapBox);
+  }
+  function drawMap() {
+    if (!(window.L && L.markerClusterGroup && L.maplibreGL)) { if (!loading) { loading = true; mapBox.textContent = "Loading the map…"; loadMap(); } return; }
+    if (!map) startMap();
+    map.invalidateSize(); drawPins();
   }
 
-  var count = document.querySelector("[data-count]");
-  var host = (new URLSearchParams(location.search).get("host") || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
-  if (host) {
-    var match = grid.querySelectorAll('.ev-card[data-host="' + host + '"]');
-    if (match.length) {
-      grid.querySelectorAll(".ev-card").forEach(function (c) { c.hidden = c.getAttribute("data-host") !== host; });
-      var note = document.querySelector(".ev-hostfilter");
-      note.querySelector("strong").textContent = match[0].querySelector(".ev-card-host").textContent.trim();
-      note.hidden = false;
-      if (count) count.textContent = match.length;
-      return;
-    }
+  // ---------- Draw and controls ----------
+  function draw() {
+    find();
+    var onMap = state.view === "map";
+    document.body.classList.toggle("is-map", onMap);
+    $("[data-count]").textContent = found.length;
+    $(".ev-empty").hidden = found.length > 0;
+    daysBox.hidden = onMap; split.hidden = !onMap;
+    $$("[data-view]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === state.view ? "true" : "false"); });
+    var any = !!state.q;
+    $$(".ev-dd").forEach(function (d) {
+      var v = state[d.dataset.dd], on = null;
+      $$(".ev-chip", d).forEach(function (c) { var is = c.dataset.filter === v; c.setAttribute("aria-pressed", is ? "true" : "false"); if (is) on = c; });
+      $(".ev-dd-value", d).textContent = on ? on.textContent : fromIso(v).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+      $(".ev-dd-btn", d).classList.toggle("is-set", v !== "all");
+      if (v !== "all") any = true;
+    });
+    dateInput.value = isDate(state.when) ? state.when : "";
+    clear.hidden = !any;
+    if (onMap) drawMap(); else drawList();
+    // The address keeps the choices, so Back returns to the same map or list
+    var p = new URLSearchParams();
+    if (onMap) p.set("view", "map");
+    if (state.q) p.set("q", state.q);
+    if (state.when !== "all") p.set(isDate(state.when) ? "day" : "when", state.when);
+    ["cat", "region"].forEach(function (k) { if (state[k] !== "all") p.set(k, state[k]); });
+    if (state.host) p.set("host", state.host);
+    history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
   }
-
-  var filters = document.querySelector(".ev-filters");
-  if (filters) filters.hidden = false;
-  var chosen = { when: "all", cat: "all", region: "all", by: "all" };
-  var empty = document.querySelector(".ev-empty");
-  var dateInput = document.getElementById("ev-date");
-  var searchBox = document.getElementById("ev-search");
-  if (searchBox) searchBox.addEventListener("input", function () { apply(); syncButtons(); });
-  if (dateInput) dateInput.min = iso(today0);
-  // Carry a chosen date onto each event link, so the event page can show the holiday check for that date.
-  function linkDate(day) {
-    grid.querySelectorAll(".ev-card a").forEach(function (a) {
-      var u = new URL(a.href, location.href);
-      if (day) u.searchParams.set("date", day); else u.searchParams.delete("date");
-      a.href = u.pathname + u.search;
-    });
-  }
-  function onDay(card) {
-    if (chosen.when === "all") return true;
-    if (chosen.when.indexOf("date:") === 0) {
-      // A chosen date: any event that runs on that weekday shows up (in its week, for a fortnightly rule).
-      // Announced breaks ("paused") are skipped. A one-off rule has a "date" and matches only that day.
-      var day = chosen.when.slice(5), p = day.split("-"), wd0 = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
-      return rulesOf(card).some(function (r) { return r.date ? r.date === day : r.weekday === wd0 && inPhase(r, day) && !pausedOn(r, day); });
-    }
-    return (card._occ || []).some(function (d) {
-      var n = dayDiff(d), wd = d.getDay();
-      if (chosen.when === "today") return n === 0;
-      if (chosen.when === "tomorrow") return n === 1;
-      // This weekend: the coming Saturday and Sunday (today included if it is one)
-      var toSun = (7 - today0.getDay()) % 7;
-      return (wd === 6 || wd === 0) && n <= toSun;
-    });
-  }
-  function apply() {
-    var shown = 0;
-    grid.querySelectorAll(".ev-card").forEach(function (card) {
-      var q = searchBox ? searchBox.value.trim().toLowerCase() : "";
-      var show = onDay(card) && q.split(/\s+/).every(function (w) { return (card.getAttribute("data-q") || "").indexOf(w) >= 0; }) && (chosen.cat === "all" || (card.getAttribute("data-cats") || "").split(" ").indexOf(chosen.cat) >= 0) &&
-        (chosen.region === "all" || card.getAttribute("data-region") === chosen.region) &&
-        (chosen.by === "all" || card.getAttribute("data-by") === chosen.by);
-      card.hidden = !show;
-      if (show) shown++;
-    });
-    if (empty) empty.hidden = shown > 0;
-    if (count) count.textContent = shown;
-    drawMap();
-    // With a future date chosen, a badge saying "Today" would read as the chosen day, so it says "Also today".
-    var pickedDay = chosen.when.indexOf("date:") === 0 ? chosen.when.slice(5) : "";
-    grid.querySelectorAll(".ev-card").forEach(function (card) {
-      var badge = card.querySelector(".ev-next-badge"), first = card._occ && card._occ[0];
-      if (badge && first && dayDiff(first) === 0) badge.textContent = pickedDay && pickedDay !== iso(today0) ? "Also today" : "Today";
-    });
-  }
-  document.querySelectorAll(".ev-filter-row").forEach(function (row) {
-    var group = row.getAttribute("data-group");
-    var chips = row.querySelectorAll(".ev-chip");
-    chips.forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        chosen[group] = chip.getAttribute("data-filter");
-        if (group === "when" && dateInput) { dateInput.value = ""; linkDate(""); }
-        chips.forEach(function (c) { var on = c === chip; c.classList.toggle("is-on", on); c.setAttribute("aria-pressed", on ? "true" : "false"); });
-        apply();
-      });
-    });
-    // A link like /events/all/?when=weekend or ?cat=running opens with that filter on.
-    var want = new URLSearchParams(location.search).get(group);
-    var pick = want && row.querySelector('.ev-chip[data-filter="' + want.replace(/[^a-z]/g, "") + '"]');
-    if (pick) pick.click();
-  });
-
-  // Filters sit behind one row of buttons (When, Type, Area, Host). Each opens a short list; the button then shows the choice.
-  var dds = Array.prototype.slice.call(document.querySelectorAll(".ev-dd"));
-  var clear = document.querySelector(".ev-dd-clear");
-  function closeAll(except) {
-    dds.forEach(function (d) {
-      if (d === except) return;
-      d.querySelector(".ev-dd-panel").hidden = true;
-      d.querySelector(".ev-dd-btn").setAttribute("aria-expanded", "false");
-    });
-  }
-  function syncButtons() {
-    var any = false;
-    dds.forEach(function (d) {
-      var on = d.querySelector(".ev-chip.is-on");
-      var set = on && on.getAttribute("data-filter") !== "all";
-      var text = on ? on.textContent : "";
-      if (dateInput && dateInput.value && d.contains(dateInput)) {
-        var q = dateInput.value.split("-");
-        text = new Date(+q[0], +q[1] - 1, +q[2]).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-        set = true;
-      }
-      d.querySelector(".ev-dd-value").textContent = text;
-      d.querySelector(".ev-dd-btn").classList.toggle("is-set", !!set);
-      if (set) any = true;
-    });
-    if (searchBox && searchBox.value) any = true;
-    if (clear) clear.hidden = !any;
-  }
-  dds.forEach(function (d) {
-    var btn = d.querySelector(".ev-dd-btn"), panel = d.querySelector(".ev-dd-panel");
+  function closeMenus() { $$(".ev-dd").forEach(function (d) { $(".ev-dd-panel", d).hidden = true; $(".ev-dd-btn", d).setAttribute("aria-expanded", "false"); }); }
+  $$(".ev-dd").forEach(function (d) {
+    var btn = $(".ev-dd-btn", d), menu = $(".ev-dd-panel", d);
     btn.addEventListener("click", function () {
-      var open = panel.hidden;
-      closeAll(d);
-      panel.hidden = !open;
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) { var on = panel.querySelector(".ev-chip.is-on"); if (on) on.focus(); }
+      var open = menu.hidden; closeMenus();
+      if (open) { menu.hidden = false; btn.setAttribute("aria-expanded", "true"); var on = $('[aria-pressed="true"]', menu); if (on) on.focus({ preventScroll: true }); }
     });
-    panel.addEventListener("click", function (e) {
-      if (!e.target.closest(".ev-chip")) return;
-      syncButtons();
-      panel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus();
+    menu.addEventListener("click", function (e) {
+      var c = e.target.closest(".ev-chip"); if (!c) return;
+      state[d.dataset.dd] = c.dataset.filter; closeMenus(); btn.focus({ preventScroll: true }); draw();
     });
   });
-  if (dateInput) dateInput.addEventListener("change", function () {
-    if (!dateInput.value) { var all = document.querySelector('[data-group="when"] [data-filter="all"]'); if (all) all.click(); syncButtons(); return; }
-    chosen.when = "date:" + dateInput.value;
-    linkDate(dateInput.value);
-    document.querySelectorAll('[data-group="when"] .ev-chip').forEach(function (c) { c.classList.remove("is-on"); c.setAttribute("aria-pressed", "false"); });
-    apply(); syncButtons();
-    var d = dateInput.closest(".ev-dd");
-    d.querySelector(".ev-dd-panel").hidden = true; d.querySelector(".ev-dd-btn").setAttribute("aria-expanded", "false");
-  });
-  document.addEventListener("click", function (e) { if (!e.target.closest(".ev-dd")) closeAll(null); });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".ev-dd-btn") && (!e.target.closest(".ev-dd-panel"))) closeMenus(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    var open = dds.filter(function (d) { return !d.querySelector(".ev-dd-panel").hidden; })[0];
-    closeAll(null);
-    if (open) open.querySelector(".ev-dd-btn").focus();
+    var open = e.key === "Escape" && $('.ev-dd-btn[aria-expanded="true"]');
+    if (open) { closeMenus(); open.focus(); }
   });
-  if (clear) clear.addEventListener("click", function () {
-    if (searchBox) searchBox.value = "";
-    dds.forEach(function (d) { var all = d.querySelector('.ev-chip[data-filter="all"]'); if (all) all.click(); });
-    syncButtons();
+  dateInput.addEventListener("change", function () { state.when = isDate(dateInput.value) ? dateInput.value : "all"; closeMenus(); draw(); });
+  var typeT;
+  search.addEventListener("input", function () { clearTimeout(typeT); typeT = setTimeout(function () { state.q = search.value; draw(); }, 150); });
+  clear.addEventListener("click", function () { state.q = search.value = ""; state.when = state.cat = state.region = "all"; draw(); });
+  $$("[data-view]").forEach(function (b) { b.addEventListener("click", function () { state.view = b.dataset.view; draw(); }); });
+
+  // Links in: ?when=weekend, ?day=2026-12-26, ?cat=running, ?region=east, ?q=yoga, ?host=parkrun, ?view=map
+  ["when", "cat", "region"].forEach(function (k) {
+    var v = params.get(k); if ($$('[data-dd="' + k + '"] .ev-chip').some(function (c) { return c.dataset.filter === v; })) state[k] = v;
   });
-  syncButtons();
+  if (isDate(params.get("day") || "") && !isNaN(fromIso(params.get("day")))) state.when = params.get("day");
+  state.q = search.value = params.get("q") || "";
+  if (params.get("view") === "map") state.view = "map";
+  var hostCard = cards.filter(function (c) { return c.dataset.host === params.get("host"); })[0];
+  if (hostCard) {
+    state.host = params.get("host");
+    $(".ev-hostfilter strong").textContent = $(".ev-card-host", hostCard).textContent; $(".ev-hostfilter").hidden = false;
+  }
+  draw();
 })();
