@@ -1,0 +1,76 @@
+/* Hallmark · redesign: polish · theme: brand (wegogym.club/events) · genre: playful · signature: two staggered columns of real events beside whole photographs · v2.0.0 */
+/* Buttercream, gold and card styles are the events page's own (.ev-tile in events.css) */
+html, body { overflow-x: clip; }
+:root { --lit: #FFFBEA; --fold: 38 30 18; --paper-c: #FFF5D1; --paper-0: rgb(255 245 209 / 0); --well: #FFEFB3; --ink-c: #2B2F36; --gold: #7A5800; --soft: #5B616B; --shade: rgb(43 47 54 / .55); --shade-0: rgb(43 47 54 / 0); --head-c: "Avant Garde Bold", "Century Gothic", sans-serif; }
+.c-group { background: var(--paper-c); color: var(--ink-c); min-width: 0; }
+.c ul { list-style: none; }
+.c h2 { font-family: var(--head-c); font-weight: 400; font-size: 1.5rem; line-height: 1.1; text-wrap: balance; }
+.c header a { font-size: .875rem; font-weight: 600; text-underline-offset: 3px; }
+.c header a:hover { text-decoration-thickness: 2px; }
+.c-tile a { display: grid; text-decoration: none; line-height: 1.4; font-size: .875rem; color: var(--soft); }
+.c-tile a > span:not(.c-img, .c-title, .c-title ~ span:last-child) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-img { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--well); margin-bottom: 8px; }
+.c-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.c-time { font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }
+.c-title { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--ink-c); }
+.c-tile a:hover .c-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.c-books .c-time { font-size: 1.125rem; line-height: 1.25; }
+.c-pause { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; position: relative; }
+.c-pause::before { content: ""; position: absolute; inset: -6px; }
+.c-pause:hover, .c-pause:active { background: var(--well); }
+.c-pause svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.c-pause .off, .is-still .c-pause .on { display: none; } .is-still .c-pause .off { display: inline; }
+.page-home .panel-content p { text-wrap: pretty; }
+.c a:focus-visible, .c-pause:focus-visible { outline: 3px solid var(--ink-c); outline-offset: 3px; border-radius: 8px; }
+.c-group, .c ul { scrollbar-width: none; } .c-group::-webkit-scrollbar, .c ul::-webkit-scrollbar { display: none; }
+
+@media (min-width: 1200px) {
+  body.page-home { --card: clamp(164px, 12.5vw, 240px); --col: calc(var(--card) * 2 + 60px); }
+  .page-home main { padding-right: var(--col); background: var(--paper-c); }
+  .page-home .site-header { right: var(--col); }
+  /* The header's dark shading moves under the fade, so it melts away with the photos */
+  .page-home .site-header { background: none; }
+  .page-home main::before { content: ""; position: fixed; z-index: 4; inset: 0 var(--col) auto 0; height: 96px; pointer-events: none; background: linear-gradient(var(--shade), var(--shade-0)); }
+  /* Each panel takes its photo's own 16:9 shape, so the whole photo shows. Its words and buttons keep their size. */
+  .page-home .panel { height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .c { position: fixed; z-index: 5; inset: 0 0 0 auto; width: var(--col); display: grid; grid-template-columns: 1fr 1fr; background: var(--paper-c); }
+  /* An open book: both pages curve down into the fold, darkest where they meet. The buttercream page catches a little light as it rises. */
+  .c::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: 160px; pointer-events: none; background: linear-gradient(to left, rgb(var(--fold) / 0.740) 0px, rgb(var(--fold) / 0.592) 11px, rgb(var(--fold) / 0.466) 23px, rgb(var(--fold) / 0.359) 34px, rgb(var(--fold) / 0.270) 46px, rgb(var(--fold) / 0.197) 57px, rgb(var(--fold) / 0.138) 69px, rgb(var(--fold) / 0.092) 80px, rgb(var(--fold) / 0.058) 91px, rgb(var(--fold) / 0.034) 103px, rgb(var(--fold) / 0.017) 114px, rgb(var(--fold) / 0.007) 126px, rgb(var(--fold) / 0.002) 137px, rgb(var(--fold) / 0.000) 149px, rgb(var(--fold) / 0.000) 160px); }
+  /* Each column scrolls on its own: "contain" stops it passing a scroll on to the page or the other column */
+  .c-group { height: 100vh; height: 100dvh; overflow-y: scroll; overscroll-behavior: contain; scroll-padding: 92px 0 16px; padding: 0 8px; }
+  .c-events { padding-left: 20px; } .c-books { padding-right: 24px; }
+  .c { grid-template-columns: calc(var(--card) + 28px) calc(var(--card) + 32px); }
+  .c-group > header { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; justify-items: start; padding: 20px 0 10px; background: var(--paper-c); }
+  .c-group > header::after { content: ""; position: absolute; inset: 100% 0 auto; height: 12px; background: inherit; mask-image: linear-gradient(var(--ink-c), transparent); pointer-events: none; }
+  /* The fold's shadow and the light sit on the paper, behind the words and photos */
+  .c-events, .c-events > header { background: linear-gradient(to right, rgb(var(--fold) / 0.700) 0px, rgb(var(--fold) / 0.483) 5px, rgb(var(--fold) / 0.324) 9px, rgb(var(--fold) / 0.210) 14px, rgb(var(--fold) / 0.130) 18px, rgb(var(--fold) / 0.077) 23px, rgb(var(--fold) / 0.043) 27px, rgb(var(--fold) / 0.022) 32px, rgb(var(--fold) / 0.010) 37px, rgb(var(--fold) / 0.004) 41px, rgb(var(--fold) / 0.001) 46px, rgb(var(--fold) / 0.000) 50px, rgb(var(--fold) / 0.000) 55px, rgb(var(--fold) / 0.000) 59px, rgb(var(--fold) / 0.000) 64px), linear-gradient(to right, var(--paper-c), var(--lit) 90px, var(--paper-c) 200px); }
+  .c-events > header { margin-left: -20px; padding-left: 20px; }
+  /* Every card takes the same height in both columns, which is what keeps them half a card apart */
+  .c-tile { height: calc(var(--card) * 1.25 + 9.5rem); padding-top: 12px; }
+  .c-group h2 { line-height: 32px; } .c-group header a { grid-column: 1 / -1; white-space: nowrap; }
+  .c-books .c-img { aspect-ratio: auto; height: calc(var(--card) * 1.25 + 1rem); }
+}
+@media (min-width: 1200px) and (max-width: 1399px) { .page-home .panel-content { padding: 32px 40px 36px; } }
+
+/* Phones and tablets: the same book, turned on its side. Hero photo, one buttercream page with both rows half a card apart, then the other two photos. */
+@media (max-width: 1199px) {
+  .page-home .site-header { position: absolute; } /* it would smear its dark shading over the buttercream if it followed the scroll */
+  main { display: flex; flex-direction: column; background: var(--ink-c); }
+  .panels { display: contents; }
+  .panel { flex: none; order: 3; } .panel:first-child { order: 1; } .c { order: 2; min-width: 0; }
+  .c { padding: 40px 0 48px; background: linear-gradient(rgb(var(--fold) / 0.700) 0px, rgb(var(--fold) / 0.453) 5px, rgb(var(--fold) / 0.281) 9px, rgb(var(--fold) / 0.166) 14px, rgb(var(--fold) / 0.092) 19px, rgb(var(--fold) / 0.047) 23px, rgb(var(--fold) / 0.022) 28px, rgb(var(--fold) / 0.009) 33px, rgb(var(--fold) / 0.003) 37px, rgb(var(--fold) / 0.001) 42px, rgb(var(--fold) / 0.000) 47px, rgb(var(--fold) / 0.000) 51px, rgb(var(--fold) / 0.000) 56px), linear-gradient(to top, rgb(var(--fold) / 0.700) 0px, rgb(var(--fold) / 0.453) 5px, rgb(var(--fold) / 0.281) 9px, rgb(var(--fold) / 0.166) 14px, rgb(var(--fold) / 0.092) 19px, rgb(var(--fold) / 0.047) 23px, rgb(var(--fold) / 0.022) 28px, rgb(var(--fold) / 0.009) 33px, rgb(var(--fold) / 0.003) 37px, rgb(var(--fold) / 0.001) 42px, rgb(var(--fold) / 0.000) 47px, rgb(var(--fold) / 0.000) 51px, rgb(var(--fold) / 0.000) 56px), linear-gradient(var(--paper-c), var(--lit) 96px, var(--paper-c) 220px); }
+  .c-group { background: none; } .c-books { margin-top: 36px; }
+  .c-group > header { display: flex; align-items: center; gap: 4px; padding: 0 24px 12px; }
+  .c-group > header a { margin-left: auto; padding: 8px 0; }
+  .c-group h2 { font-size: 1.75rem; }
+  .c ul { display: flex; overflow-x: auto; overscroll-behavior-x: contain; padding-left: 24px; }
+  .c-tile { flex: 0 0 auto; width: clamp(168px, 24vw, 256px); padding-right: 12px; }
+}
+@media (min-width: 768px) and (max-width: 1199px) { .page-home .panel { height: auto; min-height: 0; aspect-ratio: 16 / 9; } .panel + .panel { margin-top: 3px; } }
+/* Phones: the two lower photos show whole, and their words sit below them instead of over people's legs */
+@media (max-width: 767px) {
+  .page-home .panel + .panel { height: auto; min-height: 0; background: var(--ink-c); color: var(--paper-c); }
+  .panel + .panel img { position: static; display: block; height: auto; aspect-ratio: 16 / 9; }
+  .panel + .panel::after { inset: 0 0 auto; height: calc(56.25vw + 2px); background: linear-gradient(transparent 55%, var(--ink-c) 98%); }
+  .panel + .panel .panel-content { position: relative; padding: 8px 24px 48px; }
+}
