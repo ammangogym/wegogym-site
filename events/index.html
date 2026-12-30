@@ -19,7 +19,7 @@
   <link rel="canonical" href="https://wegogym.club/events/">
   <link rel="preload" href="/fonts/avant-garde-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&text=WeGoGym&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/events/events.css?v=25">
+  <link rel="stylesheet" href="/events/events.css?v=26">
   <link rel="preload" as="image" href="/events/img/hero-bushy-parkrun-960.jpg" media="(max-width: 899px)">
   <link rel="preload" as="image" href="/events/img/hero-bushy-parkrun.jpg" media="(min-width: 900px)">
   <script>document.documentElement.classList.add("js")</script>
@@ -44,8 +44,12 @@
         <figcaption><span class="ev-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Bushy_parkrun_27th_September_2014_(15194006519).jpg" target="_blank" rel="noopener">Kevin Wood</a>, <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a>, cropped</span></figcaption>
       </figure>
     </section>
-    <section class="ev-week" aria-label="This week, day by day">
-      <div class="ev-strip" role="group" aria-label="Pick a day"></div>
+    <section class="ev-week" aria-label="The next two weeks, day by day">
+      <div class="ev-strip-box">
+      <div class="ev-strip" role="group" aria-label="Pick a day" tabindex="-1"></div>
+      <button type="button" class="ev-arrow ev-arrow-back" data-rail="-1" aria-label="Show earlier days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="ev-arrow ev-arrow-next" data-rail="1" aria-label="Show the next 7 days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
       <div class="ev-daypanel" aria-live="polite"></div>
     </section>
     <ul class="ev-rows" data-source>
@@ -1029,7 +1033,7 @@
     <a href="/terms/">Terms of Use</a>
     <span>&copy; 2026 WeGoGym</span>
   </footer>
-  <script src="/events/events.js?v=33" defer></script>
+  <script src="/events/events.js?v=34" defer></script>
   <script data-goatcounter="https://wegogym.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

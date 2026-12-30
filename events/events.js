@@ -23,12 +23,12 @@
     var weeks = Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 6048e5);
     return ((weeks % r.every) + r.every) % r.every === 0;
   }
-  // The next week of sessions (two weeks for a fortnightly rule) that have not finished yet, soonest first.
-  function occurrences(rules) {
+  // The next week of sessions (two weeks for a fortnightly rule), or the next "days" days, that have not finished yet, soonest first.
+  function occurrences(rules, days) {
     var out = [];
     rules.forEach(function (r) {
       var a = hm(r.time), b = r.end ? hm(r.end) : [a[0] + 1, a[1]];
-      for (var i = 0; i < 7 * (r.every || 1) + 1; i++) {
+      for (var i = 0; i < (days || 7 * (r.every || 1) + 1); i++) {
         var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, a[0], a[1]);
         var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, b[0], b[1]);
         if (d.getDay() === r.weekday && end >= now && inPhase(r, iso(d)) && !pausedOn(r, iso(d))) out.push(d);
@@ -246,22 +246,41 @@
     return li;
   }
 
+  // Arrows over the ends of a scrolling row, each shown only when that side has more to scroll to. "step" is how much of the row's width one press moves.
+  function withArrows(row, step) {
+    var arrows = $$("[data-rail]", row.parentNode);
+    var update = function () {
+      var left = row.scrollLeft, most = row.scrollWidth - row.clientWidth;
+      arrows.forEach(function (btn) {
+        var more = btn.dataset.rail < 0 ? left > 4 : left < most - 4;
+        if (!more && document.activeElement === btn) row.focus({ preventScroll: true });
+        btn.hidden = !more;
+      });
+    };
+    arrows.forEach(function (btn) {
+      btn.addEventListener("click", function () { row.scrollBy({ left: +btn.dataset.rail * row.clientWidth * step, behavior: quick }); });
+    });
+    row.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(row);
+  }
+
   // ---------- Events page ----------
   var strip = $(".ev-strip");
   if (strip) {
-    var panel = $(".ev-daypanel"), week = [];
-    for (var i = 0; i < 7; i++) {
+    var panel = $(".ev-daypanel"), week = [];   // 14 days: seven in view, the next seven a scroll away
+    for (var i = 0; i < 14; i++) {
       var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
       week.push({ day: day, sessions: [] });
     }
     cards.forEach(function (c) {
+      var occ = occurrences(rulesOf(c), week.length);
       week.forEach(function (w, n) {
-        var d = (c._occ || []).filter(function (x) { return dayDiff(x) === n; })[0];
+        var d = occ.filter(function (x) { return dayDiff(x) === n; })[0];
         if (d) w.sessions.push({ card: c, at: d });
       });
     });
-    // Paused events have no session in these seven days, so they are not counted
-    $("[data-week-count]").textContent = cards.filter(function (c) { return week.some(function (w) { return w.sessions.some(function (s) { return s.card === c; }); }); }).length;
+    // "This week" is the first seven days; paused events have no session in them, so they are not counted
+    $("[data-week-count]").textContent = cards.filter(function (c) { return week.slice(0, 7).some(function (w) { return w.sessions.some(function (s) { return s.card === c; }); }); }).length;
     week.forEach(function (w) { w.sessions.sort(function (a, b) { return a.at - b.at; }); });
     var showDay = function (w) {
       $$("button", strip).forEach(function (b, n) { b.setAttribute("aria-pressed", week[n] === w ? "true" : "false"); });
@@ -306,6 +325,7 @@
       strip.appendChild(b);
     });
     showDay(week.filter(function (w) { return w.sessions.length; })[0] || week[0]);
+    withArrows(strip, 1);
 
     // The two rows skip anything already on the page above them
     var used = $$(".ev-daypanel a[href*='/events/']").map(function (a) { return a.pathname; });
@@ -316,21 +336,7 @@
         if (n >= 10 || used.indexOf(path) > -1 || !(li._occ || []).length) { li.remove(); return; }
         used.push(path); n++; rail.appendChild(li);
       });
-      // An arrow shows only on a side that has more to scroll to
-      var arrows = $$("[data-rail]", rail.parentNode);
-      var update = function () {
-        var left = rail.scrollLeft, most = rail.scrollWidth - rail.clientWidth;
-        arrows.forEach(function (btn) {
-          var more = btn.dataset.rail < 0 ? left > 4 : left < most - 4;
-          if (!more && document.activeElement === btn) rail.focus({ preventScroll: true });
-          btn.hidden = !more;
-        });
-      };
-      arrows.forEach(function (btn) {
-        btn.addEventListener("click", function () { rail.scrollBy({ left: +btn.dataset.rail * rail.clientWidth * .8, behavior: quick }); });
-      });
-      rail.addEventListener("scroll", update, { passive: true });
-      new ResizeObserver(update).observe(rail);
+      withArrows(rail, .8);
     });
     return;
   }

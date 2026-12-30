@@ -72,9 +72,13 @@ figcaption { margin-top: var(--space-2xs); font-size: .75rem; color: var(--color
 .ev-hero-link { display: inline-block; padding-block: var(--space-xs); font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); line-height: 1.2; font-weight: 700; text-decoration-thickness: 2px; }
 .ev-hero-link:hover { text-decoration-thickness: 3px; }
 .ev-hero-img img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; object-position: 70% 60%; border-radius: var(--radius); }
-.ev-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 118px; background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius); overflow: hidden; }
-.ev-strip button { display: grid; justify-items: start; align-content: center; gap: var(--space-2xs); padding: var(--space-sm) var(--space-md); border: 0; border-left: 1px solid var(--color-rule); background: transparent; text-align: left; font-size: var(--text-sm); transition: background-color .15s var(--ease); }
-.ev-strip button:first-child { border-left: 0; }
+/* Seven days fill the strip; the next seven scroll in from the right */
+.ev-strip-box { position: relative; }
+.ev-strip-box .ev-arrow { top: 50%; width: 32px; height: 32px; margin: -16px; }  /* small enough to stay clear of the dates */
+.ev-strip-box .ev-arrow-back { left: 0; }
+.ev-strip-box .ev-arrow-next { right: 0; }
+.ev-strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 7); min-height: 118px; background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ev-strip button { display: grid; justify-items: start; align-content: center; gap: var(--space-2xs); padding: var(--space-sm) var(--space-md); border: 0; box-shadow: -1px 0 var(--color-rule); scroll-snap-align: start; background: transparent; text-align: left; font-size: var(--text-sm); transition: background-color .15s var(--ease); }
 .ev-strip button:hover { background: var(--color-paper-3); }
 .ev-strip button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
 .ev-strip button:focus-visible { outline-offset: -4px; }
@@ -267,7 +271,8 @@ figcaption { margin-top: var(--space-2xs); font-size: .75rem; color: var(--color
   .ev-hero { padding-top: 0; gap: var(--space-md); }
   .ev-lead { font-size: 1.0625rem; }
   .ev-hostband > div { flex-direction: column; text-align: center; }
-  .ev-strip { min-height: 88px; }
+  .ev-strip { min-height: 88px; grid-auto-columns: calc(100% / 6.5); }  /* half a day shows at the edge: swipe for more */
+  .ev-strip-box .ev-arrow { display: none; }
   .ev-strip button { justify-items: center; padding: var(--space-xs) 0; font-size: .75rem; text-align: center; }
   .ev-strip b { font-size: 1.5rem; }
   .ev-strip i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
