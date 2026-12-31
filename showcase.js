@@ -27,7 +27,7 @@ function start() {
   stop();
   const down = wide.matches, prop = down ? 'scrollTop' : 'scrollLeft', from = down ? 'offsetTop' : 'offsetLeft', ends = new AbortController();
   const lanes = [...box.querySelectorAll('.c-group')].map((group) => {
-    const ul = group.querySelector('ul'), el = down ? group : ul, first = ul.children[0], count = ul.children.length;
+    const ul = group.querySelector('ul'), el = ul, first = ul.children[0], count = ul.children.length;
     const originals = [...ul.children], copies = [];
     const loop = () => copies[0][from] - first[from];
     const addCopy = () => originals.forEach((k) => { const c = k.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; }); ul.append(c); copies.push(c); });

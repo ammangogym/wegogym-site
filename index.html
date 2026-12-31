@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/style.css?v=12">
   <link rel="stylesheet" href="/theme.css?v=4">
   <link rel="stylesheet" href="/polish.css?v=3">
-  <link rel="stylesheet" href="/showcase.css?v=1">
+  <link rel="stylesheet" href="/showcase.css?v=2">
 </head>
 <body class="page-home">
 
@@ -42,7 +42,7 @@
     <section class="panels">
 
       <!-- PANEL 1: cyclists photo, tall crop on phones, wide 16:9 crop from 768px up -->
-      <article class="panel">
+      <article class="panel" style="--photo:url(/images/panel-1-wide.webp)">
         <picture>
           <source media="(min-width: 768px)" srcset="images/panel-1-wide.webp" width="1240" height="698">
           <img src="images/panel-1-tall.webp" alt="A group of cyclists riding together along a park road, with deer grazing behind them" width="894" height="1490">
@@ -54,7 +54,7 @@
       </article>
 
       <!-- PANEL 2: the photo that used to be panel 1 (images/panel-1.webp) -->
-      <article class="panel">
+      <article class="panel" style="--photo:url(/images/panel-1.webp)">
         <img src="images/panel-1.webp" alt="People dancing together in a park" width="2400" height="1350" loading="lazy">
         <div class="panel-content">
           <h2>Different ways to get fit in your city</h2><p>Gyms and studios set lower prices for their quieter hours</p>
@@ -63,7 +63,7 @@
       </article>
 
       <!-- PANEL 3 -->
-      <article class="panel">
+      <article class="panel" style="--photo:url(/images/panel-3.webp)">
         <img src="images/panel-3.webp" alt="Older men exercising on outdoor bars in a park" width="2400" height="1350" loading="lazy">
         <div class="panel-content">
           <h2>Events in your city</h2>
@@ -97,6 +97,6 @@
 </aside>
   </main>
 
-  <script src="/showcase.js?v=1"></script>
+  <script src="/showcase.js?v=2"></script>
 </body>
 </html>
